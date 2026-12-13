@@ -5,10 +5,6 @@
     "clientKind": "git",
     "useIgnoreFile": true
   },
-  "files": {
-    // Spec fixtures and the site's sample files are test input, kept byte for byte.
-    "includes": ["**", "!test/fixtures", "!site/src/petshop.yaml", "!site/src/pets.sample.txt"]
-  },
   "formatter": {
     "indentStyle": "space",
     "indentWidth": 2,
@@ -20,9 +16,10 @@
       "quoteStyle": "single"
     }
   },
-  "markdown": {
-    // The README's code samples are aligned by hand, and the formatter reflows them.
-    "formatter": { "enabled": false }
+  "html": {
+    // Off by default while Biome's HTML formatter is experimental.
+    "experimentalFullSupportEnabled": true,
+    "formatter": { "enabled": true }
   },
   "linter": {
     "rules": {

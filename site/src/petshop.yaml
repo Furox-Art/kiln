@@ -13,7 +13,7 @@ components:
       properties:
         id: { type: integer }
         name: { type: string }
-        status: { $ref: '#/components/schemas/Status' }
+        status: { $ref: "#/components/schemas/Status" }
         meta: { type: object, properties: { tags: { type: array, items: { type: string } } } }
     NewPet:
       type: object
@@ -36,28 +36,28 @@ paths:
           schema: { type: integer }
         - name: status
           in: query
-          schema: { $ref: '#/components/schemas/Status' }
+          schema: { $ref: "#/components/schemas/Status" }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Pet' }
+                items: { $ref: "#/components/schemas/Pet" }
     post:
       operationId: createPet
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/NewPet' }
+            schema: { $ref: "#/components/schemas/NewPet" }
       responses:
-        '201':
+        "201":
           description: Created
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Pet' }
+              schema: { $ref: "#/components/schemas/Pet" }
   /pets/{petId}:
     get:
       operationId: getPet
@@ -67,13 +67,13 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Pet' }
-        '404':
+              schema: { $ref: "#/components/schemas/Pet" }
+        "404":
           description: Not found
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Problem' }
+              schema: { $ref: "#/components/schemas/Problem" }

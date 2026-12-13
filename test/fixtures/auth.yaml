@@ -4,27 +4,27 @@ security:
   - bearer: []
 paths:
   /me:
-    get: { operationId: getMe, responses: { '200': { description: ok } } }
+    get: { operationId: getMe, responses: { "200": { description: ok } } }
   /public:
-    get: { operationId: getPublic, security: [], responses: { '200': { description: ok } } }
+    get: { operationId: getPublic, security: [], responses: { "200": { description: ok } } }
   /either:
     get:
       operationId: getEither
       security: [{ key: [] }, { basic: [] }]
-      responses: { '200': { description: ok } }
+      responses: { "200": { description: ok } }
   /both:
     get:
       operationId: getBoth
       security: [{ key: [], queryKey: [] }]
       parameters:
         - { name: limit, in: query, schema: { type: integer } }
-      responses: { '200': { description: ok } }
+      responses: { "200": { description: ok } }
   /cookie:
-    get: { operationId: getCookie, security: [{ session: [] }], responses: { '200': { description: ok } } }
+    get: { operationId: getCookie, security: [{ session: [] }], responses: { "200": { description: ok } } }
   /oauth:
-    get: { operationId: getOauth, security: [{ oauth: [read] }], responses: { '200': { description: ok } } }
+    get: { operationId: getOauth, security: [{ oauth: [read] }], responses: { "200": { description: ok } } }
   /mtls:
-    get: { operationId: getMtls, security: [{ mtls: [] }], responses: { '200': { description: ok } } }
+    get: { operationId: getMtls, security: [{ mtls: [] }], responses: { "200": { description: ok } } }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer }
@@ -34,5 +34,5 @@ components:
     session: { type: apiKey, in: cookie, name: sid }
     oauth:
       type: oauth2
-      flows: { clientCredentials: { tokenUrl: 'https://auth.example.com/token', scopes: { read: Read } } }
+      flows: { clientCredentials: { tokenUrl: "https://auth.example.com/token", scopes: { read: Read } } }
     mtls: { type: mutualTLS }

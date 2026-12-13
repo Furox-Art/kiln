@@ -5,11 +5,11 @@ paths:
     get:
       operationId: getDecision
       responses:
-        '200':
+        "200":
           description: A decision that can contain further decisions.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Decision' }
+              schema: { $ref: "#/components/schemas/Decision" }
 components:
   schemas:
     Decision:
@@ -19,11 +19,11 @@ components:
         type: { type: string }
         union:
           type: array
-          items: { $ref: '#/components/schemas/NamedDecision' }
-        fallback: { $ref: '#/components/schemas/NamedDecision' }
+          items: { $ref: "#/components/schemas/NamedDecision" }
+        fallback: { $ref: "#/components/schemas/NamedDecision" }
     NamedDecision:
       type: object
       required: [name, decision]
       properties:
         name: { type: string }
-        decision: { $ref: '#/components/schemas/Decision' }
+        decision: { $ref: "#/components/schemas/Decision" }

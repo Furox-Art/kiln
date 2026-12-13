@@ -8,10 +8,24 @@ const REF_PREFIXES: Array<[from: string, to: string]> = [
   ['#/responses/', '#/components/responses/'],
 ];
 /** Keys of a Swagger 2 parameter or header that describe its value, and so belong in `schema` in OpenAPI 3. */
-// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const VALUE_KEYS = [
-  'type', 'format', 'items', 'enum', 'default', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
-  'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'multipleOf', 'x-nullable',
+  'type',
+  'format',
+  'items',
+  'enum',
+  'default',
+  'minimum',
+  'maximum',
+  'exclusiveMinimum',
+  'exclusiveMaximum',
+  'minLength',
+  'maxLength',
+  'pattern',
+  'minItems',
+  'maxItems',
+  'uniqueItems',
+  'multipleOf',
+  'x-nullable',
 ];
 const FORM_TYPES = ['multipart/form-data', 'application/x-www-form-urlencoded'];
 

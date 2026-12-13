@@ -1,26 +1,28 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>kiln: the OpenAPI client that tells you what broke</title>
     <meta
       name="description"
       content="Generate a typed TypeScript client from your OpenAPI spec. Every time the spec changes, kiln lists what changed and the lines in your code that call it."
-    />
-    <meta property="og:title" content="kiln: the OpenAPI client that tells you what broke" />
+    >
+    <meta property="og:title" content="kiln: the OpenAPI client that tells you what broke">
     <meta
       property="og:description"
       content="Generate a typed TypeScript client from your OpenAPI spec, and know the moment the API changes underneath you."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="./logo.png" />
-    <link rel="icon" type="image/png" href="./logo.png" />
+    >
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./logo.png">
+    <link rel="icon" type="image/png" href="./logo.png">
   </head>
   <body>
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
       <symbol id="burst" viewBox="0 0 100 100">
-        <polygon points="50.0,2.0 56.9,10.6 66.4,4.9 70.0,15.4 80.9,13.2 80.6,24.3 91.6,26.0 87.6,36.3 97.3,41.7 90.0,50.0 97.3,58.3 87.6,63.7 91.6,74.0 80.6,75.7 80.9,86.8 70.0,84.6 66.4,95.1 56.9,89.4 50.0,98.0 43.1,89.4 33.6,95.1 30.0,84.6 19.1,86.8 19.4,75.7 8.4,74.0 12.4,63.7 2.7,58.3 10.0,50.0 2.7,41.7 12.4,36.3 8.4,26.0 19.4,24.3 19.1,13.2 30.0,15.4 33.6,4.9 43.1,10.6" />
+        <polygon
+          points="50.0,2.0 56.9,10.6 66.4,4.9 70.0,15.4 80.9,13.2 80.6,24.3 91.6,26.0 87.6,36.3 97.3,41.7 90.0,50.0 97.3,58.3 87.6,63.7 91.6,74.0 80.6,75.7 80.9,86.8 70.0,84.6 66.4,95.1 56.9,89.4 50.0,98.0 43.1,89.4 33.6,95.1 30.0,84.6 19.1,86.8 19.4,75.7 8.4,74.0 12.4,63.7 2.7,58.3 10.0,50.0 2.7,41.7 12.4,36.3 8.4,26.0 19.4,24.3 19.1,13.2 30.0,15.4 33.6,4.9 43.1,10.6"
+        />
       </symbol>
       <symbol id="i-copy" viewBox="0 0 16 16">
         <rect x="5.5" y="5.5" width="8" height="8" />
@@ -41,7 +43,7 @@
     <header class="top">
       <div class="top-inner">
         <a class="brand" href="#top" aria-label="kiln, top of the page">
-          <img src="./logo.png" alt="" width="36" height="36" />
+          <img src="./logo.png" alt="" width="36" height="36">
           <span>kiln</span>
         </a>
         <nav class="top-nav" aria-label="Sections">
@@ -80,7 +82,10 @@
 
             <div class="install">
               <div class="cmd">
-                <code><span class="cmd-prompt" aria-hidden="true">$</span> <span data-cmd>npm i -D @dan.farr/kiln</span></code>
+                <code
+                  ><span class="cmd-prompt" aria-hidden="true">$</span>
+                  <span data-cmd>npm i -D @dan.farr/kiln</span></code
+                >
                 <button type="button" data-copy-cmd aria-label="Copy the install command">
                   <svg class="i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy" /></svg>
                   <svg class="i-done" width="16" height="16" aria-hidden="true"><use href="#i-done" /></svg>
@@ -93,30 +98,55 @@
                   <button type="button" data-pm="yarn" aria-pressed="false">yarn</button>
                   <button type="button" data-pm="bun" aria-pressed="false">bun</button>
                 </div>
-                <a class="install-link" href="https://www.npmjs.com/package/@dan.farr/kiln">View on npm <span aria-hidden="true">↗</span></a>
+                <a class="install-link" href="https://www.npmjs.com/package/@dan.farr/kiln"
+                  >View on npm <span aria-hidden="true">↗</span></a
+                >
               </div>
             </div>
 
             <div class="actions">
-              <a class="button button-hot" href="https://github.com/drfarr/kiln#quick-start">Quickstart <span aria-hidden="true">→</span></a>
+              <a class="button button-hot" href="https://github.com/drfarr/kiln#quick-start"
+                >Quickstart <span aria-hidden="true">→</span></a
+              >
               <a class="button button-grey" href="https://github.com/drfarr/kiln#readme">Read the docs</a>
             </div>
           </div>
 
           <div class="hero-side">
             <div class="rings" aria-hidden="true"></div>
-            <img class="hero-mascot" src="./logo.png" alt="" width="230" height="230" />
+            <img class="hero-mascot" src="./logo.png" alt="" width="230" height="230">
 
             <div class="hero-card">
               <div role="tablist" aria-label="What kiln does">
-                <button type="button" role="tab" id="ht-report" aria-controls="hp-report" aria-selected="true">kiln generate</button>
-                <button type="button" role="tab" id="ht-github" aria-controls="hp-github" aria-selected="false" tabindex="-1">GitHub API</button>
-                <button type="button" role="tab" id="ht-stripe" aria-controls="hp-stripe" aria-selected="false" tabindex="-1">Stripe API</button>
+                <button type="button" role="tab" id="ht-report" aria-controls="hp-report" aria-selected="true">
+                  kiln generate
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="ht-github"
+                  aria-controls="hp-github"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  GitHub API
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="ht-stripe"
+                  aria-controls="hp-stripe"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  Stripe API
+                </button>
               </div>
 
               <div role="tabpanel" id="hp-report" aria-labelledby="ht-report" tabindex="0">
                 <h2>After the spec changes</h2>
                 <p class="sub">The same command, run again on a three-operation spec</p>
+                <!-- biome-ignore format: .lite div is white-space: pre, so every space in it is shown. -->
                 <div class="lite">
                   <div><span class="t-comment">$</span> npx kiln generate</div>
                   <div>API changes since the last generation:</div>
@@ -131,7 +161,10 @@
                   <div>  <span class="is-site">src/page.ts:4</span>  listPets({ query: { limit: 10 } })</div>
                 </div>
                 <div class="card-foot">
-                  <p>Changes are judged from the caller's side. With TypeScript installed, call sites are found by symbol.</p>
+                  <p>
+                    Changes are judged from the caller's side. With TypeScript installed, call sites are found by
+                    symbol.
+                  </p>
                   <a href="#demo">try it live</a>
                 </div>
               </div>
@@ -139,18 +172,20 @@
               <div role="tabpanel" id="hp-github" aria-labelledby="ht-github" tabindex="0" hidden>
                 <h2>Generating the GitHub API client</h2>
                 <p class="sub">1,294 operations and 1,021 schemas, in seconds</p>
-                <div class="bars" style="--max: 5">
+                <div class="bars" style="--max: 5;">
                   <div class="bar-row is-hot">
                     <p><b>kiln generate</b><span>spec to files</span></p>
-                    <div class="bar"><i style="--v: 0.4"></i></div>
+                    <div class="bar"><i style="--v: 0.4;"></i></div>
                     <strong>0.4s</strong>
                   </div>
                   <div class="bar-row">
                     <p><b>tsc --strict</b><span>on the output</span></p>
-                    <div class="bar"><i style="--v: 4.4"></i></div>
+                    <div class="bar"><i style="--v: 4.4;"></i></div>
                     <strong>4.4s</strong>
                   </div>
-                  <div class="axis" aria-hidden="true"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span></div>
+                  <div class="axis" aria-hidden="true">
+                    <span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span>
+                  </div>
                 </div>
                 <div class="card-foot">
                   <p>The generated files compile under strict TypeScript with 0 errors.</p>
@@ -161,18 +196,20 @@
               <div role="tabpanel" id="hp-stripe" aria-labelledby="ht-stripe" tabindex="0" hidden>
                 <h2>Generating the Stripe API client</h2>
                 <p class="sub">612 operations and 1,538 schemas, in seconds</p>
-                <div class="bars" style="--max: 5">
+                <div class="bars" style="--max: 5;">
                   <div class="bar-row is-hot">
                     <p><b>kiln generate</b><span>spec to files</span></p>
-                    <div class="bar"><i style="--v: 0.3"></i></div>
+                    <div class="bar"><i style="--v: 0.3;"></i></div>
                     <strong>0.3s</strong>
                   </div>
                   <div class="bar-row">
                     <p><b>tsc --strict</b><span>on the output</span></p>
-                    <div class="bar"><i style="--v: 3"></i></div>
+                    <div class="bar"><i style="--v: 3;"></i></div>
                     <strong>3.0s</strong>
                   </div>
-                  <div class="axis" aria-hidden="true"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span></div>
+                  <div class="axis" aria-hidden="true">
+                    <span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span>
+                  </div>
                 </div>
                 <div class="card-foot">
                   <p>The generated files compile under strict TypeScript with 0 errors.</p>
@@ -220,9 +257,11 @@
             </nav>
 
             <div class="tools-list">
-              <article class="tool" id="g-types" style="--tone: var(--c-types)">
+              <article class="tool" id="g-types" style="--tone: var(--c-types);">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br />default</b></span>
+                  <span class="burst"
+                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br>default</b></span
+                  >
                   <h3>types<span>.ts</span></h3>
                   <p>One type per schema, plus a Writable form wherever the spec has read-only properties.</p>
                   <p class="tool-label">Replaces</p>
@@ -234,7 +273,9 @@
     --input openapi.yaml \
     --output src/api
 3 operations, 4 schemas → src/api</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#what-it-generates">What it generates <span aria-hidden="true">→</span></a>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#what-it-generates"
+                    >What it generates <span aria-hidden="true">→</span></a
+                  >
                 </div>
                 <div class="tool-panel">
                   <h4>Type errors in the generated output</h4>
@@ -263,15 +304,22 @@
                       </tr>
                     </tbody>
                   </table>
-                  <p class="fine">Output is deterministic: no timestamps, sorted, and reordering the spec changes nothing.</p>
+                  <p class="fine">
+                    Output is deterministic: no timestamps, sorted, and reordering the spec changes nothing.
+                  </p>
                 </div>
               </article>
 
-              <article class="tool" id="g-client" style="--tone: var(--c-client)">
+              <article class="tool" id="g-client" style="--tone: var(--c-client);">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br />default</b></span>
+                  <span class="burst"
+                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br>default</b></span
+                  >
                   <h3>client<span>.ts</span></h3>
-                  <p>One standalone function per operation, so bundlers drop the ones you never call. Every documented status is typed.</p>
+                  <p>
+                    One standalone function per operation, so bundlers drop the ones you never call. Every documented
+                    status is typed.
+                  </p>
                   <p class="tool-label">Replaces</p>
                   <ul class="struck">
                     <li>fetch wrappers</li>
@@ -281,7 +329,9 @@
   path: { petId: 1 },
 });
 if (result.ok) result.data; <span class="t-comment">// Pet</span></pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#quick-start">Client docs <span aria-hidden="true">→</span></a>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#quick-start"
+                    >Client docs <span aria-hidden="true">→</span></a
+                  >
                 </div>
                 <div class="tool-panel">
                   <h4>What ships to the browser</h4>
@@ -303,11 +353,16 @@ if (result.ok) result.data; <span class="t-comment">// Pet</span></pre>
                 </div>
               </article>
 
-              <article class="tool" id="g-drift" style="--tone: var(--c-drift)">
+              <article class="tool" id="g-drift" style="--tone: var(--c-drift);">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br />default</b></span>
+                  <span class="burst"
+                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br>default</b></span
+                  >
                   <h3>drift<span>.ts</span></h3>
-                  <p>Checks every JSON response against the spec while you develop, and logs where the API has moved away from it.</p>
+                  <p>
+                    Checks every JSON response against the spec while you develop, and logs where the API has moved away
+                    from it.
+                  </p>
                   <p class="tool-label">Replaces</p>
                   <ul class="struck">
                     <li>finding out in production</li>
@@ -316,7 +371,9 @@ if (result.ok) result.data; <span class="t-comment">// Pet</span></pre>
   $.id: expected number, got string
   $.name: required by the spec but missing
   $.secret: returned by the API but not in the spec</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#drift-is-the-api-still-what-the-spec-says">Drift docs <span aria-hidden="true">→</span></a>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#drift-is-the-api-still-what-the-spec-says"
+                    >Drift docs <span aria-hidden="true">→</span></a
+                  >
                 </div>
                 <div class="tool-panel">
                   <h4>One line to turn it on</h4>
@@ -324,15 +381,23 @@ if (result.ok) result.data; <span class="t-comment">// Pet</span></pre>
                   <pre data-lang="ts">import { enableDriftDetection } from './api/drift';
 
 if (import.meta.env.DEV) enableDriftDetection();</pre>
-                  <p class="fine">The client does not import the drift files, so they stay out of production bundles. Against the live GitHub API, calls return typed data with no drift reported.</p>
+                  <p class="fine">
+                    The client does not import the drift files, so they stay out of production bundles. Against the live
+                    GitHub API, calls return typed data with no drift reported.
+                  </p>
                 </div>
               </article>
 
-              <article class="tool" id="g-query" style="--tone: var(--c-query)">
+              <article class="tool" id="g-query" style="--tone: var(--c-query);">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
+                  <span class="burst"
+                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
+                  >
                   <h3>queries<span>.ts</span></h3>
-                  <p>TanStack Query v5 options for queries, infinite queries and mutations. Plain objects, so one file serves React, Vue, Svelte and Solid.</p>
+                  <p>
+                    TanStack Query v5 options for queries, infinite queries and mutations. Plain objects, so one file
+                    serves React, Vue, Svelte and Solid.
+                  </p>
                   <p class="tool-label">Replaces</p>
                   <ul class="struck">
                     <li>query key factories</li>
@@ -341,7 +406,9 @@ if (import.meta.env.DEV) enableDriftDetection();</pre>
                   <pre class="tool-code">const pet = useQuery(
   getPetQuery({ path: { petId: 1 } }),
 );</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#query-tanstack-query-v5">Query docs <span aria-hidden="true">→</span></a>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#query-tanstack-query-v5"
+                    >Query docs <span aria-hidden="true">→</span></a
+                  >
                 </div>
                 <div class="tool-panel">
                   <h4>Infinite queries found from the spec</h4>
@@ -349,24 +416,32 @@ if (import.meta.env.DEV) enableDriftDetection();</pre>
                   <div class="bars">
                     <div class="bar-row is-hot">
                       <p><b>GitHub API</b><span>of 1,294 operations</span></p>
-                      <div class="bar"><i style="--v: 169; --max: 1294"></i></div>
+                      <div class="bar"><i style="--v: 169; --max: 1294;"></i></div>
                       <strong>169</strong>
                     </div>
                     <div class="bar-row is-hot">
                       <p><b>Stripe API</b><span>of 612 operations</span></p>
-                      <div class="bar"><i style="--v: 124; --max: 612"></i></div>
+                      <div class="bar"><i style="--v: 124; --max: 612;"></i></div>
                       <strong>124</strong>
                     </div>
                   </div>
-                  <p class="fine">Recognised: a page or offset parameter with a list response, a cursor with a next_cursor-style field, and Stripe's starting_after with has_more.</p>
+                  <p class="fine">
+                    Recognised: a page or offset parameter with a list response, a cursor with a next_cursor-style
+                    field, and Stripe's starting_after with has_more.
+                  </p>
                 </div>
               </article>
 
-              <article class="tool" id="g-pages" style="--tone: var(--c-pages)">
+              <article class="tool" id="g-pages" style="--tone: var(--c-pages);">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
+                  <span class="burst"
+                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
+                  >
                   <h3>pages<span>.ts</span></h3>
-                  <p>For each paginated operation, an async iterator over its pages and one over its items. No dependencies.</p>
+                  <p>
+                    For each paginated operation, an async iterator over its pages and one over its items. No
+                    dependencies.
+                  </p>
                   <p class="tool-label">Replaces</p>
                   <ul class="struck">
                     <li>while (cursor) loops</li>
@@ -375,7 +450,9 @@ if (import.meta.env.DEV) enableDriftDetection();</pre>
                   <pre class="tool-code">for await (const owner of listOwnersItems()) {
   console.log(owner.name);
 }</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop">Pages docs <span aria-hidden="true">→</span></a>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop"
+                    >Pages docs <span aria-hidden="true">→</span></a
+                  >
                 </div>
                 <div class="tool-panel">
                   <h4>Pagination styles it recognises</h4>
@@ -396,15 +473,23 @@ if (import.meta.env.DEV) enableDriftDetection();</pre>
                       </tr>
                     </tbody>
                   </table>
-                  <p class="fine">A walk starts from the page or cursor you pass, keeps your other query parameters on every request, and throws ApiError on an error response.</p>
+                  <p class="fine">
+                    A walk starts from the page or cursor you pass, keeps your other query parameters on every request,
+                    and throws ApiError on an error response.
+                  </p>
                 </div>
               </article>
 
-              <article class="tool" id="g-zod" style="--tone: var(--c-zod)">
+              <article class="tool" id="g-zod" style="--tone: var(--c-zod);">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
+                  <span class="burst"
+                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
+                  >
                   <h3>zod<span>.ts</span></h3>
-                  <p>One Zod schema per API schema. Schemas with read-only or write-only properties also get a request form, for checking a form before you send it.</p>
+                  <p>
+                    One Zod schema per API schema. Schemas with read-only or write-only properties also get a request
+                    form, for checking a form before you send it.
+                  </p>
                   <p class="tool-label">Replaces</p>
                   <ul class="struck">
                     <li>hand-written schemas</li>
@@ -412,7 +497,9 @@ if (import.meta.env.DEV) enableDriftDetection();</pre>
                   <pre class="tool-code">const pet = Pet.parse(json); <span class="t-comment">// typed as Pet</span>
 
 AccountWritable.parse(formValues);</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#zod">Zod docs <span aria-hidden="true">→</span></a>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#zod"
+                    >Zod docs <span aria-hidden="true">→</span></a
+                  >
                 </div>
                 <div class="tool-panel">
                   <h4>Mock values accepted by their Zod schema</h4>
@@ -420,31 +507,41 @@ AccountWritable.parse(formValues);</pre>
                   <div class="bars">
                     <div class="bar-row is-hot">
                       <p><b>Accepted</b><span>of 3,559 values</span></p>
-                      <div class="bar"><i style="--v: 1; --max: 1"></i></div>
+                      <div class="bar"><i style="--v: 1; --max: 1;"></i></div>
                       <strong>3,559</strong>
                     </div>
                     <div class="bar-row">
                       <p><b>Rejected</b><span>of 3,559 values</span></p>
-                      <div class="bar"><i style="--v: 0; --max: 1"></i></div>
+                      <div class="bar"><i style="--v: 0; --max: 1;"></i></div>
                       <strong>0</strong>
                     </div>
                   </div>
-                  <p class="fine">The generated Zod schemas also accept live responses from the GitHub API. With strict: true, the compiler proves every schema agrees with its generated type.</p>
+                  <p class="fine">
+                    The generated Zod schemas also accept live responses from the GitHub API. With strict: true, the
+                    compiler proves every schema agrees with its generated type.
+                  </p>
                 </div>
               </article>
 
-              <article class="tool" id="g-mocks" style="--tone: var(--c-mocks)">
+              <article class="tool" id="g-mocks" style="--tone: var(--c-mocks);">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
+                  <span class="burst"
+                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
+                  >
                   <h3>mocks<span>.ts</span></h3>
-                  <p>A mock fetch that answers every operation with example data built from the spec. No service worker, no dependencies.</p>
+                  <p>
+                    A mock fetch that answers every operation with example data built from the spec. No service worker,
+                    no dependencies.
+                  </p>
                   <p class="tool-label">Replaces</p>
                   <ul class="struck">
                     <li>hand-written fixtures</li>
                     <li>lorem ipsum</li>
                   </ul>
                   <pre class="tool-code">configure({ fetch: mockFetch() });</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#mocks">Mocks docs <span aria-hidden="true">→</span></a>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#mocks"
+                    >Mocks docs <span aria-hidden="true">→</span></a
+                  >
                 </div>
                 <div class="tool-panel">
                   <h4>Where a mock value comes from</h4>
@@ -465,7 +562,9 @@ AccountWritable.parse(formValues);</pre>
                       </tr>
                     </tbody>
                   </table>
-                  <p class="fine">Across the GitHub and Stripe specs, all 2,571 mock responses pass the drift checker.</p>
+                  <p class="fine">
+                    Across the GitHub and Stripe specs, all 2,571 mock responses pass the drift checker.
+                  </p>
                 </div>
               </article>
             </div>
@@ -477,28 +576,102 @@ AccountWritable.parse(formValues);</pre>
         <div class="wrap">
           <h2>The client you'd write, already written.</h2>
           <p class="lede">
-            An API layer needs typed calls, error handling, auth, pagination, cache keys, validation and test doubles. kiln
-            writes all of them from the spec, so that is code you never write or review.
+            An API layer needs typed calls, error handling, auth, pagination, cache keys, validation and test doubles.
+            kiln writes all of them from the spec, so that is code you never write or review.
           </p>
 
           <div class="apis-body">
             <div class="apis-tabs" role="tablist" aria-label="Examples" aria-orientation="vertical">
-              <button type="button" role="tab" id="at-call" aria-controls="ap-call" aria-selected="true">Typed calls</button>
-              <button type="button" role="tab" id="at-errors" aria-controls="ap-errors" aria-selected="false" tabindex="-1">Errors</button>
-              <button type="button" role="tab" id="at-auth" aria-controls="ap-auth" aria-selected="false" tabindex="-1">Auth</button>
-              <button type="button" role="tab" id="at-query" aria-controls="ap-query" aria-selected="false" tabindex="-1">TanStack Query</button>
-              <button type="button" role="tab" id="at-pages" aria-controls="ap-pages" aria-selected="false" tabindex="-1">Pagination</button>
-              <button type="button" role="tab" id="at-zod" aria-controls="ap-zod" aria-selected="false" tabindex="-1">Zod</button>
-              <button type="button" role="tab" id="at-mocks" aria-controls="ap-mocks" aria-selected="false" tabindex="-1">Mocks</button>
-              <button type="button" role="tab" id="at-drift" aria-controls="ap-drift" aria-selected="false" tabindex="-1">Drift</button>
-              <button type="button" role="tab" id="at-ci" aria-controls="ap-ci" aria-selected="false" tabindex="-1">CI</button>
-              <button type="button" role="tab" id="at-config" aria-controls="ap-config" aria-selected="false" tabindex="-1">Config</button>
-              <button type="button" role="tab" id="at-plugin" aria-controls="ap-plugin" aria-selected="false" tabindex="-1">Plugins</button>
+              <button type="button" role="tab" id="at-call" aria-controls="ap-call" aria-selected="true">
+                Typed calls
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="at-errors"
+                aria-controls="ap-errors"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Errors
+              </button>
+              <button type="button" role="tab" id="at-auth" aria-controls="ap-auth" aria-selected="false" tabindex="-1">
+                Auth
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="at-query"
+                aria-controls="ap-query"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                TanStack Query
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="at-pages"
+                aria-controls="ap-pages"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Pagination
+              </button>
+              <button type="button" role="tab" id="at-zod" aria-controls="ap-zod" aria-selected="false" tabindex="-1">
+                Zod
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="at-mocks"
+                aria-controls="ap-mocks"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Mocks
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="at-drift"
+                aria-controls="ap-drift"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Drift
+              </button>
+              <button type="button" role="tab" id="at-ci" aria-controls="ap-ci" aria-selected="false" tabindex="-1">
+                CI
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="at-config"
+                aria-controls="ap-config"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Config
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="at-plugin"
+                aria-controls="ap-plugin"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Plugins
+              </button>
             </div>
 
             <div class="apis-panels">
               <div class="apis-panel" role="tabpanel" id="ap-call" aria-labelledby="at-call" tabindex="0">
-                <div class="apis-bar"><p>One function per operation, typed from path to response.</p><a href="https://github.com/drfarr/kiln#quick-start">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>One function per operation, typed from path to response.</p>
+                  <a href="https://github.com/drfarr/kiln#quick-start">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">src/pets.ts</p>
                 <pre data-lang="ts">import { configure, getPet } from './api';
 
@@ -512,7 +685,10 @@ if (result.ok) {
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-errors" aria-labelledby="at-errors" tabindex="0" hidden>
-                <div class="apis-bar"><p>Every documented status is typed. Throwing is your choice.</p><a href="https://github.com/drfarr/kiln#quick-start">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Every documented status is typed. Throwing is your choice.</p>
+                  <a href="https://github.com/drfarr/kiln#quick-start">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">src/pets.ts</p>
                 <pre data-lang="ts">import { getPet, listPets, unwrap } from './api';
 
@@ -526,7 +702,10 @@ const pets = await unwrap(listPets({ query: { limit: 10 } }));</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-auth" aria-labelledby="at-auth" tabindex="0" hidden>
-                <div class="apis-bar"><p>Give credentials by scheme name. Each operation sends the ones it asks for.</p><a href="https://github.com/drfarr/kiln#auth-from-the-spec">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Give credentials by scheme name. Each operation sends the ones it asks for.</p>
+                  <a href="https://github.com/drfarr/kiln#auth-from-the-spec">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">src/api-setup.ts</p>
                 <pre data-lang="ts">import { createClient } from './api';
 
@@ -540,7 +719,12 @@ const pet = await api.getPet({ path: { petId: 1 } });</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-query" aria-labelledby="at-query" tabindex="0" hidden>
-                <div class="apis-bar"><p>Query, infinite-query and mutation options for TanStack Query v5.</p><a href="https://github.com/drfarr/kiln#query-tanstack-query-v5">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Query, infinite-query and mutation options for TanStack Query v5.</p>
+                  <a href="https://github.com/drfarr/kiln#query-tanstack-query-v5"
+                    >Docs <span aria-hidden="true">→</span></a
+                  >
+                </div>
                 <p class="apis-file">src/pets.tsx</p>
                 <pre data-lang="ts">import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { createPetMutation, getPetQuery, listOwnersInfiniteQuery } from './api/queries';
@@ -551,7 +735,12 @@ const create = useMutation(createPetMutation());</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-pages" aria-labelledby="at-pages" tabindex="0" hidden>
-                <div class="apis-bar"><p>Every page, or every item, in a loop.</p><a href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Every page, or every item, in a loop.</p>
+                  <a href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop"
+                    >Docs <span aria-hidden="true">→</span></a
+                  >
+                </div>
                 <p class="apis-file">src/owners.ts</p>
                 <pre data-lang="ts">import { listOwnersItems, listOwnersPages } from './api/pages';
 
@@ -561,7 +750,10 @@ for await (const page of listOwnersPages({ query: { limit: 50 } })) console.log(
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-zod" aria-labelledby="at-zod" tabindex="0" hidden>
-                <div class="apis-bar"><p>Parse a response, or check a form before sending it.</p><a href="https://github.com/drfarr/kiln#zod">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Parse a response, or check a form before sending it.</p>
+                  <a href="https://github.com/drfarr/kiln#zod">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">src/validate.ts</p>
                 <pre data-lang="ts">import { AccountWritable, Pet } from './api/zod';
 
@@ -572,7 +764,10 @@ const input = AccountWritable.parse(formValues);</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-mocks" aria-labelledby="at-mocks" tabindex="0" hidden>
-                <div class="apis-bar"><p>A mock fetch that answers every operation, with overrides per operation.</p><a href="https://github.com/drfarr/kiln#mocks">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>A mock fetch that answers every operation, with overrides per operation.</p>
+                  <a href="https://github.com/drfarr/kiln#mocks">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">test/setup.ts</p>
                 <pre data-lang="ts">import { configure } from './api';
 import { mockFetch } from './api/mocks';
@@ -588,7 +783,12 @@ configure({
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-drift" aria-labelledby="at-drift" tabindex="0" hidden>
-                <div class="apis-bar"><p>Logs wherever a real response differs from the spec.</p><a href="https://github.com/drfarr/kiln#drift-is-the-api-still-what-the-spec-says">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Logs wherever a real response differs from the spec.</p>
+                  <a href="https://github.com/drfarr/kiln#drift-is-the-api-still-what-the-spec-says"
+                    >Docs <span aria-hidden="true">→</span></a
+                  >
+                </div>
                 <p class="apis-file">src/main.ts</p>
                 <pre data-lang="ts">import { enableDriftDetection } from './api/drift';
 
@@ -600,7 +800,10 @@ if (import.meta.env.DEV) enableDriftDetection();
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-ci" aria-labelledby="at-ci" tabindex="0" hidden>
-                <div class="apis-bar"><p>Two commands that exit with code 1, for your pipeline.</p><a href="https://github.com/drfarr/kiln#commands">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Two commands that exit with code 1, for your pipeline.</p>
+                  <a href="https://github.com/drfarr/kiln#commands">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">ci.sh</p>
                 <pre data-lang="sh"># Writes nothing. Exits 1 if the committed output is stale.
 npx kiln generate --check
@@ -610,7 +813,10 @@ npx kiln diff old.yaml new.yaml --src src</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-config" aria-labelledby="at-config" tabindex="0" hidden>
-                <div class="apis-bar"><p>Optional. Two flags are enough to start.</p><a href="https://github.com/drfarr/kiln#config">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>Optional. Two flags are enough to start.</p>
+                  <a href="https://github.com/drfarr/kiln#config">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">kiln.config.ts</p>
                 <pre data-lang="ts">import { client, defineConfig, drift, query, types, zod } from '@dan.farr/kiln';
 
@@ -627,7 +833,10 @@ export default defineConfig({
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-plugin" aria-labelledby="at-plugin" tabindex="0" hidden>
-                <div class="apis-bar"><p>A plugin is a function from the parsed spec to files.</p><a href="https://github.com/drfarr/kiln#plugins">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar">
+                  <p>A plugin is a function from the parsed spec to files.</p>
+                  <a href="https://github.com/drfarr/kiln#plugins">Docs <span aria-hidden="true">→</span></a>
+                </div>
                 <p class="apis-file">routes.ts</p>
                 <pre data-lang="ts">import type { Plugin } from '@dan.farr/kiln';
 
@@ -648,7 +857,9 @@ export const routes = (): Plugin =&gt; ({
 
           <div class="rest-head">
             <h3>…and the rest of what it handles</h3>
-            <a class="button button-line button-small" href="https://github.com/drfarr/kiln#spec-features-handled">Full list <span aria-hidden="true">→</span></a>
+            <a class="button button-line button-small" href="https://github.com/drfarr/kiln#spec-features-handled"
+              >Full list <span aria-hidden="true">→</span></a
+            >
           </div>
 
           <div class="rest">
@@ -779,7 +990,7 @@ export const routes = (): Plugin =&gt; ({
 
           <div class="proof">
             <div class="proof-art">
-              <img src="./logo.png" alt="" width="200" height="200" />
+              <img src="./logo.png" alt="" width="200" height="200">
               <p><b>Real specs</b><span>GitHub and Stripe, 1,906 operations</span></p>
             </div>
             <div class="proof-copy">
@@ -794,7 +1005,9 @@ export const routes = (): Plugin =&gt; ({
                 <pre data-lang="sh">sh test/real.sh</pre>
               </div>
               <div class="actions">
-                <a class="button button-ink button-small" href="https://github.com/drfarr/kiln#performance">How it was measured <span aria-hidden="true">→</span></a>
+                <a class="button button-ink button-small" href="https://github.com/drfarr/kiln#performance"
+                  >How it was measured <span aria-hidden="true">→</span></a
+                >
                 <a class="button button-line button-small" href="#install">Run it on your spec</a>
               </div>
             </div>
@@ -811,90 +1024,166 @@ export const routes = (): Plugin =&gt; ({
               <thead>
                 <tr>
                   <th scope="col">Feature</th>
-                  <th scope="col" class="is-kiln"><img src="./logo.png" alt="" width="20" height="20" />kiln</th>
+                  <th scope="col" class="is-kiln"><img src="./logo.png" alt="" width="20" height="20">kiln</th>
                 </tr>
               </thead>
               <tbody>
-                <tr class="group"><th scope="colgroup" colspan="2">Change tracking</th></tr>
-                <tr>
-                  <th scope="row"><b>Breaking-change report</b><span>On every generate, judged from the caller's side</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                <tr class="group">
+                  <th scope="colgroup" colspan="2">Change tracking</th>
                 </tr>
                 <tr>
-                  <th scope="row"><b>Call sites found by symbol</b><span>With TypeScript installed. A text search in <code>.vue</code>, <code>.svelte</code> and <code>.astro</code> files</span></th>
-                  <td><span class="mark partial"><span class="sr">Partly</span></span></td>
+                  <th scope="row">
+                    <b>Breaking-change report</b><span>On every generate, judged from the caller's side</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
                 <tr>
-                  <th scope="row"><b>Drift detection at runtime</b><span>Responses checked against the spec while you develop</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <th scope="row">
+                    <b>Call sites found by symbol</b
+                    ><span
+                      >With TypeScript installed. A text search in <code>.vue</code>, <code>.svelte</code> and
+                      <code>.astro</code> files</span
+                    >
+                  </th>
+                  <td>
+                    <span class="mark partial"><span class="sr">Partly</span></span>
+                  </td>
                 </tr>
                 <tr>
-                  <th scope="row"><b>CI check</b><span><code>generate --check</code> and <code>diff</code> exit with code 1</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <th scope="row">
+                    <b>Drift detection at runtime</b><span>Responses checked against the spec while you develop</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
-                <tr class="group"><th scope="colgroup" colspan="2">Limits</th></tr>
+                <tr>
+                  <th scope="row">
+                    <b>CI check</b><span><code>generate --check</code> and <code>diff</code> exit with code 1</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
+                </tr>
+                <tr class="group">
+                  <th scope="colgroup" colspan="2">Limits</th>
+                </tr>
                 <tr>
                   <th scope="row"><b>Languages other than TypeScript</b><span>kiln writes TypeScript only</span></th>
-                  <td><span class="mark no"><span class="sr">No</span></span></td>
+                  <td>
+                    <span class="mark no"><span class="sr">No</span></span>
+                  </td>
                 </tr>
                 <tr>
-                  <th scope="row"><b>axios</b><span>The runtime is built on fetch, and takes your own fetch function</span></th>
-                  <td><span class="mark no"><span class="sr">No</span></span></td>
+                  <th scope="row">
+                    <b>axios</b><span>The runtime is built on fetch, and takes your own fetch function</span>
+                  </th>
+                  <td>
+                    <span class="mark no"><span class="sr">No</span></span>
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row"><b>Node older than 22.18</b><span>The generator needs 22.18 or later</span></th>
-                  <td><span class="mark no"><span class="sr">No</span></span></td>
+                  <td>
+                    <span class="mark no"><span class="sr">No</span></span>
+                  </td>
                 </tr>
                 <tr>
-                  <th scope="row"><b>A stable 1.0</b><span>kiln is at version <span data-version></span></span></th>
-                  <td><span class="mark no"><span class="sr">Not yet</span></span></td>
+                  <th scope="row">
+                    <b>A stable 1.0</b><span>kiln is at version <span data-version></span></span>
+                  </th>
+                  <td>
+                    <span class="mark no"><span class="sr">Not yet</span></span>
+                  </td>
                 </tr>
-                <tr class="group"><th scope="colgroup" colspan="2">Generated</th></tr>
+                <tr class="group">
+                  <th scope="colgroup" colspan="2">Generated</th>
+                </tr>
                 <tr>
-                  <th scope="row"><b>Types</b><span>One per schema, plus a Writable form for read-only properties</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <th scope="row">
+                    <b>Types</b><span>One per schema, plus a Writable form for read-only properties</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row"><b>Client</b><span>One tree-shakeable function per operation</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
                 <tr>
-                  <th scope="row"><b>TanStack Query options</b><span>Opt-in. Queries, infinite queries and mutations</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <th scope="row">
+                    <b>TanStack Query options</b><span>Opt-in. Queries, infinite queries and mutations</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row"><b>Page iterators</b><span>Opt-in. Async iterators over pages and items</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
                 <tr>
-                  <th scope="row"><b>Auth from security schemes</b><span>Bearer, basic, OAuth 2, OpenID Connect and API keys. Getting the token is left to you</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <th scope="row">
+                    <b>Auth from security schemes</b
+                    ><span>Bearer, basic, OAuth 2, OpenID Connect and API keys. Getting the token is left to you</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row"><b>Zod schemas</b><span>Opt-in. Request forms included</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row"><b>Mock fetch</b><span>Opt-in. No service worker</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
-                <tr class="group"><th scope="colgroup" colspan="2">Spec support</th></tr>
-                <tr>
-                  <th scope="row"><b>OpenAPI 3.0 and 3.1</b><span><code>nullable</code>, <code>const</code>, <code>anyOf</code> with null</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
-                </tr>
-                <tr>
-                  <th scope="row"><b>Swagger 2.0</b><span>Converted on load, including file uploads and collection formats</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                <tr class="group">
+                  <th scope="colgroup" colspan="2">Spec support</th>
                 </tr>
                 <tr>
-                  <th scope="row"><b>Multi-file specs</b><span><code>$ref</code>s to other files and URLs are pulled in</span></th>
-                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                  <th scope="row">
+                    <b>OpenAPI 3.0 and 3.1</b
+                    ><span><code>nullable</code>, <code>const</code>, <code>anyOf</code> with null</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <b>Swagger 2.0</b><span>Converted on load, including file uploads and collection formats</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <b>Multi-file specs</b><span><code>$ref</code>s to other files and URLs are pulled in</span>
+                  </th>
+                  <td>
+                    <span class="mark yes"><span class="sr">Yes</span></span>
+                  </td>
                 </tr>
               </tbody>
             </table>
             <div class="scope-more">
-              <button type="button" class="button button-line button-small" data-scope-toggle aria-expanded="false">Show all 18 rows</button>
+              <button type="button" class="button button-line button-small" data-scope-toggle aria-expanded="false">
+                Show all 18 rows
+              </button>
             </div>
           </div>
         </div>
@@ -903,10 +1192,14 @@ export const routes = (): Plugin =&gt; ({
       <section class="release">
         <div class="wrap release-inner">
           <div>
-            <p class="release-when"><strong>kiln <span data-version-v></span></strong>, December 2026</p>
+            <p class="release-when">
+              <strong>kiln <span data-version-v></span></strong>, December 2026
+            </p>
             <h2>Auth, straight from the spec.</h2>
             <div class="actions">
-              <a class="button button-paper button-small" href="https://github.com/drfarr/kiln/releases">Read the release notes <span aria-hidden="true">→</span></a>
+              <a class="button button-paper button-small" href="https://github.com/drfarr/kiln/releases"
+                >Read the release notes <span aria-hidden="true">→</span></a
+              >
               <code><span class="cmd-prompt" aria-hidden="true">$</span> npm i -D @dan.farr/kiln@latest</code>
             </div>
           </div>
@@ -925,7 +1218,9 @@ export const routes = (): Plugin =&gt; ({
                 <dd>Async iterators over the pages and items of paginated operations</dd>
               </div>
             </dl>
-            <a class="release-all" href="https://github.com/drfarr/kiln/releases">All releases <span aria-hidden="true">→</span></a>
+            <a class="release-all" href="https://github.com/drfarr/kiln/releases"
+              >All releases <span aria-hidden="true">→</span></a
+            >
           </div>
         </div>
       </section>
@@ -941,7 +1236,10 @@ export const routes = (): Plugin =&gt; ({
 
             <div class="install">
               <div class="cmd">
-                <code><span class="cmd-prompt" aria-hidden="true">$</span> <span data-cmd>npm i -D @dan.farr/kiln</span></code>
+                <code
+                  ><span class="cmd-prompt" aria-hidden="true">$</span>
+                  <span data-cmd>npm i -D @dan.farr/kiln</span></code
+                >
                 <button type="button" data-copy-cmd aria-label="Copy the install command">
                   <svg class="i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy" /></svg>
                   <svg class="i-done" width="16" height="16" aria-hidden="true"><use href="#i-done" /></svg>
@@ -954,16 +1252,20 @@ export const routes = (): Plugin =&gt; ({
                   <button type="button" data-pm="yarn" aria-pressed="false">yarn</button>
                   <button type="button" data-pm="bun" aria-pressed="false">bun</button>
                 </div>
-                <a class="install-link" href="https://www.npmjs.com/package/@dan.farr/kiln">View on npm <span aria-hidden="true">↗</span></a>
+                <a class="install-link" href="https://www.npmjs.com/package/@dan.farr/kiln"
+                  >View on npm <span aria-hidden="true">↗</span></a
+                >
               </div>
             </div>
 
             <div class="actions">
-              <a class="button button-ink" href="https://github.com/drfarr/kiln#quick-start">Quickstart <span aria-hidden="true">→</span></a>
+              <a class="button button-ink" href="https://github.com/drfarr/kiln#quick-start"
+                >Quickstart <span aria-hidden="true">→</span></a
+              >
               <a class="button button-paper" href="https://github.com/drfarr/kiln">View on GitHub</a>
             </div>
           </div>
-          <img class="cta-mascot" src="./logo.png" alt="" width="400" height="400" />
+          <img class="cta-mascot" src="./logo.png" alt="" width="400" height="400">
         </div>
       </section>
     </main>
@@ -973,7 +1275,7 @@ export const routes = (): Plugin =&gt; ({
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="brand" href="#top" aria-label="kiln, top of the page">
-              <img src="./logo.png" alt="" width="30" height="30" />
+              <img src="./logo.png" alt="" width="30" height="30">
               <span>kiln</span>
             </a>
             <p>Typed OpenAPI clients that tell you what broke.</p>
@@ -1004,7 +1306,7 @@ export const routes = (): Plugin =&gt; ({
             <a href="https://github.com/drfarr/kiln/issues">Issues</a>
           </nav>
         </div>
-        <img class="foot-mascot" src="./logo.png" alt="" width="72" height="72" />
+        <img class="foot-mascot" src="./logo.png" alt="" width="72" height="72">
         <p class="foot-base"><span>kiln, MIT licence</span><span data-version-v></span></p>
       </div>
     </footer>

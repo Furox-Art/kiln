@@ -21,16 +21,41 @@ export async function readDocument(location: string): Promise<unknown> {
 }
 
 /** Keys whose value is a schema, or a container of schemas. */
-// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const SCHEMA_KEYS = new Set([
-  'schema', 'schemas', 'items', 'itemSchema', 'prefixItems', 'additionalProperties', 'not', 'allOf', 'oneOf', 'anyOf',
-  'properties', 'patternProperties', '$defs', 'definitions',
+  'schema',
+  'schemas',
+  'items',
+  'itemSchema',
+  'prefixItems',
+  'additionalProperties',
+  'not',
+  'allOf',
+  'oneOf',
+  'anyOf',
+  'properties',
+  'patternProperties',
+  '$defs',
+  'definitions',
 ]);
 /** Keys whose value is a map from names to things, so the keys inside are names, not keywords. */
-// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const NAME_MAPS = new Set([
-  'properties', 'patternProperties', '$defs', 'definitions', 'schemas', 'parameters', 'responses', 'requestBodies',
-  'headers', 'paths', 'callbacks', 'content', 'encoding', 'links', 'securitySchemes', 'pathItems', 'webhooks',
+  'properties',
+  'patternProperties',
+  '$defs',
+  'definitions',
+  'schemas',
+  'parameters',
+  'responses',
+  'requestBodies',
+  'headers',
+  'paths',
+  'callbacks',
+  'content',
+  'encoding',
+  'links',
+  'securitySchemes',
+  'pathItems',
+  'webhooks',
 ]);
 
 function join(base: string, relative: string): string {

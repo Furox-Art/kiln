@@ -4,27 +4,72 @@ import type { GeneratedFile, Plugin } from '../plugin.ts';
 import { writableNames } from '../variants.ts';
 import { inputParams } from './shared.ts';
 
-// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const KEYWORDS = [
-  'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except',
-  'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise',
-  'return', 'try', 'while', 'with', 'yield',
+  'and',
+  'as',
+  'assert',
+  'async',
+  'await',
+  'break',
+  'class',
+  'continue',
+  'def',
+  'del',
+  'elif',
+  'else',
+  'except',
+  'finally',
+  'for',
+  'from',
+  'global',
+  'if',
+  'import',
+  'in',
+  'is',
+  'lambda',
+  'nonlocal',
+  'not',
+  'or',
+  'pass',
+  'raise',
+  'return',
+  'try',
+  'while',
+  'with',
+  'yield',
 ];
 /** Builtins the generated annotations use. A field or method with one of these names would hide it. */
 const BUILTINS = ['bool', 'bytes', 'dict', 'float', 'int', 'list', 'str'];
 /** Attributes every Pydantic model already has. The rest of them start with `model_`. */
-// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const MODEL_ATTRIBUTES = [
-  'construct', 'copy', 'from_orm', 'json', 'parse_file', 'parse_obj', 'parse_raw', 'schema', 'schema_json',
-  'update_forward_refs', 'validate',
+  'construct',
+  'copy',
+  'from_orm',
+  'json',
+  'parse_file',
+  'parse_obj',
+  'parse_raw',
+  'schema',
+  'schema_json',
+  'update_forward_refs',
+  'validate',
 ];
 const FIELD_RESERVED = new Set([...KEYWORDS, ...BUILTINS, ...MODEL_ATTRIBUTES]);
 const PARAM_RESERVED = new Set([...KEYWORDS, 'self']);
 const METHOD_RESERVED = new Set([...KEYWORDS, ...BUILTINS, 'aclose', 'base_url', 'close', 'discriminator', 'models']);
 /** Names `models.py` imports or defines itself. A schema must not replace them. */
-// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const CLASS_RESERVED = new Set([
-  'Annotated', 'Any', 'ConfigDict', 'Field', 'Literal', 'Model', 'Tag', 'TypeAlias', 'None', 'True', 'False',
+  'Annotated',
+  'Any',
+  'ConfigDict',
+  'Field',
+  'Literal',
+  'Model',
+  'Tag',
+  'TypeAlias',
+  'None',
+  'True',
+  'False',
 ]);
 
 type Mode = 'read' | 'write';

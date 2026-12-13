@@ -43,8 +43,9 @@ configure({ baseUrl: 'https://api.example.com', headers: () => ({ authorization:
 
 // Every documented status is typed. No try/catch needed.
 const result = await getPet({ path: { petId: 1 } });
-if (result.ok) result.data;                      // Pet
-else if (result.status === 404) result.error;    // Problem
+if (result.ok)
+  result.data; // Pet
+else if (result.status === 404) result.error; // Problem
 
 // Or get the data and throw ApiError on any error response.
 const pets = await unwrap(listPets({ query: { limit: 10 } }));
@@ -165,7 +166,9 @@ import { configure } from './api';
 import { mockFetch } from './api/mocks';
 
 configure({ fetch: mockFetch() });
-configure({ fetch: mockFetch({ getPet: ({ params }) => ({ status: 404, body: { title: `No pet ${params.petId}` } }) }) });
+configure({
+  fetch: mockFetch({ getPet: ({ params }) => ({ status: 404, body: { title: `No pet ${params.petId}` } }) }),
+});
 ```
 
 Pass the client's base URL as the second argument and the mock matches only under it, so a path the spec does not have answers 404:
@@ -213,11 +216,11 @@ A regeneration prints the same changelog of API changes. Finding the call sites 
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `kiln generate` | Generate, then report API changes since the last run. |
-| `kiln generate --check` | Write nothing; exit 1 if the output is stale. For CI. |
-| `kiln diff old.yaml new.yaml [--src dir]` | Compare two specs; exit 1 if breaking. |
+| Command                                   | What it does                                          |
+| ----------------------------------------- | ----------------------------------------------------- |
+| `kiln generate`                           | Generate, then report API changes since the last run. |
+| `kiln generate --check`                   | Write nothing; exit 1 if the output is stale. For CI. |
+| `kiln diff old.yaml new.yaml [--src dir]` | Compare two specs; exit 1 if breaking.                |
 
 ## Config
 
@@ -229,7 +232,7 @@ import { client, defineConfig, drift, query, types, zod } from '@dan.farr/kiln';
 export default defineConfig({
   input: './openapi.yaml',
   output: './src/api',
-  importExtension: '',            // '.js' for Node ESM
+  importExtension: '', // '.js' for Node ESM
   plugins: [types(), client(), drift(), query(), zod()],
   transform: {
     // Change one name without writing a plugin.
@@ -243,20 +246,20 @@ export default defineConfig({
 
 A fixed number of files, however large the spec:
 
-| File | From | Contents |
-| --- | --- | --- |
-| `types.ts` | types | One type per schema, plus a `…Writable` form where read-only properties exist. |
-| `client.ts`, `index.ts` | client | One standalone function per operation (tree-shakeable). |
-| `runtime.ts` | client | The fetch wrapper: 2.0 kB gzipped, no dependencies. |
-| `drift.ts`, `drift-runtime.ts` | drift | Drift detection. Not imported by the client, so it stays out of production bundles. |
-| `queries.ts` | query | Query, infinite-query and mutation options. |
-| `pages.ts` | pages | Async iterators over the pages and items of paginated operations. |
-| `zod.ts` | zod | One Zod schema per API schema. |
-| `mocks.ts`, `mock-runtime.ts` | mocks | The mock `fetch`. Reuses the drift schema table, so it adds little. |
-| `models.py` | python | One Pydantic model per schema. A spec the size of GitHub's is split over `_models_1.py`, `_models_2.py` and so on, which `models.py` re-exports, because type checkers give up on a single file that large. |
-| `client.py`, `__init__.py` | python | `Client` and `AsyncClient`, with one method per operation. |
-| `runtime.py`, `py.typed` | python | The httpx wrapper, and the marker that says the package has types. |
-| `kiln.snapshot.json` | always | The parsed API. Commit it: the next run diffs against it. |
+| File                           | From   | Contents                                                                                                                                                                                                    |
+| ------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `types.ts`                     | types  | One type per schema, plus a `…Writable` form where read-only properties exist.                                                                                                                              |
+| `client.ts`, `index.ts`        | client | One standalone function per operation (tree-shakeable).                                                                                                                                                     |
+| `runtime.ts`                   | client | The fetch wrapper: 2.0 kB gzipped, no dependencies.                                                                                                                                                         |
+| `drift.ts`, `drift-runtime.ts` | drift  | Drift detection. Not imported by the client, so it stays out of production bundles.                                                                                                                         |
+| `queries.ts`                   | query  | Query, infinite-query and mutation options.                                                                                                                                                                 |
+| `pages.ts`                     | pages  | Async iterators over the pages and items of paginated operations.                                                                                                                                           |
+| `zod.ts`                       | zod    | One Zod schema per API schema.                                                                                                                                                                              |
+| `mocks.ts`, `mock-runtime.ts`  | mocks  | The mock `fetch`. Reuses the drift schema table, so it adds little.                                                                                                                                         |
+| `models.py`                    | python | One Pydantic model per schema. A spec the size of GitHub's is split over `_models_1.py`, `_models_2.py` and so on, which `models.py` re-exports, because type checkers give up on a single file that large. |
+| `client.py`, `__init__.py`     | python | `Client` and `AsyncClient`, with one method per operation.                                                                                                                                                  |
+| `runtime.py`, `py.typed`       | python | The httpx wrapper, and the marker that says the package has types.                                                                                                                                          |
+| `kiln.snapshot.json`           | always | The parsed API. Commit it: the next run diffs against it.                                                                                                                                                   |
 
 Output is deterministic: no timestamps, sorted, and reordering the spec changes nothing. Each client function compiles to about 270 bytes of JavaScript before minifying.
 
@@ -291,10 +294,10 @@ export const routes = (): Plugin => ({
 
 Measured on two large public specs with all six generators on:
 
-| Spec | Operations | Schemas | Generate | Compile output (strict `tsc`) |
-| --- | --- | --- | --- | --- |
-| GitHub | 1,294 | 1,021 | 0.4 s | 4.4 s, 0 errors |
-| Stripe | 612 | 1,538 | 0.3 s | 3.0 s, 0 errors |
+| Spec   | Operations | Schemas | Generate | Compile output (strict `tsc`) |
+| ------ | ---------- | ------- | -------- | ----------------------------- |
+| GitHub | 1,294      | 1,021   | 0.4 s    | 4.4 s, 0 errors               |
+| Stripe | 612        | 1,538   | 0.3 s    | 3.0 s, 0 errors               |
 
 - **Verified against a live API.** Calls to the GitHub API return typed data with no drift reported, the generated Zod schemas accept the live responses, and a generated infinite query pages through a real list.
 - **Compiles under every strictness flag.** The output is clean with `noUnusedLocals`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `exactOptionalPropertyTypes` and the rest switched on. One exception: with `exactOptionalPropertyTypes`, a Zod schema that refers to itself reports a type error on its annotation, because Zod's `optional()` also admits `undefined`.
@@ -302,10 +305,10 @@ Measured on two large public specs with all six generators on:
 
 The Python generator on the same two specs:
 
-| Spec | Models | Generate | Import | pyright |
-| --- | --- | --- | --- | --- |
-| GitHub | 4,624 | 0.4 s | 1.6 s | 0 errors |
-| Stripe | 4,817 | 0.3 s | 1.1 s | 0 errors |
+| Spec   | Models | Generate | Import | pyright  |
+| ------ | ------ | -------- | ------ | -------- |
+| GitHub | 4,624  | 0.4 s    | 1.6 s  | 0 errors |
+| Stripe | 4,817  | 0.3 s    | 1.1 s  | 0 errors |
 
 Every model and every response type builds, and calls to the live GitHub API come back as validated models from both clients.
 
