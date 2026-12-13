@@ -17,6 +17,7 @@ Generate a typed TypeScript client from your OpenAPI spec, and know the moment t
 - One standalone, tree-shakeable function per operation, with every documented status typed.
 - A fetch runtime of 2.0 kB gzipped, with no dependencies.
 - Optional generators for TanStack Query v5, Zod schemas and a mock `fetch`.
+- A Python generator: Pydantic models and httpx clients, blocking and asyncio.
 - Deterministic output in a fixed number of files, however large the spec.
 - A `--check` mode and a spec diff command for CI.
 - A plugin API for generating anything else from the parsed spec.
@@ -131,6 +132,42 @@ const baseUrl = 'https://api.example.com/v1';
 configure({ baseUrl, fetch: mockFetch({}, { baseUrl }) });
 ```
 
+### python: Pydantic models and an httpx client
+
+The same spec as a Python package. It stands alone, so ask for it on its own:
+
+```bash
+npx kiln generate --input openapi.yaml --output src/petshop --plugins python
+```
+
+```python
+from petshop import ApiError, Client, models
+
+client = Client("https://api.example.com", headers=lambda: {"authorization": f"Bearer {token}"})
+
+pet = client.get_pet(1)                                  # models.Pet
+pets = client.list_pets(limit=10, status="available")    # list[models.Pet]
+created = client.create_pet(models.NewPet(name="Rex", kind="dog"))
+
+try:
+    client.get_pet(404)
+except ApiError as error:
+    error.status  # 404
+    error.error   # models.Problem: the error body the spec documents
+```
+
+`AsyncClient` has the same methods for asyncio: `pet = await client.get_pet(1)`.
+
+- The generated code needs Python 3.10 or later, `pydantic` 2 and `httpx`. The output directory is the package, so its name must be a valid module name.
+- Names are Python's: `petId` becomes `pet_id`, and is written back as `petId`. Path parameters are positional, everything else is by keyword.
+- A property you did not set is not sent. One you set to `None` is sent as `null`.
+- A `oneOf` with a discriminator is told apart by its tag, so `get_pet` returns a `Cat` or a `Dog`. `allOf` is flattened into one class. Read-only properties get a `…Writable` model for requests, as in TypeScript.
+- A response that does not match the spec raises `pydantic.ValidationError`.
+- For timeouts, proxies, retries or a test transport, pass your own `httpx.Client` as `http_client`.
+- Server-sent events come back as an iterator: `for event in client.stream_events()`.
+
+A regeneration prints the same changelog of API changes. Finding the call sites of a broken operation only covers TypeScript and JavaScript files for now.
+
 ## Commands
 
 | Command | What it does |
@@ -172,6 +209,9 @@ A fixed number of files, however large the spec:
 | `queries.ts` | query | Query, infinite-query and mutation options. |
 | `zod.ts` | zod | One Zod schema per API schema. |
 | `mocks.ts`, `mock-runtime.ts` | mocks | The mock `fetch`. Reuses the drift schema table, so it adds little. |
+| `models.py` | python | One Pydantic model per schema. A spec the size of GitHub's is split over `_models_1.py`, `_models_2.py` and so on, which `models.py` re-exports, because type checkers give up on a single file that large. |
+| `client.py`, `__init__.py` | python | `Client` and `AsyncClient`, with one method per operation. |
+| `runtime.py`, `py.typed` | python | The httpx wrapper, and the marker that says the package has types. |
 | `kiln.snapshot.json` | always | The parsed API. Commit it: the next run diffs against it. |
 
 Output is deterministic: no timestamps, sorted, and reordering the spec changes nothing. Each client function compiles to about 270 bytes of JavaScript before minifying.
@@ -215,6 +255,15 @@ Measured on two large public specs with all six generators on:
 - **Verified against a live API.** Calls to the GitHub API return typed data with no drift reported, the generated Zod schemas accept the live responses, and a generated infinite query pages through a real list.
 - **Generators agree with each other.** Across the GitHub and Stripe specs, all 2,571 mock responses pass the drift checker and all 3,559 mock schema values are accepted by their Zod schema.
 
+The Python generator on the same two specs:
+
+| Spec | Models | Generate | Import | pyright |
+| --- | --- | --- | --- | --- |
+| GitHub | 4,624 | 0.4 s | 1.6 s | 0 errors |
+| Stripe | 4,817 | 0.3 s | 1.1 s | 0 errors |
+
+Every model and every response type builds, and calls to the live GitHub API come back as validated models from both clients.
+
 ## Development
 
 Needs Node 22.18 or later.
@@ -222,6 +271,8 @@ Needs Node 22.18 or later.
 ```bash
 npm test
 ```
+
+The Python tests run the generated client and type-check it with pyright. They need a `python3` (or the one named in `KILN_PYTHON`) that is 3.10 or later with `pydantic` 2 and `httpx` installed, and are skipped without one.
 
 To repeat the real-spec runs, put OpenAPI JSON files in `test/.tmp/real/specs/`, then:
 
