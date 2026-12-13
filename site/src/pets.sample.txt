@@ -1,0 +1,15 @@
+import { createPet, getPet, listPets, unwrap } from './api';
+
+export async function loadShelf() {
+  return unwrap(listPets({ query: { status: 'available' } }));
+}
+
+export async function loadPet(petId: number) {
+  const result = await getPet({ path: { petId } });
+  if (!result.ok) return null;
+  return { ...result.data, tags: result.data.meta?.tags ?? [] };
+}
+
+export function addPet(name: string) {
+  return createPet({ body: { name } });
+}
