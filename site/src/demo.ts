@@ -237,7 +237,8 @@ export function mountDemo(root: HTMLElement): void {
     const list = el('ul', 'changes');
     for (const change of changes) {
       const item = el('li', `change lvl-${change.level}`);
-      item.append(el('span', 'change-level', LABEL[change.level]), el('span', 'change-op', change.operation));
+      const level = el('span', 'change-level', LABEL[change.level]);
+      item.append(level, el('span', 'change-op', change.operation));
       item.append(el('span', 'change-what', `${change.where}: ${change.message}`));
       list.append(item);
     }

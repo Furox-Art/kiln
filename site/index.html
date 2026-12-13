@@ -19,11 +19,6 @@
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
-      <symbol id="burst" viewBox="0 0 100 100">
-        <polygon
-          points="50.0,2.0 56.9,10.6 66.4,4.9 70.0,15.4 80.9,13.2 80.6,24.3 91.6,26.0 87.6,36.3 97.3,41.7 90.0,50.0 97.3,58.3 87.6,63.7 91.6,74.0 80.6,75.7 80.9,86.8 70.0,84.6 66.4,95.1 56.9,89.4 50.0,98.0 43.1,89.4 33.6,95.1 30.0,84.6 19.1,86.8 19.4,75.7 8.4,74.0 12.4,63.7 2.7,58.3 10.0,50.0 2.7,41.7 12.4,36.3 8.4,26.0 19.4,24.3 19.1,13.2 30.0,15.4 33.6,4.9 43.1,10.6"
-        />
-      </symbol>
       <symbol id="i-copy" viewBox="0 0 16 16">
         <rect x="5.5" y="5.5" width="8" height="8" />
         <path d="M10.5 5.5v-3h-8v8h3" />
@@ -36,1337 +31,351 @@
     <a class="skip" href="#main">Skip to the content</a>
 
     <a class="announce" href="https://github.com/drfarr/kiln/releases">
-      kiln <span data-version-v></span> writes a Python client too: Pydantic models and httpx, from the same spec
-      <span aria-hidden="true">→</span>
+      <span>kiln <span data-version-v></span> writes a Python client too</span>
+      <span class="announce-btn">Learn more</span>
     </a>
 
     <header class="top">
-      <div class="top-inner">
+      <div class="wrap top-inner">
         <a class="brand" href="#top" aria-label="kiln, top of the page">
-          <img src="./logo.png" alt="" width="36" height="36">
+          <img src="./logo.png" alt="" width="32" height="32">
           <span>kiln</span>
         </a>
         <nav class="top-nav" aria-label="Sections">
           <a href="https://github.com/drfarr/kiln#quick-start">Docs</a>
           <a href="#generators">Generators</a>
-          <a href="#usage">Usage</a>
           <a href="#demo">Demo</a>
+          <a href="#tested">Tested</a>
         </nav>
-        <button type="button" class="top-cmd" data-copy-cmd aria-label="Copy the install command">
-          <span class="cmd-prompt" aria-hidden="true">$</span>
-          <span data-cmd>npm i -D @dan.farr/kiln</span>
-          <svg class="i-copy" width="14" height="14" aria-hidden="true"><use href="#i-copy" /></svg>
-          <svg class="i-done" width="14" height="14" aria-hidden="true"><use href="#i-done" /></svg>
-        </button>
-        <div class="top-links">
-          <a href="https://github.com/drfarr/kiln">GitHub</a>
-          <a href="https://www.npmjs.com/package/@dan.farr/kiln">npm</a>
-          <a class="button button-ink button-small" href="#install">Install</a>
+        <div class="top-end">
+          <a class="top-link" href="https://github.com/drfarr/kiln">GitHub</a>
+          <a class="pill pill-fire pill-sm" href="#install">Install</a>
         </div>
       </div>
     </header>
 
     <main id="main">
       <section class="hero" id="top">
+        <div class="hero-glow" aria-hidden="true"></div>
         <div class="wrap hero-inner">
           <div class="hero-copy">
-            <a class="hero-news" href="https://github.com/drfarr/kiln/releases">
-              <strong>kiln <span data-version-v></span></strong> Python, from the same spec.
-              <span aria-hidden="true">→</span>
-            </a>
-            <h1>OpenAPI clients that tell you <em>what broke.</em></h1>
+            <a class="news" href="https://github.com/drfarr/kiln/releases"
+              ><span data-version-v></span> What's new in kiln</a
+            >
+            <h1>OpenAPI clients that tell you what broke</h1>
             <p class="lede">
-              Generate a typed TypeScript client from your spec. When the spec changes,
-              <a href="#demo">kiln generate</a> lists what changed and the exact lines in your code that call it.
+              kiln generates a typed TypeScript or Python client from your OpenAPI spec, and checks every change to that
+              spec against your code.
             </p>
-
-            <div class="install">
-              <div class="cmd">
-                <code
-                  ><span class="cmd-prompt" aria-hidden="true">$</span>
-                  <span data-cmd>npm i -D @dan.farr/kiln</span></code
-                >
-                <button type="button" data-copy-cmd aria-label="Copy the install command">
-                  <svg class="i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy" /></svg>
-                  <svg class="i-done" width="16" height="16" aria-hidden="true"><use href="#i-done" /></svg>
-                </button>
-              </div>
-              <div class="install-row">
-                <div class="seg" role="group" aria-label="Package manager">
-                  <button type="button" data-pm="npm" aria-pressed="true">npm</button>
-                  <button type="button" data-pm="pnpm" aria-pressed="false">pnpm</button>
-                  <button type="button" data-pm="yarn" aria-pressed="false">yarn</button>
-                  <button type="button" data-pm="bun" aria-pressed="false">bun</button>
-                </div>
-                <a class="install-link" href="https://www.npmjs.com/package/@dan.farr/kiln"
-                  >View on npm <span aria-hidden="true">↗</span></a
-                >
-              </div>
-            </div>
-
-            <div class="actions">
-              <a class="button button-hot" href="https://github.com/drfarr/kiln#quick-start"
-                >Quickstart <span aria-hidden="true">→</span></a
-              >
-              <a class="button button-grey" href="https://github.com/drfarr/kiln#readme">Read the docs</a>
+            <p class="lede-bold">Every change judged from the caller's side.</p>
+            <div class="hero-actions">
+              <a class="pill pill-dark" href="https://github.com/drfarr/kiln#quick-start">Get started</a>
+              <a class="pill pill-dark" href="https://github.com/drfarr/kiln">GitHub</a>
             </div>
           </div>
-
-          <div class="hero-side">
-            <div class="rings" aria-hidden="true"></div>
-            <img class="hero-mascot" src="./logo.png" alt="" width="230" height="230">
-
-            <div class="hero-card">
-              <div role="tablist" aria-label="What kiln does">
-                <button type="button" role="tab" id="ht-report" aria-controls="hp-report" aria-selected="true">
-                  kiln generate
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="ht-github"
-                  aria-controls="hp-github"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  GitHub API
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="ht-stripe"
-                  aria-controls="hp-stripe"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  Stripe API
-                </button>
-              </div>
-
-              <div role="tabpanel" id="hp-report" aria-labelledby="ht-report" tabindex="0">
-                <h2>After the spec changes</h2>
-                <p class="sub">The same command, run again on a three-operation spec</p>
-                <!-- biome-ignore format: .lite div is white-space: pre, so every space in it is shown. -->
-                <div class="lite">
-                  <div><span class="t-comment">$</span> npx kiln generate</div>
-                  <div>API changes since the last generation:</div>
-                  <div><b class="is-breaking">2 breaking</b>, <b>1 warning</b>, 0 info</div>
-                  <div>&nbsp;</div>
-                  <div><b class="is-breaking">BREAKING</b>  getPet    response 200 → meta: property removed</div>
-                  <div><b class="is-breaking">BREAKING</b>  listPets  query.limit: now required</div>
-                  <div><b>WARNING </b>  getPet    response 200 → status: enum value added</div>
-                  <div>&nbsp;</div>
-                  <div>Call sites to check for listPets (2):</div>
-                  <div>  <span class="is-site">src/page.ts:1</span>  import { getPet, listPets } from './api';</div>
-                  <div>  <span class="is-site">src/page.ts:4</span>  listPets({ query: { limit: 10 } })</div>
-                </div>
-                <div class="card-foot">
-                  <p>
-                    Changes are judged from the caller's side. With TypeScript installed, call sites are found by
-                    symbol.
-                  </p>
-                  <a href="#demo">try it live</a>
-                </div>
-              </div>
-
-              <div role="tabpanel" id="hp-github" aria-labelledby="ht-github" tabindex="0" hidden>
-                <h2>Generating the GitHub API client</h2>
-                <p class="sub">1,294 operations and 1,021 schemas, in seconds</p>
-                <div class="bars" style="--max: 5;">
-                  <div class="bar-row is-hot">
-                    <p><b>kiln generate</b><span>spec to files</span></p>
-                    <div class="bar"><i style="--v: 0.4;"></i></div>
-                    <strong>0.4s</strong>
-                  </div>
-                  <div class="bar-row">
-                    <p><b>tsc --strict</b><span>on the output</span></p>
-                    <div class="bar"><i style="--v: 4.4;"></i></div>
-                    <strong>4.4s</strong>
-                  </div>
-                  <div class="axis" aria-hidden="true">
-                    <span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span>
-                  </div>
-                </div>
-                <div class="card-foot">
-                  <p>The generated files compile under strict TypeScript with 0 errors.</p>
-                  <a href="https://github.com/drfarr/kiln#performance">reproduce</a>
-                </div>
-              </div>
-
-              <div role="tabpanel" id="hp-stripe" aria-labelledby="ht-stripe" tabindex="0" hidden>
-                <h2>Generating the Stripe API client</h2>
-                <p class="sub">612 operations and 1,538 schemas, in seconds</p>
-                <div class="bars" style="--max: 5;">
-                  <div class="bar-row is-hot">
-                    <p><b>kiln generate</b><span>spec to files</span></p>
-                    <div class="bar"><i style="--v: 0.3;"></i></div>
-                    <strong>0.3s</strong>
-                  </div>
-                  <div class="bar-row">
-                    <p><b>tsc --strict</b><span>on the output</span></p>
-                    <div class="bar"><i style="--v: 3;"></i></div>
-                    <strong>3.0s</strong>
-                  </div>
-                  <div class="axis" aria-hidden="true">
-                    <span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span>
-                  </div>
-                </div>
-                <div class="card-foot">
-                  <p>The generated files compile under strict TypeScript with 0 errors.</p>
-                  <a href="https://github.com/drfarr/kiln#performance">reproduce</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="works">
-        <div class="wrap works-inner">
-          <p>Works with</p>
-          <ul>
-            <li>OpenAPI 3.1</li>
-            <li>OpenAPI 3.0</li>
-            <li>Swagger 2.0</li>
-            <li>TanStack Query</li>
-            <li>Zod</li>
-            <li>Pydantic</li>
-            <li>httpx</li>
-            <li>React</li>
-            <li>Vue</li>
-            <li>Svelte</li>
-            <li>Solid</li>
-          </ul>
-        </div>
-      </div>
-
-      <section class="tools" id="generators">
-        <div class="wrap">
-          <div class="tools-head">
-            <h2>Eight generators, one command. <span>Turn on one, or all of them.</span></h2>
-            <p>
-              types, client and drift run by default. Add the others with one flag. python stands alone. No config file
-              needed.
-            </p>
-          </div>
-
-          <div class="tools-body">
-            <nav class="tools-nav" aria-label="Generators">
-              <a href="#g-types" aria-current="true">types</a>
-              <a href="#g-client">client</a>
-              <a href="#g-drift">drift</a>
-              <a href="#g-query">query</a>
-              <a href="#g-pages">pages</a>
-              <a href="#g-zod">zod</a>
-              <a href="#g-mocks">mocks</a>
-              <a href="#g-python">python</a>
-            </nav>
-
-            <div class="tools-list">
-              <article class="tool" id="g-types" style="--tone: var(--c-types);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br>default</b></span
-                  >
-                  <h3>types<span>.ts</span></h3>
-                  <p>One type per schema, plus a Writable form wherever the spec has read-only properties.</p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>hand-typed interfaces</li>
-                    <li>any</li>
-                  </ul>
-                  <pre class="tool-code"><span class="cmd-prompt">$</span> npx kiln generate \
-    --input openapi.yaml \
-    --output src/api
-3 operations, 4 schemas → src/api</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#what-it-generates"
-                    >What it generates <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>Type errors in the generated output</h4>
-                  <p class="sub">Every generated file, compiled with strict tsc</p>
-                  <table class="mini">
-                    <thead>
-                      <tr>
-                        <td></td>
-                        <th scope="col">operations</th>
-                        <th scope="col">schemas</th>
-                        <th scope="col">errors</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <th scope="row">GitHub API</th>
-                        <td>1,294</td>
-                        <td>1,021</td>
-                        <td><b>0</b></td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Stripe API</th>
-                        <td>612</td>
-                        <td>1,538</td>
-                        <td><b>0</b></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <p class="fine">
-                    Output is deterministic: no timestamps, sorted, and reordering the spec changes nothing.
-                  </p>
-                </div>
-              </article>
-
-              <article class="tool" id="g-client" style="--tone: var(--c-client);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br>default</b></span
-                  >
-                  <h3>client<span>.ts</span></h3>
-                  <p>
-                    One standalone function per operation, so bundlers drop the ones you never call. Every documented
-                    status is typed.
-                  </p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>fetch wrappers</li>
-                    <li>URL string building</li>
-                  </ul>
-                  <pre class="tool-code">const result = await getPet({
-  path: { petId: 1 },
-});
-if (result.ok) result.data; <span class="t-comment">// Pet</span></pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#quick-start"
-                    >Client docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>What ships to the browser</h4>
-                  <p class="sub">The parts of the client that end up in your bundle</p>
-                  <dl class="stats">
-                    <div>
-                      <dt>2.0 kB</dt>
-                      <dd><b>The fetch runtime</b>gzipped, the whole of it</dd>
-                    </div>
-                    <div>
-                      <dt>270 B</dt>
-                      <dd><b>Each client function</b>about that much JavaScript, before minifying</dd>
-                    </div>
-                    <div>
-                      <dt>0</dt>
-                      <dd><b>Dependencies</b>pass your own fetch if you need one</dd>
-                    </div>
-                  </dl>
-                </div>
-              </article>
-
-              <article class="tool" id="g-drift" style="--tone: var(--c-drift);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>On by<br>default</b></span
-                  >
-                  <h3>drift<span>.ts</span></h3>
-                  <p>
-                    Checks every JSON response against the spec while you develop, and logs where the API has moved away
-                    from it.
-                  </p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>finding out in production</li>
-                  </ul>
-                  <pre class="tool-code">[kiln] API drift in getPet (status 200):
-  $.id: expected number, got string
-  $.name: required by the spec but missing
-  $.secret: returned by the API but not in the spec</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#drift-is-the-api-still-what-the-spec-says"
-                    >Drift docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>One line to turn it on</h4>
-                  <p class="sub">Only in development, so nothing extra ships</p>
-                  <pre data-lang="ts">import { enableDriftDetection } from './api/drift';
-
-if (import.meta.env.DEV) enableDriftDetection();</pre>
-                  <p class="fine">
-                    The client does not import the drift files, so they stay out of production bundles. Against the live
-                    GitHub API, calls return typed data with no drift reported.
-                  </p>
-                </div>
-              </article>
-
-              <article class="tool" id="g-query" style="--tone: var(--c-query);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
-                  >
-                  <h3>queries<span>.ts</span></h3>
-                  <p>
-                    TanStack Query v5 options for queries, infinite queries and mutations. Plain objects, so one file
-                    serves React, Vue, Svelte and Solid.
-                  </p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>query key factories</li>
-                    <li>copy-pasted hooks</li>
-                  </ul>
-                  <pre class="tool-code">const pet = useQuery(
-  getPetQuery({ path: { petId: 1 } }),
-);</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#query-tanstack-query-v5"
-                    >Query docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>Infinite queries found from the spec</h4>
-                  <p class="sub">Operations whose pagination style kiln recognises</p>
-                  <div class="bars">
-                    <div class="bar-row is-hot">
-                      <p><b>GitHub API</b><span>of 1,294 operations</span></p>
-                      <div class="bar"><i style="--v: 169; --max: 1294;"></i></div>
-                      <strong>169</strong>
-                    </div>
-                    <div class="bar-row is-hot">
-                      <p><b>Stripe API</b><span>of 612 operations</span></p>
-                      <div class="bar"><i style="--v: 124; --max: 612;"></i></div>
-                      <strong>124</strong>
-                    </div>
-                  </div>
-                  <p class="fine">
-                    Recognised: a page or offset parameter with a list response, a cursor with a next_cursor-style
-                    field, and Stripe's starting_after with has_more.
-                  </p>
-                </div>
-              </article>
-
-              <article class="tool" id="g-pages" style="--tone: var(--c-pages);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
-                  >
-                  <h3>pages<span>.ts</span></h3>
-                  <p>
-                    For each paginated operation, an async iterator over its pages and one over its items. No
-                    dependencies.
-                  </p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>while (cursor) loops</li>
-                    <li>page arithmetic</li>
-                  </ul>
-                  <pre class="tool-code">for await (const owner of listOwnersItems()) {
-  console.log(owner.name);
-}</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop"
-                    >Pages docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>Pagination styles it recognises</h4>
-                  <p class="sub">The same ones the infinite queries use</p>
-                  <table class="mini mini-left">
-                    <tbody>
-                      <tr>
-                        <th scope="row">page or offset</th>
-                        <td>with a list response</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">cursor</th>
-                        <td>with a <b>next_cursor</b>-style field</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">starting_after</th>
-                        <td>with <b>has_more</b>, as Stripe does</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <p class="fine">
-                    A walk starts from the page or cursor you pass, keeps your other query parameters on every request,
-                    and throws ApiError on an error response.
-                  </p>
-                </div>
-              </article>
-
-              <article class="tool" id="g-zod" style="--tone: var(--c-zod);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
-                  >
-                  <h3>zod<span>.ts</span></h3>
-                  <p>
-                    One Zod schema per API schema. Schemas with read-only or write-only properties also get a request
-                    form, for checking a form before you send it.
-                  </p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>hand-written schemas</li>
-                  </ul>
-                  <pre class="tool-code">const pet = Pet.parse(json); <span class="t-comment">// typed as Pet</span>
-
-AccountWritable.parse(formValues);</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#zod"
-                    >Zod docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>Mock values accepted by their Zod schema</h4>
-                  <p class="sub">Across the GitHub and Stripe specs</p>
-                  <div class="bars">
-                    <div class="bar-row is-hot">
-                      <p><b>Accepted</b><span>of 3,559 values</span></p>
-                      <div class="bar"><i style="--v: 1; --max: 1;"></i></div>
-                      <strong>3,559</strong>
-                    </div>
-                    <div class="bar-row">
-                      <p><b>Rejected</b><span>of 3,559 values</span></p>
-                      <div class="bar"><i style="--v: 0; --max: 1;"></i></div>
-                      <strong>0</strong>
-                    </div>
-                  </div>
-                  <p class="fine">
-                    The generated Zod schemas also accept live responses from the GitHub API. With strict: true, the
-                    compiler proves every schema agrees with its generated type.
-                  </p>
-                </div>
-              </article>
-
-              <article class="tool" id="g-mocks" style="--tone: var(--c-mocks);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
-                  >
-                  <h3>mocks<span>.ts</span></h3>
-                  <p>
-                    A mock fetch that answers every operation with example data built from the spec. No service worker,
-                    no dependencies.
-                  </p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>hand-written fixtures</li>
-                    <li>lorem ipsum</li>
-                  </ul>
-                  <pre class="tool-code">configure({ fetch: mockFetch() });</pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#mocks"
-                    >Mocks docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>Where a mock value comes from</h4>
-                  <p class="sub">The first of these the spec provides</p>
-                  <table class="mini mini-left">
-                    <tbody>
-                      <tr>
-                        <th scope="row">1. The spec's example or default</th>
-                        <td>used as written</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">2. The format</th>
-                        <td>when the spec gives one</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">3. The property name</th>
-                        <td><b>email</b> is user@example.com</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <p class="fine">
-                    Across the GitHub and Stripe specs, all 2,571 mock responses pass the drift checker.
-                  </p>
-                </div>
-              </article>
-
-              <article class="tool" id="g-python" style="--tone: var(--c-python);">
-                <div class="tool-card">
-                  <span class="burst"
-                    ><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span
-                  >
-                  <h3>python<span>.py</span></h3>
-                  <p>
-                    The same spec as a Python package: one Pydantic model per schema, and a blocking and an asyncio
-                    client built on httpx. Ask for it on its own.
-                  </p>
-                  <p class="tool-label">Replaces</p>
-                  <ul class="struck">
-                    <li>a second generator for Python</li>
-                    <li>hand-written models</li>
-                  </ul>
-                  <pre class="tool-code">pet = client.get_pet(1)  <span class="t-comment"># models.Pet</span>
-
-pet = await client.get_pet(1)  <span class="t-comment"># AsyncClient</span></pre>
-                  <a class="tool-link" href="https://github.com/drfarr/kiln#python-pydantic-models-and-an-httpx-client"
-                    >Python docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <div class="tool-panel">
-                  <h4>Generated models that build</h4>
-                  <p class="sub">Across the GitHub and Stripe specs</p>
-                  <div class="bars">
-                    <div class="bar-row is-hot">
-                      <p><b>Built</b><span>of 9,441 models</span></p>
-                      <div class="bar"><i style="--v: 1; --max: 1;"></i></div>
-                      <strong>9,441</strong>
-                    </div>
-                    <div class="bar-row">
-                      <p><b>Failed</b><span>of 9,441 models</span></p>
-                      <div class="bar"><i style="--v: 0; --max: 1;"></i></div>
-                      <strong>0</strong>
-                    </div>
-                  </div>
-                  <p class="fine">
-                    pyright reports 0 errors on both generated packages, and both clients return validated models from
-                    the live GitHub API. The generated code needs Python 3.10, pydantic 2 and httpx.
-                  </p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="apis" id="usage">
-        <div class="wrap">
-          <h2>The client you'd write, already written.</h2>
-          <p class="lede">
-            An API layer needs typed calls, error handling, auth, pagination, cache keys, validation and test doubles.
-            kiln writes all of them from the spec, so that is code you never write or review.
-          </p>
-
-          <div class="apis-body">
-            <div class="apis-tabs" role="tablist" aria-label="Examples" aria-orientation="vertical">
-              <button type="button" role="tab" id="at-call" aria-controls="ap-call" aria-selected="true">
-                Typed calls
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-errors"
-                aria-controls="ap-errors"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                Errors
-              </button>
-              <button type="button" role="tab" id="at-auth" aria-controls="ap-auth" aria-selected="false" tabindex="-1">
-                Auth
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-query"
-                aria-controls="ap-query"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                TanStack Query
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-pages"
-                aria-controls="ap-pages"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                Pagination
-              </button>
-              <button type="button" role="tab" id="at-zod" aria-controls="ap-zod" aria-selected="false" tabindex="-1">
-                Zod
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-mocks"
-                aria-controls="ap-mocks"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                Mocks
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-drift"
-                aria-controls="ap-drift"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                Drift
-              </button>
-              <button type="button" role="tab" id="at-ci" aria-controls="ap-ci" aria-selected="false" tabindex="-1">
-                CI
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-config"
-                aria-controls="ap-config"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                Config
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-plugin"
-                aria-controls="ap-plugin"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                Plugins
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="at-python"
-                aria-controls="ap-python"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                Python
-              </button>
-            </div>
-
-            <div class="apis-panels">
-              <div class="apis-panel" role="tabpanel" id="ap-call" aria-labelledby="at-call" tabindex="0">
-                <div class="apis-bar">
-                  <p>One function per operation, typed from path to response.</p>
-                  <a href="https://github.com/drfarr/kiln#quick-start">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">src/pets.ts</p>
-                <pre data-lang="ts">import { configure, getPet } from './api';
-
-configure({ baseUrl: 'https://api.example.com' });
-
-const result = await getPet({ path: { petId: 1 } });
-
-if (result.ok) {
-  result.data; // Pet
-}</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-errors" aria-labelledby="at-errors" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Every documented status is typed. Throwing is your choice.</p>
-                  <a href="https://github.com/drfarr/kiln#quick-start">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">src/pets.ts</p>
-                <pre data-lang="ts">import { getPet, listPets, unwrap } from './api';
-
-// Every documented status is typed. No try/catch needed.
-const result = await getPet({ path: { petId: 1 } });
-if (result.ok) result.data;                      // Pet
-else if (result.status === 404) result.error;    // Problem
-
-// Or get the data and throw ApiError on any error response.
-const pets = await unwrap(listPets({ query: { limit: 10 } }));</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-auth" aria-labelledby="at-auth" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Give credentials by scheme name. Each operation sends the ones it asks for.</p>
-                  <a href="https://github.com/drfarr/kiln#auth-from-the-spec">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">src/api-setup.ts</p>
-                <pre data-lang="ts">import { createClient } from './api';
-
-// The names are typed from the spec's security schemes.
-const api = createClient({
-  baseUrl: 'https://api.example.com',
-  auth: { bearerAuth: () =&gt; getToken(), apiKey: 'k_123' },
-});
-
-const pet = await api.getPet({ path: { petId: 1 } });</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-query" aria-labelledby="at-query" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Query, infinite-query and mutation options for TanStack Query v5.</p>
-                  <a href="https://github.com/drfarr/kiln#query-tanstack-query-v5"
-                    >Docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <p class="apis-file">src/pets.tsx</p>
-                <pre data-lang="ts">import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
-import { createPetMutation, getPetQuery, listOwnersInfiniteQuery } from './api/queries';
-
-const pet = useQuery(getPetQuery({ path: { petId: 1 } }));
-const owners = useInfiniteQuery(listOwnersInfiniteQuery());
-const create = useMutation(createPetMutation());</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-pages" aria-labelledby="at-pages" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Every page, or every item, in a loop.</p>
-                  <a href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop"
-                    >Docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <p class="apis-file">src/owners.ts</p>
-                <pre data-lang="ts">import { listOwnersItems, listOwnersPages } from './api/pages';
-
-for await (const owner of listOwnersItems()) console.log(owner.name);
-
-for await (const page of listOwnersPages({ query: { limit: 50 } })) console.log(page.length);</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-zod" aria-labelledby="at-zod" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Parse a response, or check a form before sending it.</p>
-                  <a href="https://github.com/drfarr/kiln#zod">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">src/validate.ts</p>
-                <pre data-lang="ts">import { AccountWritable, Pet } from './api/zod';
-
-const pet = Pet.parse(json); // typed as Pet
-
-// Schemas with read-only properties also get a request form.
-const input = AccountWritable.parse(formValues);</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-mocks" aria-labelledby="at-mocks" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>A mock fetch that answers every operation, with overrides per operation.</p>
-                  <a href="https://github.com/drfarr/kiln#mocks">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">test/setup.ts</p>
-                <pre data-lang="ts">import { configure } from './api';
-import { mockFetch } from './api/mocks';
-
-configure({ fetch: mockFetch() });
-
-// Or answer one operation yourself.
-configure({
-  fetch: mockFetch({
-    getPet: ({ params }) =&gt; ({ status: 404, body: { title: `No pet ${params.petId}` } }),
-  }),
-});</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-drift" aria-labelledby="at-drift" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Logs wherever a real response differs from the spec.</p>
-                  <a href="https://github.com/drfarr/kiln#drift-is-the-api-still-what-the-spec-says"
-                    >Docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <p class="apis-file">src/main.ts</p>
-                <pre data-lang="ts">import { enableDriftDetection } from './api/drift';
-
-if (import.meta.env.DEV) enableDriftDetection();
-// [kiln] API drift in getPet (status 200):
-//   $.id: expected number, got string
-//   $.name: required by the spec but missing
-//   $.secret: returned by the API but not in the spec</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-ci" aria-labelledby="at-ci" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Two commands that exit with code 1, for your pipeline.</p>
-                  <a href="https://github.com/drfarr/kiln#commands">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">ci.sh</p>
-                <pre data-lang="sh"># Writes nothing. Exits 1 if the committed output is stale.
-npx kiln generate --check
-
-# Compares two specs. Exits 1 if the change is breaking.
-npx kiln diff old.yaml new.yaml --src src</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-config" aria-labelledby="at-config" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>Optional. Two flags are enough to start.</p>
-                  <a href="https://github.com/drfarr/kiln#config">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">kiln.config.ts</p>
-                <pre data-lang="ts">import { client, defineConfig, drift, query, types, zod } from '@dan.farr/kiln';
-
-export default defineConfig({
-  input: './openapi.yaml',
-  output: './src/api',
-  plugins: [types(), client(), drift(), query(), zod()],
-  transform: {
-    // Change one name without writing a plugin.
-    operationName: (op) =&gt; (op.operationId === 'pets_list_v2' ? 'listPets' : undefined),
-    filter: (op) =&gt; !op.tags.includes('internal'),
-  },
-});</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-plugin" aria-labelledby="at-plugin" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>A plugin is a function from the parsed spec to files.</p>
-                  <a href="https://github.com/drfarr/kiln#plugins">Docs <span aria-hidden="true">→</span></a>
-                </div>
-                <p class="apis-file">routes.ts</p>
-                <pre data-lang="ts">import type { Plugin } from '@dan.farr/kiln';
-
-export const routes = (): Plugin =&gt; ({
-  name: 'routes',
-  generate: ({ model }) =&gt; [
-    { path: 'routes.txt', content: model.operations.map((op) =&gt; `${op.method} ${op.path}`).join('\n') },
-  ],
-});</pre>
-              </div>
-
-              <div class="apis-panel" role="tabpanel" id="ap-python" aria-labelledby="at-python" tabindex="0" hidden>
-                <div class="apis-bar">
-                  <p>The same spec as a Python package: Pydantic models and httpx clients.</p>
-                  <a href="https://github.com/drfarr/kiln#python-pydantic-models-and-an-httpx-client"
-                    >Docs <span aria-hidden="true">→</span></a
-                  >
-                </div>
-                <p class="apis-file">app/pets.py</p>
-                <pre data-lang="py"># npx kiln generate --input openapi.yaml --output app/petshop --plugins python
-from petshop import ApiError, Client, models
-
-client = Client("https://api.example.com")
-
-pet = client.get_pet(1)  # models.Pet
-created = client.create_pet(models.NewPet(name="Rex", kind="dog"))
-
-try:
-    client.get_pet(404)
-except ApiError as error:
-    error.error  # models.Problem: the error body the spec documents</pre>
-              </div>
-
-              <button type="button" class="apis-copy" data-copy-panel aria-label="Copy this example">
-                <svg class="i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy" /></svg>
-                <svg class="i-done" width="16" height="16" aria-hidden="true"><use href="#i-done" /></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="rest-head">
-            <h3>…and the rest of what it handles</h3>
-            <a class="button button-line button-small" href="https://github.com/drfarr/kiln#spec-features-handled"
-              >Full list <span aria-hidden="true">→</span></a
+          <div class="hero-art">
+            <img
+              class="kiln-art"
+              src="./logo.png"
+              alt="The kiln mascot, a smiling brick kiln with smoke coming out of its chimney"
+              width="400"
+              height="400"
             >
           </div>
+        </div>
+      </section>
 
-          <div class="rest">
-            <div>
-              <h4>Spec versions</h4>
-              <dl>
-                <dt>OpenAPI 3.1</dt>
-                <dd>type: [x, 'null'] and const</dd>
-                <dt>OpenAPI 3.0</dt>
-                <dd>nullable, anyOf with null</dd>
-                <dt>Swagger 2.0</dt>
-                <dd>Converted on load</dd>
-              </dl>
+      <section class="install" id="install" aria-labelledby="install-title">
+        <img class="peek" src="./logo.png" alt="" width="220" height="220">
+        <div class="wrap narrow">
+          <h2 id="install-title">Install kiln <span class="ver" data-version></span></h2>
+          <div class="termbox">
+            <div class="termbox-tabs" role="group" aria-label="Package manager">
+              <button type="button" data-pm="npm" aria-pressed="true">npm</button>
+              <button type="button" data-pm="pnpm" aria-pressed="false">pnpm</button>
+              <button type="button" data-pm="yarn" aria-pressed="false">yarn</button>
+              <button type="button" data-pm="bun" aria-pressed="false">bun</button>
             </div>
-            <div>
-              <h4>Schemas</h4>
-              <dl>
-                <dt>allOf</dt>
-                <dd>Including members that only list required</dd>
-                <dt>oneOf, anyOf</dt>
-                <dd>Discriminators, with or without a mapping</dd>
-                <dt>readOnly, writeOnly</dt>
-                <dd>Left out of request and response types</dd>
-              </dl>
+            <div class="termbox-body">
+              <code
+                ><span class="cmd-prompt" aria-hidden="true">$</span>
+                <span data-cmd>npm i -D @dan.farr/kiln</span></code
+              >
+              <button type="button" class="copy" data-copy-cmd aria-label="Copy the install command">
+                <svg class="i-copy" width="14" height="14" aria-hidden="true"><use href="#i-copy" /></svg>
+                <svg class="i-done" width="14" height="14" aria-hidden="true"><use href="#i-done" /></svg>
+              </button>
             </div>
-            <div>
-              <h4>Bodies</h4>
-              <dl>
-                <dt>JSON, text, binary</dt>
-                <dd>Typed requests and responses</dd>
-                <dt>multipart, form</dt>
-                <dd>File uploads and form bodies</dd>
-                <dt>server-sent events</dt>
-                <dd>A typed async iterator</dd>
-              </dl>
-            </div>
-            <div>
-              <h4>Query styles</h4>
-              <dl>
-                <dt>repeated keys</dt>
-                <dd>One key per value</dd>
-                <dt>comma, pipe, space</dt>
-                <dd>Separated lists</dd>
-                <dt>filter[status]=x</dt>
-                <dd>Brackets, for form bodies too</dd>
-              </dl>
-            </div>
-            <div>
-              <h4>Files</h4>
-              <dl>
-                <dt>$ref</dt>
-                <dd>Other files and URLs are pulled in</dd>
-                <dt>discriminator mappings</dt>
-                <dd>Followed across files</dd>
-                <dt>kiln.snapshot.json</dt>
-                <dd>The parsed API. The next run diffs against it</dd>
-              </dl>
-            </div>
-            <div>
-              <h4>Output</h4>
-              <dl>
-                <dt>deterministic</dt>
-                <dd>No timestamps, sorted</dd>
-                <dt>fixed file count</dt>
-                <dd>However large the spec</dd>
-                <dt>importExtension</dt>
-                <dd>'.js' for Node ESM</dd>
-              </dl>
+          </div>
+
+          <h3 class="then">Then point it at your spec</h3>
+          <p class="then-sub">One folder of plain TypeScript, in src/api.</p>
+          <div class="termbox">
+            <div class="termbox-label">openapi.yaml, openapi.json or a URL</div>
+            <div class="termbox-body">
+              <code
+                ><span class="cmd-prompt cmd-prompt-alt" aria-hidden="true">&gt;</span> npx kiln generate --input
+                openapi.yaml --output src/api</code
+              >
             </div>
           </div>
         </div>
       </section>
 
-      <section class="live" id="demo" data-demo aria-labelledby="demo-title">
+      <section class="grey" aria-labelledby="works-title">
         <div class="wrap">
-          <p class="eyebrow">Live demo</p>
-          <h2 id="demo-title">Break the spec. See what breaks.</h2>
-          <p class="lede">
-            This is kiln's real parser and diff, running in your browser. Tick a change, or edit the YAML yourself, and
-            watch the report and your code.
-          </p>
+          <div class="center-head">
+            <h2 id="works-title">Know what broke</h2>
+            <p>
+              Every generate compares the new spec with the last one. You see what changed, how bad it is, and the
+              <code>.ts</code> lines that call it.
+            </p>
+          </div>
 
+          <div class="feature">
+            <div class="windows">
+              <div class="win">
+                <div class="win-bar"><i></i><i></i><i></i><span>openapi.yaml</span></div>
+                <pre data-lang="yaml">  /pets:
+    get:
+      operationId: listPets
+      parameters:
+        - name: limit
+          in: query
+          required: true</pre>
+              </div>
+              <div class="win win-back">
+                <div class="win-bar"><i></i><i></i><i></i><span>terminal</span></div>
+                <pre class="win-report">$ npx kiln generate
+API changes since the last generation:
+<b class="lvl-breaking">1 breaking</b>, <b class="lvl-warning">1 warning</b>, 0 info
+
+<b class="lvl-breaking">BREAKING</b>  listPets  query.limit: now required
+<b class="lvl-warning">WARNING</b>   getPet    status: enum value added</pre>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <p class="badges">
+                <span class="badge">breaking</span><span class="badge badge-warn">warning</span
+                ><span class="badge badge-info">info</span>
+              </p>
+              <h3>A report on every generate</h3>
+              <p>
+                Direction matters. A new enum value is safe in a request and a warning in a response. A property turning
+                optional is safe in a request and breaking in a response.
+              </p>
+              <a class="pill pill-fire" href="https://github.com/drfarr/kiln#what-a-regeneration-looks-like"
+                >How the report works</a
+              >
+            </div>
+          </div>
+
+          <div class="feature feature-flip">
+            <div class="feature-copy">
+              <h2>Your code, checked against the change</h2>
+              <p>
+                For every breaking change kiln lists the lines in your project that call it, so you fix the call before
+                the API ships.
+              </p>
+            </div>
+            <div class="checkcard">
+              <p class="chip">Finds call sites in</p>
+              <ul>
+                <li>.ts and .tsx</li>
+                <li>renamed imports</li>
+                <li>import * as api</li>
+                <li>re-exports</li>
+                <li>query options</li>
+                <li>.vue, by text</li>
+                <li>.svelte, by text</li>
+                <li>.astro, by text</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="plain" id="generators" aria-labelledby="gens-title">
+        <div class="wrap">
+          <div class="center-head">
+            <h2 id="gens-title">Eight generators, one command</h2>
+            <p>
+              types, client and drift run by default. Add the rest with a flag. <b>One spec, one folder, no config.</b>
+            </p>
+          </div>
+          <div class="gen-grid">
+            <article class="gen" id="g-types" style="--tone: var(--g-types);">
+              <p class="gen-on">Default</p>
+              <h3>types<span>.ts</span></h3>
+              <p>One type per schema, plus a Writable form where the spec has read-only properties.</p>
+              <pre data-lang="ts">import type { Pet } from './api/types';</pre>
+            </article>
+            <article class="gen" id="g-client" style="--tone: var(--g-client);">
+              <p class="gen-on">Default</p>
+              <h3>client<span>.ts</span></h3>
+              <p>One standalone function per operation, so bundlers drop the ones you never call.</p>
+              <pre data-lang="ts">await getPet({ path: { petId: 1 } });</pre>
+            </article>
+            <article class="gen" id="g-drift" style="--tone: var(--g-drift);">
+              <p class="gen-on">Default</p>
+              <h3>drift<span>.ts</span></h3>
+              <p>Checks JSON responses against the spec in development and logs where the API has moved.</p>
+              <pre data-lang="ts">enableDriftDetection();</pre>
+            </article>
+            <article class="gen" id="g-query" style="--tone: var(--g-query);">
+              <p class="gen-on">Opt-in</p>
+              <h3>queries<span>.ts</span></h3>
+              <p>TanStack Query v5 options as plain objects, for React, Vue, Svelte and Solid.</p>
+              <pre data-lang="ts">useQuery(getPetQuery({ path: { petId: 1 } }));</pre>
+            </article>
+            <article class="gen" id="g-pages" style="--tone: var(--g-pages);">
+              <p class="gen-on">Opt-in</p>
+              <h3>pages<span>.ts</span></h3>
+              <p>An async iterator over the pages and the items of each paginated operation.</p>
+              <pre data-lang="ts">for await (const owner of listOwnersItems()) {}</pre>
+            </article>
+            <article class="gen" id="g-zod" style="--tone: var(--g-zod);">
+              <p class="gen-on">Opt-in</p>
+              <h3>zod<span>.ts</span></h3>
+              <p>One Zod schema per API schema, with a request form for checking input before you send it.</p>
+              <pre data-lang="ts">const pet = Pet.parse(json);</pre>
+            </article>
+            <article class="gen" id="g-mocks" style="--tone: var(--g-mocks);">
+              <p class="gen-on">Opt-in</p>
+              <h3>mocks<span>.ts</span></h3>
+              <p>A mock fetch that answers every operation with example data from the spec.</p>
+              <pre data-lang="ts">configure({ fetch: mockFetch() });</pre>
+            </article>
+            <article class="gen" id="g-python" style="--tone: var(--g-python);">
+              <p class="gen-on">Opt-in</p>
+              <h3>python<span>.py</span></h3>
+              <p>Pydantic models and a blocking and an asyncio client built on httpx.</p>
+              <pre data-lang="py">pet = client.get_pet(1)</pre>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="dark" id="demo" data-demo aria-labelledby="demo-title">
+        <div class="wrap">
+          <div class="center-head">
+            <h2 id="demo-title">Break the spec, live</h2>
+            <p>
+              This is kiln's real parser and diff, running in your browser. Tick a change, or edit the YAML, and watch
+              the report and your code.
+            </p>
+          </div>
           <div class="presets" data-presets role="group" aria-label="Changes to try">
             <!-- One checkbox per change is added here. -->
           </div>
-
-          <div class="bench">
-            <div class="pane pane-spec">
-              <div class="pane-bar">
-                <span class="pane-name">openapi.yaml</span>
-                <span class="pane-note">Editable</span>
-                <button type="button" class="pane-action" data-reset>Reset</button>
-              </div>
-              <div class="editor">
-                <div class="editor-back" data-spec-back aria-hidden="true"></div>
-                <textarea
-                  data-spec
-                  aria-label="The OpenAPI spec. Edit it to see what kiln reports."
-                  spellcheck="false"
-                  autocapitalize="off"
-                  autocomplete="off"
-                  autocorrect="off"
-                  wrap="off"
-                ></textarea>
-              </div>
+          <div class="stage">
+            <div class="shelf" aria-hidden="true">
+              <img class="mascot" src="./logo.png" alt="" width="160" height="160">
             </div>
-
-            <div class="pane pane-report">
-              <div class="pane-bar">
-                <span class="pane-name">Terminal</span>
-              </div>
-              <div class="report" data-report aria-live="polite"></div>
-            </div>
-
-            <div class="pane pane-code">
-              <div class="pane-bar">
-                <span class="pane-name">src/pets.ts</span>
-                <span class="pane-note">Your code</span>
-              </div>
-              <div class="code" data-code></div>
-            </div>
-          </div>
-
-          <p class="note">
-            This page finds call sites by text search. With TypeScript installed, the CLI finds them by symbol: renamed
-            imports and re-exports are followed, and comments are left out.
-          </p>
-
-          <div class="proof">
-            <div class="proof-art">
-              <img src="./logo.png" alt="" width="200" height="200">
-              <p><b>Real specs</b><span>GitHub and Stripe, 1,906 operations</span></p>
-            </div>
-            <div class="proof-copy">
-              <p class="eyebrow">Verified</p>
-              <h3>Checked against the live GitHub API, not only its spec.</h3>
-              <p>
-                Calls to the GitHub API return typed data with no drift reported. The generated Zod schemas accept the
-                live responses, and a generated infinite query pages through a real list.
-              </p>
-              <div class="proof-code">
-                <p>To repeat the real-spec runs, put OpenAPI JSON files in test/.tmp/real/specs/, then:</p>
-                <pre data-lang="sh">sh test/real.sh</pre>
-              </div>
-              <div class="actions">
-                <a class="button button-ink button-small" href="https://github.com/drfarr/kiln#performance"
-                  >How it was measured <span aria-hidden="true">→</span></a
-                >
-                <a class="button button-line button-small" href="#install">Run it on your spec</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="compare" id="scope">
-        <div class="wrap">
-          <h2>What kiln does, and what it doesn't.</h2>
-
-          <div class="scope" data-scope>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Feature</th>
-                  <th scope="col" class="is-kiln"><img src="./logo.png" alt="" width="20" height="20">kiln</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="group">
-                  <th scope="colgroup" colspan="2">Change tracking</th>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Breaking-change report</b><span>On every generate, judged from the caller's side</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Call sites found by symbol</b
-                    ><span
-                      >With TypeScript installed. A text search in <code>.vue</code>, <code>.svelte</code> and
-                      <code>.astro</code> files. Python files are not searched</span
-                    >
-                  </th>
-                  <td>
-                    <span class="mark partial"><span class="sr">Partly</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Drift detection at runtime</b><span>Responses checked against the spec while you develop</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>CI check</b><span><code>generate --check</code> and <code>diff</code> exit with code 1</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr class="group">
-                  <th scope="colgroup" colspan="2">Limits</th>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Languages other than TypeScript and Python</b><span>kiln writes those two only</span>
-                  </th>
-                  <td>
-                    <span class="mark no"><span class="sr">No</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Drift detection and mocks in Python</b
-                    ><span>The Python package has the models and the clients</span>
-                  </th>
-                  <td>
-                    <span class="mark no"><span class="sr">No</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>axios</b><span>The runtime is built on fetch, and takes your own fetch function</span>
-                  </th>
-                  <td>
-                    <span class="mark no"><span class="sr">No</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row"><b>Node older than 22.18</b><span>The generator needs 22.18 or later</span></th>
-                  <td>
-                    <span class="mark no"><span class="sr">No</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>A stable 1.0</b><span>kiln is at version <span data-version></span></span>
-                  </th>
-                  <td>
-                    <span class="mark no"><span class="sr">Not yet</span></span>
-                  </td>
-                </tr>
-                <tr class="group">
-                  <th scope="colgroup" colspan="2">Generated</th>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Types</b><span>One per schema, plus a Writable form for read-only properties</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row"><b>Client</b><span>One tree-shakeable function per operation</span></th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>TanStack Query options</b><span>Opt-in. Queries, infinite queries and mutations</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row"><b>Page iterators</b><span>Opt-in. Async iterators over pages and items</span></th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Auth from security schemes</b
-                    ><span>Bearer, basic, OAuth 2, OpenID Connect and API keys. Getting the token is left to you</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row"><b>Zod schemas</b><span>Opt-in. Request forms included</span></th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row"><b>Mock fetch</b><span>Opt-in. No service worker</span></th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Python client</b><span>Opt-in. Pydantic models and httpx clients, blocking and asyncio</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr class="group">
-                  <th scope="colgroup" colspan="2">Spec support</th>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>OpenAPI 3.0 and 3.1</b
-                    ><span><code>nullable</code>, <code>const</code>, <code>anyOf</code> with null</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Swagger 2.0</b><span>Converted on load, including file uploads and collection formats</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">
-                    <b>Multi-file specs</b><span><code>$ref</code>s to other files and URLs are pulled in</span>
-                  </th>
-                  <td>
-                    <span class="mark yes"><span class="sr">Yes</span></span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="scope-more">
-              <button type="button" class="button button-line button-small" data-scope-toggle aria-expanded="false">
-                Show all 20 rows
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="release">
-        <div class="wrap release-inner">
-          <div>
-            <p class="release-when">
-              <strong>kiln <span data-version-v></span></strong>, December 2026
-            </p>
-            <h2>Python, from the same spec.</h2>
-            <div class="actions">
-              <a class="button button-paper button-small" href="https://github.com/drfarr/kiln/releases"
-                >Read the release notes <span aria-hidden="true">→</span></a
-              >
-              <code><span class="cmd-prompt" aria-hidden="true">$</span> npm i -D @dan.farr/kiln@latest</code>
-            </div>
-          </div>
-          <div>
-            <dl class="release-list">
-              <div>
-                <dt>0.3.1</dt>
-                <dd>The generated code compiles under every TypeScript strictness flag</dd>
-              </div>
-              <div>
-                <dt>0.3.0</dt>
-                <dd>The client sends credentials from the spec's security schemes</dd>
-              </div>
-              <div>
-                <dt>0.2.0</dt>
-                <dd>createClient gives each client its own configuration</dd>
-              </div>
-            </dl>
-            <a class="release-all" href="https://github.com/drfarr/kiln/releases"
-              >All releases <span aria-hidden="true">→</span></a
-            >
-          </div>
-        </div>
-      </section>
-
-      <section class="cta" id="install">
-        <div class="wrap cta-inner">
-          <div class="cta-copy">
-            <h2>Run it on the spec you already have.</h2>
-            <p>
-              Install kiln and point <code>kiln generate</code> at your spec. You get one folder of plain TypeScript, or
-              a Python package, and a report the next time the spec changes.
-            </p>
-
-            <div class="install">
-              <div class="cmd">
-                <code
-                  ><span class="cmd-prompt" aria-hidden="true">$</span>
-                  <span data-cmd>npm i -D @dan.farr/kiln</span></code
-                >
-                <button type="button" data-copy-cmd aria-label="Copy the install command">
-                  <svg class="i-copy" width="16" height="16" aria-hidden="true"><use href="#i-copy" /></svg>
-                  <svg class="i-done" width="16" height="16" aria-hidden="true"><use href="#i-done" /></svg>
-                </button>
-              </div>
-              <div class="install-row">
-                <div class="seg" role="group" aria-label="Package manager">
-                  <button type="button" data-pm="npm" aria-pressed="true">npm</button>
-                  <button type="button" data-pm="pnpm" aria-pressed="false">pnpm</button>
-                  <button type="button" data-pm="yarn" aria-pressed="false">yarn</button>
-                  <button type="button" data-pm="bun" aria-pressed="false">bun</button>
+            <div class="bench">
+              <div class="pane pane-spec">
+                <div class="pane-bar">
+                  <span class="pane-name">openapi.yaml</span>
+                  <button type="button" class="pane-action" data-reset>Reset</button>
                 </div>
-                <a class="install-link" href="https://www.npmjs.com/package/@dan.farr/kiln"
-                  >View on npm <span aria-hidden="true">↗</span></a
-                >
+                <div class="editor">
+                  <div class="editor-back" data-spec-back aria-hidden="true"></div>
+                  <textarea
+                    data-spec
+                    aria-label="The OpenAPI spec. Edit it to see what kiln reports."
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    wrap="off"
+                  ></textarea>
+                </div>
+              </div>
+              <div class="pane pane-report">
+                <div class="pane-bar"><span class="pane-name">terminal</span></div>
+                <div class="report" data-report aria-live="polite"></div>
+              </div>
+              <div class="pane pane-code">
+                <div class="pane-bar"><span class="pane-name">src/pets.ts</span></div>
+                <div class="code" data-code></div>
               </div>
             </div>
+          </div>
+          <p class="demo-note">
+            This page finds call sites by text search. With TypeScript installed, the CLI finds them by symbol.
+          </p>
+        </div>
+      </section>
 
-            <div class="actions">
-              <a class="button button-ink" href="https://github.com/drfarr/kiln#quick-start"
-                >Quickstart <span aria-hidden="true">→</span></a
-              >
-              <a class="button button-paper" href="https://github.com/drfarr/kiln">View on GitHub</a>
+      <section class="tested" id="tested" aria-labelledby="tested-title">
+        <div class="wrap">
+          <div class="center-head">
+            <h2 id="tested-title">Tested on real APIs</h2>
+            <p>
+              <b>Not only on a pet shop.</b> Every release generates clients for the GitHub and Stripe specs, 1,906
+              operations between them.
+            </p>
+          </div>
+          <div class="statcards">
+            <div class="statcard">
+              <p><b>0</b> type errors</p>
+              <span>strict tsc, all generated files</span>
+            </div>
+            <div class="statcard">
+              <p><b>2.0</b> kB runtime</p>
+              <span>gzipped, no dependencies</span>
+            </div>
+            <div class="statcard">
+              <p><b>270</b> B per call</p>
+              <span>each client function</span>
+            </div>
+            <div class="statcard">
+              <p><b>0</b> drift</p>
+              <span>against the live GitHub API</span>
             </div>
           </div>
-          <img class="cta-mascot" src="./logo.png" alt="" width="400" height="400">
+
+          <div class="center-head center-head-sm">
+            <h2>Against the GitHub and Stripe specs</h2>
+            <p>The same two specs, every release. Measured with the scripts in the repository.</p>
+          </div>
+          <div class="barcards">
+            <div class="barcard">
+              <h3>Infinite queries found</h3>
+              <p class="barcard-sub">Operations with a pagination style kiln recognises</p>
+              <div class="bar-row is-kiln"><span>GitHub</span><b>169 of 1,294</b><i style="--v: 0.13;"></i></div>
+              <div class="bar-row is-kiln"><span>Stripe</span><b>124 of 612</b><i style="--v: 0.2;"></i></div>
+            </div>
+            <div class="barcard">
+              <h3>Mock values accepted</h3>
+              <p class="barcard-sub">Checked by the generated Zod schemas</p>
+              <div class="bar-row is-kiln"><span>Accepted</span><b>3,559</b><i style="--v: 1;"></i></div>
+              <div class="bar-row"><span>Rejected</span><b>0</b><i style="--v: 0;"></i></div>
+            </div>
+            <div class="barcard">
+              <h3>Python models built</h3>
+              <p class="barcard-sub">pyright reports 0 errors on both packages</p>
+              <div class="bar-row is-kiln"><span>Built</span><b>9,441</b><i style="--v: 1;"></i></div>
+              <div class="bar-row"><span>Failed</span><b>0</b><i style="--v: 0;"></i></div>
+            </div>
+          </div>
+          <p class="limits">
+            Not supported yet: languages other than TypeScript and Python, axios, and Node older than 22.18.
+            <a href="https://github.com/drfarr/kiln#performance">How it was measured</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="wrap closing-inner">
+          <div>
+            <h2 id="closing-title">Run it on your spec</h2>
+            <p>Install kiln in a few seconds. Point it at the spec you already have and see what it writes.</p>
+            <a class="pill pill-fire" href="https://github.com/drfarr/kiln#quick-start">Get started</a>
+          </div>
+          <div class="closing-art">
+            <img src="./logo.png" alt="" width="260" height="260">
+          </div>
         </div>
       </section>
     </main>
@@ -1374,31 +383,24 @@ except ApiError as error:
     <footer class="foot">
       <div class="wrap">
         <div class="foot-grid">
-          <div class="foot-brand">
-            <a class="brand" href="#top" aria-label="kiln, top of the page">
-              <img src="./logo.png" alt="" width="30" height="30">
-              <span>kiln</span>
-            </a>
-            <p>Typed OpenAPI clients that tell you what broke.</p>
-          </div>
+          <a class="brand" href="#top" aria-label="kiln, top of the page">
+            <img src="./logo.png" alt="" width="30" height="30">
+            <span>kiln</span>
+          </a>
+          <nav aria-label="Generators">
+            <h2>Generators</h2>
+            <a href="#generators">types</a>
+            <a href="#generators">client</a>
+            <a href="#generators">drift</a>
+            <a href="#generators">query</a>
+            <a href="#generators">python</a>
+          </nav>
           <nav aria-label="Docs">
             <h2>Docs</h2>
             <a href="https://github.com/drfarr/kiln#quick-start">Quick start</a>
             <a href="https://github.com/drfarr/kiln#commands">Commands</a>
             <a href="https://github.com/drfarr/kiln#config">Config</a>
             <a href="https://github.com/drfarr/kiln#plugins">Plugins</a>
-            <a href="https://github.com/drfarr/kiln#performance">Performance</a>
-          </nav>
-          <nav aria-label="Generators">
-            <h2>Generators</h2>
-            <a href="#g-types">types</a>
-            <a href="#g-client">client</a>
-            <a href="#g-drift">drift</a>
-            <a href="#g-query">query</a>
-            <a href="#g-pages">pages</a>
-            <a href="#g-zod">zod</a>
-            <a href="#g-mocks">mocks</a>
-            <a href="#g-python">python</a>
           </nav>
           <nav aria-label="Project">
             <h2>Project</h2>
@@ -1408,8 +410,10 @@ except ApiError as error:
             <a href="https://github.com/drfarr/kiln/issues">Issues</a>
           </nav>
         </div>
-        <img class="foot-mascot" src="./logo.png" alt="" width="72" height="72">
-        <p class="foot-base"><span>kiln, MIT licence</span><span data-version-v></span></p>
+        <div class="foot-base">
+          <span>kiln, MIT licence</span>
+          <span class="foot-ver"><i></i><span data-version-v></span></span>
+        </div>
       </div>
     </footer>
 
