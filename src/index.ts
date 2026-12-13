@@ -11,6 +11,7 @@ export { client } from './plugins/client.ts';
 export { drift } from './plugins/drift.ts';
 export { mocks } from './plugins/mocks.ts';
 export { pages } from './plugins/pages.ts';
+export { python, type PythonOptions } from './plugins/python.ts';
 export { query } from './plugins/query.ts';
 export { zod, type ZodOptions } from './plugins/zod.ts';
 export { operationNames, type OperationNames } from './plugins/shared.ts';

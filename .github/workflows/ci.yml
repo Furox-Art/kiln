@@ -46,6 +46,14 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      # The Python generator's tests run the generated client and type-check it. Without a Python
+      # that has pydantic and httpx they are skipped, so one is made here: 3.10, the oldest supported.
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install Python with pydantic and httpx
+        run: |
+          uv venv --python 3.10 "$RUNNER_TEMP/python"
+          uv pip install --python "$RUNNER_TEMP/python/bin/python" "pydantic>=2,<3" httpx
+          echo "KILN_PYTHON=$RUNNER_TEMP/python/bin/python" >> "$GITHUB_ENV"
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
