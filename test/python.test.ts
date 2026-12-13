@@ -24,6 +24,10 @@ const PYTHON = [process.env.KILN_PYTHON, 'python3', 'python'].find(
     spawnSync(candidate, ['-c', 'import sys, httpx, pydantic; sys.exit(sys.version_info < (3, 10) or pydantic.VERSION[0] != "2")'])
       .status === 0,
 );
+// Naming a Python is asking for these tests, so one that cannot run them is an error, not a reason to skip.
+if (process.env.KILN_PYTHON && PYTHON !== process.env.KILN_PYTHON) {
+  throw new Error(`KILN_PYTHON (${process.env.KILN_PYTHON}) must be Python 3.10 or later with pydantic 2 and httpx installed.`);
+}
 const needsPython = PYTHON ? {} : { skip: 'needs Python 3.10+ with pydantic 2 and httpx installed' };
 const pyright = join(root, 'node_modules', '.bin', 'pyright');
 

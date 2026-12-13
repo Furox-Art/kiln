@@ -297,7 +297,7 @@ Needs Node 22.18 or later.
 npm test
 ```
 
-The Python tests run the generated client and type-check it with pyright. They need a `python3` (or the one named in `KILN_PYTHON`) that is 3.10 or later with `pydantic` 2 and `httpx` installed, and are skipped without one.
+The Python tests run the generated client and type-check it with pyright. They need a `python3` that is 3.10 or later with `pydantic` 2 and `httpx` installed, and are skipped without one. Name another interpreter in `KILN_PYTHON`, as CI does, and they fail instead of skipping if it cannot run them.
 
 To repeat the real-spec runs, put OpenAPI JSON files in `test/.tmp/real/specs/`, then:
 
