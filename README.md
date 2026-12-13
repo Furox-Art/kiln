@@ -49,6 +49,17 @@ else if (result.status === 404) result.error;    // Problem
 const pets = await unwrap(listPets({ query: { limit: 10 } }));
 ```
 
+For more than one API address or token in the same process, give each client its own configuration:
+
+```ts
+import { createClient } from './api';
+
+const api = createClient({ baseUrl: 'https://api.example.com', headers: () => ({ authorization: `Bearer ${token}` }) });
+const pet = await api.getPet({ path: { petId: 1 } });
+```
+
+A client's methods are the same functions, with the same types. Nothing set on one client reaches another, or the functions you import directly. To use a client's configuration with the page iterators or query options, pass it as `{ client: config }` in the request options.
+
 ## What a regeneration looks like
 
 ```text

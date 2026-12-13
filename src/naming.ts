@@ -12,7 +12,7 @@ export const RESERVED_TYPES = new Set([
 
 /** Names exported by the emitted runtime. Operations and helper types must not collide with them. */
 export const RUNTIME_EXPORTS = [
-  'ApiError', 'configure', 'unwrap', 'request', 'Ok', 'Err', 'Result', 'ClientConfig', 'RequestOptions',
+  'ApiError', 'configure', 'createClient', 'bind', 'unwrap', 'request', 'Ok', 'Err', 'Result', 'ClientConfig', 'RequestOptions',
   'OperationSpec', 'RequestArgs', 'BodyKind', 'ResponseKind', 'ResultEvent', 'ParamStyle',
 ];
 

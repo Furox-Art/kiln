@@ -47,12 +47,37 @@ export interface RequestOptions {
   headers?: Record<string, string>;
   baseUrl?: string;
   fetch?: typeof fetch;
+  /** Use this configuration for the call, not the one set with `configure`. `createClient` sets it for you. */
+  client?: Partial<ClientConfig>;
 }
 
 const config: ClientConfig = { baseUrl: '' };
 
 export function configure(next: Partial<ClientConfig>): void {
   Object.assign(config, next);
+}
+
+/** The configuration of the client whose method is being called right now. See `bind`. */
+let bound: Partial<ClientConfig> | undefined;
+
+/**
+ * Gives every operation in `ops` the configuration `client`, apart from `configure` and from other clients.
+ * `createClient` is this, called with every operation.
+ */
+export function bind<T extends Record<string, (...args: any[]) => unknown>>(client: Partial<ClientConfig>, ops: T): T {
+  const out: Record<string, unknown> = {};
+  for (const [name, op] of Object.entries(ops)) {
+    out[name] = (...args: unknown[]) => {
+      // `request` reads `bound` before its first await, so this reaches exactly the one call made here.
+      bound = client;
+      try {
+        return op(...args);
+      } finally {
+        bound = undefined;
+      }
+    };
+  }
+  return out as T;
 }
 
 export class ApiError<S extends number = number, E = unknown> extends Error {
@@ -189,12 +214,13 @@ async function read(response: Response, kind: ResponseKind): Promise<unknown> {
 export async function request(op: OperationSpec, args: RequestArgs = {}, init: RequestOptions = {}): Promise<any> {
   const path = op.path.replace(/\{([^}]+)\}/g, (_, name: string) => encodeURIComponent(text(args.path?.[name])));
   const search = new URLSearchParams(pairs(args.query, op.styles)).toString();
-  const base = (init.baseUrl ?? config.baseUrl).replace(/\/$/, '');
+  const own = init.client ?? bound ?? config;
+  const base = (init.baseUrl ?? own.baseUrl ?? '').replace(/\/$/, '');
   // An operation at "/" is the base URL itself. Adding the slash would ask for
   // ".../v1/", which many servers redirect to ".../v1" at the cost of a round trip.
   const url = base + (path === '/' && base ? '' : path) + (search ? `?${search}` : '');
 
-  const headers = new Headers(typeof config.headers === 'function' ? await config.headers() : config.headers);
+  const headers = new Headers(typeof own.headers === 'function' ? await own.headers() : own.headers);
   for (const [key, value] of Object.entries(args.headers ?? {})) {
     if (value !== undefined && value !== null) headers.set(key, text(value));
   }
@@ -214,13 +240,14 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
     }
   }
 
-  const send = init.fetch ?? config.fetch ?? fetch;
+  const send = init.fetch ?? own.fetch ?? fetch;
   const response = await send(url, { method: op.method, headers, body, signal: init.signal });
 
   const status = String(response.status);
   const kind = op.responses[status] ?? op.responses[`${status[0]}XX`] ?? op.responses.default ?? sniff(response);
   const payload = await read(response, kind);
-  config.onResult?.({ op, status: response.status, kind, body: payload });
+  // Drift detection listens on the shared configuration, so a client without its own listener still reports there.
+  (own.onResult ?? config.onResult)?.({ op, status: response.status, kind, body: payload });
 
   return response.ok
     ? { ok: true, status: response.status, data: payload, response }
