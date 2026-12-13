@@ -75,7 +75,14 @@ for (const tablist of document.querySelectorAll<HTMLElement>('[role="tablist"]')
     tab.addEventListener('click', () => selectTab(tablist, index));
     tab.addEventListener('keydown', (event) => {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-      const to = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : step === undefined ? -1 : (index + step + tabs.length) % tabs.length;
+      const to =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? tabs.length - 1
+            : step === undefined
+              ? -1
+              : (index + step + tabs.length) % tabs.length;
       if (to < 0) return;
       event.preventDefault();
       selectTab(tablist, to, true);

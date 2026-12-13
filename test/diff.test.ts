@@ -3,7 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { diffModels, findCallSites, formatChanges, loadSpec, parseSpec, type Change } from '../src/index.ts';
+import { type Change, diffModels, findCallSites, formatChanges, loadSpec, parseSpec } from '../src/index.ts';
 
 // Raw OpenAPI is untyped, and the tests edit it freely.
 type Doc = any;
@@ -22,7 +22,10 @@ const has = (changes: Change[], level: string, operation: string, pattern: RegEx
   );
 
 test('identical specs have no changes', () => {
-  assert.deepEqual(changed(() => {}), []);
+  assert.deepEqual(
+    changed(() => {}),
+    [],
+  );
 });
 
 test('removing a response property is breaking for every operation that returns it', () => {
@@ -76,7 +79,11 @@ test('renames, removals and additions of operations', () => {
 test('restructuring a schema without changing its shape is not a change', () => {
   const changes = changed((doc) => {
     const { PetBase } = doc.components.schemas;
-    doc.components.schemas.Named = { type: 'object', required: ['name'], properties: { name: PetBase.properties.name } };
+    doc.components.schemas.Named = {
+      type: 'object',
+      required: ['name'],
+      properties: { name: PetBase.properties.name },
+    };
     delete PetBase.properties.name;
     PetBase.required = ['id'];
     doc.components.schemas.PetBase = { allOf: [{ $ref: '#/components/schemas/Named' }, PetBase] };
@@ -87,21 +94,56 @@ test('restructuring a schema without changing its shape is not a change', () => 
 // Reduced from GitHub's `agentAutomationsListAvailableRepoAutomationTriggers`: a union whose variants are all
 // inline objects, so they cannot be told apart by name.
 const triggers = (): Doc => {
-  const text = { type: 'object', required: ['type'], properties: { type: { type: 'string', enum: ['string'] }, enum: { type: 'array', items: { type: 'string' } }, minLength: { type: 'integer' } } };
-  const list = { type: 'object', required: ['type', 'items'], properties: { type: { type: 'string', enum: ['array'] }, items: structuredClone(text), minItems: { type: 'integer' }, maxItems: { type: 'integer' } } };
-  const whole = { type: 'object', required: ['type'], properties: { type: { type: 'string', enum: ['integer'] }, enum: { type: 'array', items: { type: 'integer' } }, minimum: { type: 'integer' } } };
-  const field = { type: 'object', required: ['id', 'schema'], properties: { id: { type: 'string' }, schema: { anyOf: [text, list, whole] } } };
+  const text = {
+    type: 'object',
+    required: ['type'],
+    properties: {
+      type: { type: 'string', enum: ['string'] },
+      enum: { type: 'array', items: { type: 'string' } },
+      minLength: { type: 'integer' },
+    },
+  };
+  const list = {
+    type: 'object',
+    required: ['type', 'items'],
+    properties: {
+      type: { type: 'string', enum: ['array'] },
+      items: structuredClone(text),
+      minItems: { type: 'integer' },
+      maxItems: { type: 'integer' },
+    },
+  };
+  const whole = {
+    type: 'object',
+    required: ['type'],
+    properties: {
+      type: { type: 'string', enum: ['integer'] },
+      enum: { type: 'array', items: { type: 'integer' } },
+      minimum: { type: 'integer' },
+    },
+  };
+  const field = {
+    type: 'object',
+    required: ['id', 'schema'],
+    properties: { id: { type: 'string' }, schema: { anyOf: [text, list, whole] } },
+  };
   return {
     openapi: '3.0.3',
     info: { title: 'Triggers', version: '1' },
     paths: {
       '/triggers': {
-        get: { operationId: 'listTriggers', responses: { '200': { description: 'OK', content: { 'application/json': { schema: { type: 'array', items: field } } } } } },
+        get: {
+          operationId: 'listTriggers',
+          responses: {
+            '200': { description: 'OK', content: { 'application/json': { schema: { type: 'array', items: field } } } },
+          },
+        },
       },
     },
   };
 };
-const variants = (doc: Doc): Doc[] => doc.paths['/triggers'].get.responses['200'].content['application/json'].schema.items.properties.schema.anyOf;
+const variants = (doc: Doc): Doc[] =>
+  doc.paths['/triggers'].get.responses['200'].content['application/json'].schema.items.properties.schema.anyOf;
 const triggersChanged = (edit: (doc: Doc) => void): string[] => {
   const doc = triggers();
   edit(doc);
@@ -116,22 +158,40 @@ test('a union of unnamed objects compared with itself has no changes', () => {
 });
 
 test('a change inside one unnamed union variant is reported for that variant only', () => {
-  assert.deepEqual(triggersChanged((doc) => delete variants(doc)[0].properties.minLength), ['breaking response 200 → [].schema.minLength: property removed']);
-  assert.deepEqual(triggersChanged((doc) => delete variants(doc)[2].properties.minimum), ['breaking response 200 → [].schema.minimum: property removed']);
-  assert.deepEqual(triggersChanged((doc) => variants(doc).reverse()), []);
+  assert.deepEqual(
+    triggersChanged((doc) => delete variants(doc)[0].properties.minLength),
+    ['breaking response 200 → [].schema.minLength: property removed'],
+  );
+  assert.deepEqual(
+    triggersChanged((doc) => delete variants(doc)[2].properties.minimum),
+    ['breaking response 200 → [].schema.minimum: property removed'],
+  );
+  assert.deepEqual(
+    triggersChanged((doc) => variants(doc).reverse()),
+    [],
+  );
 });
 
 test('unnamed union variants are still reported as added and removed', () => {
   const flag = { type: 'object', required: ['type'], properties: { type: { type: 'string', enum: ['boolean'] } } };
-  assert.deepEqual(triggersChanged((doc) => variants(doc).unshift(flag)), ['warning response 200 → [].schema: variant added: object']);
-  assert.deepEqual(triggersChanged((doc) => variants(doc).splice(1, 1)), ['info response 200 → [].schema: variant removed: object']);
+  assert.deepEqual(
+    triggersChanged((doc) => variants(doc).unshift(flag)),
+    ['warning response 200 → [].schema: variant added: object'],
+  );
+  assert.deepEqual(
+    triggersChanged((doc) => variants(doc).splice(1, 1)),
+    ['info response 200 → [].schema: variant removed: object'],
+  );
   // One variant is edited while a new one is put in front of it.
   assert.deepEqual(
     triggersChanged((doc) => {
       delete variants(doc)[0].properties.minLength;
       variants(doc).unshift(flag);
     }),
-    ['breaking response 200 → [].schema.minLength: property removed', 'warning response 200 → [].schema: variant added: object'],
+    [
+      'breaking response 200 → [].schema.minLength: property removed',
+      'warning response 200 → [].schema: variant added: object',
+    ],
   );
 });
 
@@ -139,12 +199,18 @@ test('call sites of broken operations are found and reported', async () => {
   const dir = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'app');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, 'node_modules', 'x'), { recursive: true });
-  writeFileSync(join(dir, 'page.ts'), "import { getPet } from './api';\n\nconst pet = await getPet({ path: { petId: 1 } });\nconst getPets = 1;\n");
+  writeFileSync(
+    join(dir, 'page.ts'),
+    "import { getPet } from './api';\n\nconst pet = await getPet({ path: { petId: 1 } });\nconst getPets = 1;\n",
+  );
   writeFileSync(join(dir, 'node_modules', 'x', 'index.js'), 'getPet()');
 
   const changes = changed((doc) => delete doc.components.schemas.PetBase.properties.meta);
   const sites = await findCallSites(dir, ['getPet']);
-  assert.deepEqual(sites.get('getPet')?.map((site) => site.line), [1, 3]);
+  assert.deepEqual(
+    sites.get('getPet')?.map((site) => site.line),
+    [1, 3],
+  );
 
   const report = formatChanges(changes, sites, dir);
   assert.match(report, /^\d+ breaking, 0 warning, 0 info/);

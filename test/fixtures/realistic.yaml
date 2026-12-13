@@ -5,11 +5,11 @@ paths:
     get:
       operationId: getUser
       responses:
-        '200':
+        "200":
           description: A user.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
+              schema: { $ref: "#/components/schemas/User" }
 components:
   schemas:
     User:

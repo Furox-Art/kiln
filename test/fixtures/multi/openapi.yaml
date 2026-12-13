@@ -1,28 +1,28 @@
 openapi: 3.0.3
 info:
   title: Multi-file
-  version: '1'
+  version: "1"
 paths:
   /pets:
-    $ref: './paths/pets.yaml'
+    $ref: "./paths/pets.yaml"
 components:
   schemas:
     Local:
       type: object
       properties:
-        problem: { $ref: './common.yaml#/components/schemas/Problem' }
-        example: { $ref: './schemas/Owner.yaml' }
+        problem: { $ref: "./common.yaml#/components/schemas/Problem" }
+        example: { $ref: "./schemas/Owner.yaml" }
     # The variants are named only in the mapping, so nothing else pulls those files in.
     Shape:
       type: object
       discriminator:
         propertyName: kind
         mapping:
-          circle: './shapes/Circle.yaml'
-          square: './shapes/Square.yaml'
+          circle: "./shapes/Circle.yaml"
+          square: "./shapes/Square.yaml"
       oneOf:
-        - $ref: './shapes/Circle.yaml'
-        - $ref: './shapes/Square.yaml'
+        - $ref: "./shapes/Circle.yaml"
+        - $ref: "./shapes/Square.yaml"
     ShapeByMappingOnly:
       type: object
       required: [kind]
@@ -31,4 +31,4 @@ components:
       discriminator:
         propertyName: kind
         mapping:
-          triangle: './shapes/Triangle.yaml'
+          triangle: "./shapes/Triangle.yaml"

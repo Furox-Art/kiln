@@ -57,10 +57,10 @@ function core(node: SchemaNode, scope: Scope, indent: string): string {
       return `z.literal(${literal(node.value)})`;
     case 'enum':
       if (node.values.length === 1) return `z.literal(${literal(node.values[0])})`;
-      if (node.values.every((value) => typeof value === 'string')) return `z.enum([${node.values.map(literal).join(', ')}])`;
+      if (node.values.every((value) => typeof value === 'string'))
+        return `z.enum([${node.values.map(literal).join(', ')}])`;
       return `z.union([${node.values.map((value) => `z.literal(${literal(value)})`).join(', ')}])`;
-    case 'ref':
-    {
+    case 'ref': {
       const name = scope.write?.get(node.name) ?? node.name;
       if (scope.ready.has(name)) return name;
       scope.lazy.add(name);
@@ -76,14 +76,16 @@ function core(node: SchemaNode, scope: Scope, indent: string): string {
       }
       const inner = `${indent}  `;
       const lines = visible.map(
-        (prop) => `${inner}${propKey(prop.name)}: ${zodOf(prop.schema, scope, inner)}${prop.required ? '' : '.optional()'},`,
+        (prop) =>
+          `${inner}${propKey(prop.name)}: ${zodOf(prop.schema, scope, inner)}${prop.required ? '' : '.optional()'},`,
       );
       return `z.object({\n${lines.join('\n')}\n${indent}})${node.additional ? '.catchall(z.unknown())' : ''}`;
     }
     case 'union': {
       const parts = node.variants.map((variant) => {
         const schema = zodOf(variant, scope, indent);
-        const tags = variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
+        const tags =
+          variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
         if (!tags?.length) return schema;
         const tag = tags.length === 1 ? `z.literal(${literal(tags[0])})` : `z.enum([${tags.map(literal).join(', ')}])`;
         return `z.intersection(${schema}, z.object({ ${propKey(node.discriminator!.property)}: ${tag} }))`;

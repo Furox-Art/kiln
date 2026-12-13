@@ -1,3 +1,4 @@
+import type { Dirent } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve, sep } from 'node:path';
@@ -21,7 +22,7 @@ async function listFiles(root: string, ignore: string[]): Promise<string[]> {
   const ignored = new Set(ignore.map((path) => resolve(path)));
   const files: string[] = [];
   const walk = async (dir: string): Promise<void> => {
-    let entries;
+    let entries: Dirent[];
     try {
       entries = await readdir(dir, { withFileTypes: true });
     } catch {
@@ -103,14 +104,21 @@ export interface Usages {
  * operation (`xQuery`, `xMutation`…) count as uses of the operation.
  * `output` is the directory kiln generates into.
  */
-export async function findUsages(root: string, operations: string[], output: string, ignore: string[] = []): Promise<Usages> {
+export async function findUsages(
+  root: string,
+  operations: string[],
+  output: string,
+  ignore: string[] = [],
+): Promise<Usages> {
   const files = await listFiles(root, [...ignore, output]);
   const ts = operations.length ? await loadTypeScript(root) : undefined;
   if (!ts) return { sites: await searchText(files, operations), exact: false };
 
   const generated = resolve(output) + sep;
   const operationOf = new Map<string, string>();
-  for (const suffix of DERIVED) for (const operation of operations) if (!operationOf.has(operation + suffix)) operationOf.set(operation + suffix, operation);
+  for (const suffix of DERIVED)
+    for (const operation of operations)
+      if (!operationOf.has(operation + suffix)) operationOf.set(operation + suffix, operation);
 
   let options: import('typescript').CompilerOptions = {};
   const configPath = ts.findConfigFile(resolve(root), ts.sys.fileExists);
@@ -134,7 +142,10 @@ export async function findUsages(root: string, operations: string[], output: str
   const checker = program.getTypeChecker();
   const wanted = new Set(files.map((file) => resolve(file)));
 
-  const sites = await searchText(files.filter((file) => !TS_EXTENSIONS.has(extname(file))), operations);
+  const sites = await searchText(
+    files.filter((file) => !TS_EXTENSIONS.has(extname(file))),
+    operations,
+  );
   for (const source of program.getSourceFiles()) {
     const file = resolve(source.fileName);
     if (!wanted.has(file)) continue;
@@ -146,7 +157,12 @@ export async function findUsages(root: string, operations: string[], output: str
           : checker.getSymbolAtLocation(node);
         if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
         const operation = symbol && operationOf.get(symbol.name);
-        if (operation && symbol!.declarations?.some((declaration) => resolve(declaration.getSourceFile().fileName).startsWith(generated))) {
+        if (
+          operation &&
+          symbol!.declarations?.some((declaration) =>
+            resolve(declaration.getSourceFile().fileName).startsWith(generated),
+          )
+        ) {
           const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line;
           lines ??= source.text.split('\n');
           add(sites, operation, { file, line: line + 1, text: (lines[line] ?? '').trim() });
@@ -156,6 +172,7 @@ export async function findUsages(root: string, operations: string[], output: str
     };
     visit(source);
   }
-  for (const list of sites.values()) list.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
+  for (const list of sites.values())
+    list.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
   return { sites, exact: true };
 }

@@ -9,8 +9,17 @@ const load = (out: string, module: string): Promise<any> => import(pathToFileURL
 
 test('mock values come from the spec example, then the format, then the property name', async () => {
   const out = join(here, '.tmp', 'realistic');
-  await generate({ input: 'test/fixtures/realistic.yaml', output: out, importExtension: '.ts', plugins: [types(), client(), drift(), mocks()] });
-  const [{ manifest }, { check }, mock] = await Promise.all([load(out, 'drift.ts'), load(out, 'drift-runtime.ts'), load(out, 'mocks.ts')]);
+  await generate({
+    input: 'test/fixtures/realistic.yaml',
+    output: out,
+    importExtension: '.ts',
+    plugins: [types(), client(), drift(), mocks()],
+  });
+  const [{ manifest }, { check }, mock] = await Promise.all([
+    load(out, 'drift.ts'),
+    load(out, 'drift-runtime.ts'),
+    load(out, 'mocks.ts'),
+  ]);
   const data = mock.mockData('getUser');
   assert.deepEqual(data, {
     id: '1',
@@ -33,7 +42,12 @@ test('mock values come from the spec example, then the format, then the property
 
 test('without the mocks plugin, the drift manifest carries no examples', async () => {
   const out = join(here, '.tmp', 'realistic-drift-only');
-  await generate({ input: 'test/fixtures/realistic.yaml', output: out, importExtension: '.ts', plugins: [types(), client(), drift()] });
+  await generate({
+    input: 'test/fixtures/realistic.yaml',
+    output: out,
+    importExtension: '.ts',
+    plugins: [types(), client(), drift()],
+  });
   const { manifest } = await load(out, 'drift.ts');
   assert.deepEqual(manifest.schemas.User.props.nickname, { t: 'string' });
   assert.deepEqual(manifest.schemas.User.props.ip, { t: 'string' });

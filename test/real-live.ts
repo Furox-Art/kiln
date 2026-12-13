@@ -35,11 +35,28 @@ drift.enableDriftDetection((report: any) => {
 
 const calls: Array<[string, () => Promise<any>, (result: any) => unknown]> = [
   ['reposGet', () => api.reposGet({ path: { owner: 'octocat', repo: 'Hello-World' } }), (r) => r.data?.full_name],
-  ['reposGet (missing)', () => api.reposGet({ path: { owner: 'octocat', repo: 'no-such-repo-xyz' } }), (r) => r.error?.message],
+  [
+    'reposGet (missing)',
+    () => api.reposGet({ path: { owner: 'octocat', repo: 'no-such-repo-xyz' } }),
+    (r) => r.error?.message,
+  ],
   ['usersGetByUsername', () => api.usersGetByUsername({ path: { username: 'octocat' } }), (r) => r.data?.login],
-  ['reposListForUser', () => api.reposListForUser({ path: { username: 'octocat' }, query: { per_page: 3, sort: 'updated' } }), (r) => r.data?.length],
-  ['issuesListForRepo', () => api.issuesListForRepo({ path: { owner: 'octocat', repo: 'Hello-World' }, query: { per_page: 3, state: 'all' } }), (r) => r.data?.length],
-  ['reposListCommits', () => api.reposListCommits({ path: { owner: 'octocat', repo: 'Hello-World' }, query: { per_page: 2 } }), (r) => r.data?.[0]?.sha],
+  [
+    'reposListForUser',
+    () => api.reposListForUser({ path: { username: 'octocat' }, query: { per_page: 3, sort: 'updated' } }),
+    (r) => r.data?.length,
+  ],
+  [
+    'issuesListForRepo',
+    () =>
+      api.issuesListForRepo({ path: { owner: 'octocat', repo: 'Hello-World' }, query: { per_page: 3, state: 'all' } }),
+    (r) => r.data?.length,
+  ],
+  [
+    'reposListCommits',
+    () => api.reposListCommits({ path: { owner: 'octocat', repo: 'Hello-World' }, query: { per_page: 2 } }),
+    (r) => r.data?.[0]?.sha,
+  ],
   ['metaGetZen', () => api.metaGetZen(), (r) => typeof r.data],
   ['metaRoot', () => api.metaRoot(), (r) => typeof r.data?.current_user_url],
   ['licensesGetAllCommonlyUsed', () => api.licensesGetAllCommonlyUsed(), (r) => r.data?.length],
@@ -57,12 +74,17 @@ const schemas: any = await import(pathToFileURL(join(out, 'zod.ts')).href);
 const live: Array<[string, any]> = [
   ['FullRepository', (await api.reposGet({ path: { owner: 'octocat', repo: 'Hello-World' } })).data],
   ['PublicUser', (await api.usersGetByUsername({ path: { username: 'octocat' } })).data],
-  ['Commit', (await api.reposListCommits({ path: { owner: 'octocat', repo: 'Hello-World' }, query: { per_page: 1 } })).data[0]],
+  [
+    'Commit',
+    (await api.reposListCommits({ path: { owner: 'octocat', repo: 'Hello-World' }, query: { per_page: 1 } })).data[0],
+  ],
   ['BasicError', (await api.reposGet({ path: { owner: 'octocat', repo: 'no-such-repo-xyz' } })).error],
 ];
 for (const [name, value] of live) {
   const result = schemas[name].safeParse(value);
-  console.log(`zod ${name}: ${result.success ? 'accepts the live response' : `REJECTS: ${JSON.stringify(result.error.issues[0])}`}`);
+  console.log(
+    `zod ${name}: ${result.success ? 'accepts the live response' : `REJECTS: ${JSON.stringify(result.error.issues[0])}`}`,
+  );
 }
 
 // Generated infinite query options driving a real TanStack QueryClient against live pages.
@@ -73,6 +95,8 @@ const pages = await queryClient.fetchInfiniteQuery({
   pages: 5,
 });
 const names = pages.pages.flat().map((repo: any) => repo.name);
-console.log(`infinite query: ${pages.pages.length} pages (page params ${JSON.stringify(pages.pageParams)}), ${names.length} repos, ${new Set(names).size} distinct`);
+console.log(
+  `infinite query: ${pages.pages.length} pages (page params ${JSON.stringify(pages.pageParams)}), ${names.length} repos, ${new Set(names).size} distinct`,
+);
 queryClient.clear();
 console.log(`${driftCount} responses with drift in total.`);

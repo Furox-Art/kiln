@@ -1,0 +1,8 @@
+#!/bin/sh
+# Rejects a commit whose staged files are not formatted or break a lint rule.
+# Turned on by `npm install`, which points core.hooksPath at this directory.
+# `npm run fix` repairs most of what it reports.
+biome="$(git rev-parse --show-toplevel)/node_modules/.bin/biome"
+# Without an install there is nothing to check with. CI still runs the same check.
+[ -x "$biome" ] || exit 0
+exec "$biome" check --staged --no-errors-on-unmatched

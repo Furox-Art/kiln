@@ -1,6 +1,19 @@
-import { convertSwagger2 } from './swagger2.ts';
-import type { ApiModel, ApiResponse, Body, BodyKind, Literal, ObjectNode, Operation, Param, Property, ResponseKind, SchemaNode, SecurityScheme } from './ir.ts';
+import type {
+  ApiModel,
+  ApiResponse,
+  Body,
+  BodyKind,
+  Literal,
+  ObjectNode,
+  Operation,
+  Param,
+  Property,
+  ResponseKind,
+  SchemaNode,
+  SecurityScheme,
+} from './ir.ts';
 import { camel, pascal, RESERVED_TYPES, RUNTIME_EXPORTS, unique } from './naming.ts';
+import { convertSwagger2 } from './swagger2.ts';
 
 // Raw OpenAPI is untyped input, so `any` is contained to this file.
 type Raw = Record<string, any>;
@@ -100,7 +113,8 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const extra = raw.additionalProperties;
     let additional: SchemaNode | null = null;
     if (extra !== null && typeof extra === 'object') additional = toSchema(extra, stack);
-    else if (extra === true || (extra === undefined && openWhenEmpty && !properties.length)) additional = { kind: 'unknown' };
+    else if (extra === true || (extra === undefined && openWhenEmpty && !properties.length))
+      additional = { kind: 'unknown' };
     return {
       node: { kind: 'object', properties, additional },
       dangling: [...required].filter((name) => !(name in rawProps)),
@@ -199,7 +213,8 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
         if (variant.kind !== 'ref') continue;
         // A tag is a property, so it can only apply to object variants. Real specs do tag arrays (GitHub does).
         const target = resolve(rawSchemas[originalOf.get(variant.name) ?? '']);
-        const objectLike = target.type === undefined ? target.items === undefined && !('enum' in target) : target.type === 'object';
+        const objectLike =
+          target.type === undefined ? target.items === undefined && !('enum' in target) : target.type === 'object';
         if (!objectLike) continue;
         const tags = explicit
           .filter(([, target]) => (refName(String(target)) ?? nameOf.get(String(target))) === variant.name)
@@ -224,14 +239,17 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       case 'string': {
         if (raw.format === 'binary' || raw.contentMediaType === 'application/octet-stream') return { kind: 'binary' };
         const example = exampleOf(raw, (value): value is string => typeof value === 'string');
-        return typeof raw.format === 'string' ? { kind: 'string', format: raw.format, ...example } : { kind: 'string', ...example };
+        return typeof raw.format === 'string'
+          ? { kind: 'string', format: raw.format, ...example }
+          : { kind: 'string', ...example };
       }
       case 'integer':
       case 'number': {
         const integer = type === 'integer';
         const example = exampleOf(
           raw,
-          (value): value is number => typeof value === 'number' && Number.isFinite(value) && (!integer || Number.isInteger(value)),
+          (value): value is number =>
+            typeof value === 'number' && Number.isFinite(value) && (!integer || Number.isInteger(value)),
         );
         return typeof raw.format === 'string'
           ? { kind: 'number', integer, format: raw.format, ...example }
@@ -285,7 +303,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
 
     if (Array.isArray(raw.enum)) {
       if (raw.enum.includes(null)) nullable = true;
-      const values: Literal[] = [...new Set<Literal>(raw.enum.filter((v: unknown) => v !== null && typeof v !== 'object'))];
+      const values: Literal[] = [
+        ...new Set<Literal>(raw.enum.filter((v: unknown) => v !== null && typeof v !== 'object')),
+      ];
       return done(values.length ? { kind: 'enum', values } : { kind: 'null' });
     }
 
@@ -357,7 +377,10 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
 
   const toResponse = (code: string, rawResponse: unknown): ApiResponse => {
     const response = resolve(rawResponse);
-    const base: ApiResponse = { status: /^default$/i.test(code) ? 'default' : String(code).toUpperCase(), kind: 'empty' };
+    const base: ApiResponse = {
+      status: /^default$/i.test(code) ? 'default' : String(code).toUpperCase(),
+      kind: 'empty',
+    };
     if (typeof response.description === 'string' && response.description) base.description = response.description;
     const picked = pick(response.content, [JSON_TYPE, /^text\/event-stream/i, /^text\//i]);
     if (!picked) return base;
@@ -427,15 +450,22 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
   );
 
   const security: SecurityScheme[] = [];
-  for (const [name, rawScheme] of Object.entries<unknown>(root.components?.securitySchemes ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+  for (const [name, rawScheme] of Object.entries<unknown>(root.components?.securitySchemes ?? {}).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  )) {
     const scheme = resolve(rawScheme);
     const http = String(scheme.scheme ?? '').toLowerCase();
-    const described = typeof scheme.description === 'string' && scheme.description ? { description: scheme.description } : {};
+    const described =
+      typeof scheme.description === 'string' && scheme.description ? { description: scheme.description } : {};
     if (scheme.type === 'oauth2' || scheme.type === 'openIdConnect' || (scheme.type === 'http' && http === 'bearer')) {
       security.push({ name, kind: 'bearer', ...described });
     } else if (scheme.type === 'http' && http === 'basic') {
       security.push({ name, kind: 'basic', ...described });
-    } else if (scheme.type === 'apiKey' && typeof scheme.name === 'string' && ['header', 'query', 'cookie'].includes(scheme.in)) {
+    } else if (
+      scheme.type === 'apiKey' &&
+      typeof scheme.name === 'string' &&
+      ['header', 'query', 'cookie'].includes(scheme.in)
+    ) {
       security.push({ name, kind: 'apiKey', in: scheme.in, param: scheme.name, ...described });
     } else {
       warn(`Security scheme "${name}" is of a kind kiln cannot send, so it was left out.`);

@@ -20,7 +20,12 @@ function recorder(name: string) {
 }
 
 before(async () => {
-  await generate({ input: 'test/fixtures/pages.yaml', output: out, importExtension: '.ts', plugins: [types(), client(), pages()] });
+  await generate({
+    input: 'test/fixtures/pages.yaml',
+    output: out,
+    importExtension: '.ts',
+    plugins: [types(), client(), pages()],
+  });
   api = await import(pathToFileURL(join(out, 'index.ts')).href);
   walk = await import(pathToFileURL(join(out, 'pages.ts')).href);
 });
@@ -32,7 +37,11 @@ test('two clients in one process keep their own address, headers and fetch, apar
   api.configure({ baseUrl: 'http://global.test', fetch: global.fetch, headers: { authorization: 'G' } });
   try {
     const one = api.createClient({ baseUrl: 'http://a.test/v1/', fetch: a.fetch, headers: { authorization: 'A' } });
-    const two = api.createClient({ baseUrl: 'http://b.test', fetch: b.fetch, headers: async () => ({ authorization: 'B' }) });
+    const two = api.createClient({
+      baseUrl: 'http://b.test',
+      fetch: b.fetch,
+      headers: async () => ({ authorization: 'B' }),
+    });
 
     assert.deepEqual((await one.getNamed({ path: { id: 7 } })).data, { id: 1 });
     await two.getNamed({ path: { id: 8 } });
@@ -51,7 +60,10 @@ test('one call can still override its client, and every operation is on the clie
   const a = recorder('a');
   const other = recorder('other');
   const one = api.createClient({ baseUrl: 'http://a.test', fetch: a.fetch });
-  await one.getNamed({ path: { id: 1 } }, { baseUrl: 'http://other.test', fetch: other.fetch, headers: { authorization: 'once' } });
+  await one.getNamed(
+    { path: { id: 1 } },
+    { baseUrl: 'http://other.test', fetch: other.fetch, headers: { authorization: 'once' } },
+  );
   assert.deepEqual(a.seen, []);
   assert.deepEqual(other.seen, ['other http://other.test/named/1 once']);
   assert.deepEqual(Object.keys(one).sort(), ['getNamed', 'listOwners', 'listPeople', 'listVisits']);
@@ -60,7 +72,11 @@ test('one call can still override its client, and every operation is on the clie
 test('a client reports results to its own onResult, and its configuration reaches the page iterators', async () => {
   const a = recorder('a');
   const results: string[] = [];
-  const config = { baseUrl: 'http://a.test', fetch: a.fetch, onResult: (event: any) => results.push(`${event.op.id} ${event.status}`) };
+  const config = {
+    baseUrl: 'http://a.test',
+    fetch: a.fetch,
+    onResult: (event: any) => results.push(`${event.op.id} ${event.status}`),
+  };
   await api.createClient(config).getNamed({ path: { id: 1 } });
   for await (const _ of walk.listPeopleItems({}, { client: config })) void _;
   assert.deepEqual(results, ['getNamed 200', 'listPeople 200']);

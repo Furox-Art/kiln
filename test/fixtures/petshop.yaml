@@ -5,7 +5,7 @@ info:
 paths:
   /pets:
     parameters:
-      - $ref: '#/components/parameters/TraceId'
+      - $ref: "#/components/parameters/TraceId"
     get:
       operationId: listPets
       summary: List pets
@@ -18,32 +18,32 @@ paths:
           schema: { type: array, items: { type: string } }
         - name: status
           in: query
-          schema: { $ref: '#/components/schemas/Status' }
+          schema: { $ref: "#/components/schemas/Status" }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Pet' }
+                items: { $ref: "#/components/schemas/Pet" }
         default:
-          $ref: '#/components/responses/Problem'
+          $ref: "#/components/responses/Problem"
     post:
       operationId: createPet
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/NewPet' }
+            schema: { $ref: "#/components/schemas/NewPet" }
       responses:
-        '201':
+        "201":
           description: Created
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Pet' }
-        '422':
-          $ref: '#/components/responses/Problem'
+              schema: { $ref: "#/components/schemas/Pet" }
+        "422":
+          $ref: "#/components/responses/Problem"
   /pets/{petId}:
     parameters:
       - name: petId
@@ -54,29 +54,29 @@ paths:
       operationId: getPet
       summary: Get one pet
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Pet' }
-        '404':
-          $ref: '#/components/responses/Problem'
+              schema: { $ref: "#/components/schemas/Pet" }
+        "404":
+          $ref: "#/components/responses/Problem"
     patch:
       operationId: updatePet
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/PetPatch' }
+            schema: { $ref: "#/components/schemas/PetPatch" }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Pet' }
+              schema: { $ref: "#/components/schemas/Pet" }
     delete:
       responses:
-        '204':
+        "204":
           description: Deleted
   /pets/{petId}/photo:
     parameters:
@@ -97,7 +97,7 @@ paths:
                 file: { type: string, format: binary }
                 caption: { type: string }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -109,7 +109,7 @@ paths:
     get:
       operationId: downloadPhoto
       responses:
-        '200':
+        "200":
           description: OK
           content:
             image/png:
@@ -118,16 +118,16 @@ paths:
     get:
       operationId: streamEvents
       responses:
-        '200':
+        "200":
           description: A stream of events
           content:
             text/event-stream:
-              schema: { $ref: '#/components/schemas/Event' }
+              schema: { $ref: "#/components/schemas/Event" }
   /health:
     get:
       operationId: getHealth
       responses:
-        '200':
+        "200":
           description: OK
           content:
             text/plain:
@@ -143,7 +143,7 @@ paths:
           schema:
             type: object
             properties:
-              status: { $ref: '#/components/schemas/Status' }
+              status: { $ref: "#/components/schemas/Status" }
               age: { type: object, properties: { gte: { type: integer } } }
         - name: expand
           in: query
@@ -175,7 +175,7 @@ paths:
               tags: { style: deepObject, explode: true }
               address: { style: deepObject, explode: true }
       responses:
-        '204':
+        "204":
           description: Done
   /owners:
     get:
@@ -185,13 +185,13 @@ paths:
           in: query
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Owner' }
+                items: { $ref: "#/components/schemas/Owner" }
   /visits:
     get:
       operationId: listVisits
@@ -203,7 +203,7 @@ paths:
           in: query
           schema: { type: integer }
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -226,22 +226,22 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/Team' }
+            schema: { $ref: "#/components/schemas/Team" }
       responses:
-        '201':
+        "201":
           description: Created
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Team' }
+              schema: { $ref: "#/components/schemas/Team" }
   /tree:
     get:
       operationId: getTree
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/TreeNode' }
+              schema: { $ref: "#/components/schemas/TreeNode" }
 components:
   parameters:
     TraceId:
@@ -254,38 +254,38 @@ components:
       description: Something went wrong
       content:
         application/problem+json:
-          schema: { $ref: '#/components/schemas/Problem' }
+          schema: { $ref: "#/components/schemas/Problem" }
   schemas:
     Status:
       type: string
       enum: [available, sold]
     Pet:
       oneOf:
-        - $ref: '#/components/schemas/Cat'
-        - $ref: '#/components/schemas/Dog'
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
       discriminator:
         propertyName: kind
         mapping:
-          cat: '#/components/schemas/Cat'
-          dog: '#/components/schemas/Dog'
+          cat: "#/components/schemas/Cat"
+          dog: "#/components/schemas/Dog"
     PetBase:
       type: object
       required: [id, name]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
-        status: { $ref: '#/components/schemas/Status' }
+        status: { $ref: "#/components/schemas/Status" }
         tag: { type: string, nullable: true }
         owner:
           nullable: true
           allOf:
-            - $ref: '#/components/schemas/Owner'
+            - $ref: "#/components/schemas/Owner"
         meta:
           type: object
           additionalProperties: { type: string }
     Cat:
       allOf:
-        - $ref: '#/components/schemas/PetBase'
+        - $ref: "#/components/schemas/PetBase"
         - type: object
           required: [kind]
           properties:
@@ -293,7 +293,7 @@ components:
             indoor: { type: boolean }
     Dog:
       allOf:
-        - $ref: '#/components/schemas/PetBase'
+        - $ref: "#/components/schemas/PetBase"
         - type: object
           required: [kind]
           properties:
@@ -306,10 +306,10 @@ components:
         name: { type: string }
         kind: { type: string, enum: [cat, dog] }
         tag: { type: string, nullable: true }
-        status: { $ref: '#/components/schemas/Status' }
+        status: { $ref: "#/components/schemas/Status" }
     PetPatch:
       allOf:
-        - $ref: '#/components/schemas/PetBase'
+        - $ref: "#/components/schemas/PetBase"
         - required: [tag]
     Owner:
       type: object
@@ -332,7 +332,7 @@ components:
         name: { type: string }
         members:
           type: array
-          items: { $ref: '#/components/schemas/Account' }
+          items: { $ref: "#/components/schemas/Account" }
     Problem:
       type: object
       required: [title]
@@ -356,8 +356,8 @@ components:
         value: { type: string }
         children:
           type: array
-          items: { $ref: '#/components/schemas/TreeNode' }
+          items: { $ref: "#/components/schemas/TreeNode" }
     weird-name.v2:
       type: object
       properties:
-        'content-type': { type: string }
+        "content-type": { type: string }

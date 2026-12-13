@@ -9,7 +9,7 @@ components:
       description: Something went wrong
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Problem' }
+          schema: { $ref: "#/components/schemas/Problem" }
   schemas:
     Problem:
       type: object

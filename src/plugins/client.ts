@@ -1,9 +1,9 @@
 import type { Operation, ParamLocation, SchemaNode, SecurityScheme } from '../ir.ts';
-import type { Plugin } from '../plugin.ts';
 import { propKey } from '../naming.ts';
-import { jsdoc, printType, type PrintOptions } from '../print.ts';
+import type { Plugin } from '../plugin.ts';
+import { jsdoc, type PrintOptions, printType } from '../print.ts';
 import { writableNames } from '../variants.ts';
-import { inputParams, operationNames, type OperationNames } from './shared.ts';
+import { inputParams, type OperationNames, operationNames } from './shared.ts';
 
 const GROUPS: Array<[key: string, location: ParamLocation]> = [
   ['path', 'path'],
@@ -11,7 +11,13 @@ const GROUPS: Array<[key: string, location: ParamLocation]> = [
   ['headers', 'header'],
 ];
 
-function operation(op: Operation, options: PrintOptions, input: PrintOptions, names: OperationNames, schemes: Map<string, string>): string {
+function operation(
+  op: Operation,
+  options: PrintOptions,
+  input: PrintOptions,
+  names: OperationNames,
+  schemes: Map<string, string>,
+): string {
   const { args: argsName, result: resultName } = names;
 
   const fields: string[] = [];
@@ -86,7 +92,8 @@ function operation(op: Operation, options: PrintOptions, input: PrintOptions, na
     `path: ${JSON.stringify(op.path)}`,
     op.body && `body: '${op.body.kind}'`,
     styleList.length && `styles: { ${styleList.join(', ')} }`,
-    op.security && `auth: [${op.security.map((names) => `[${names.map((name) => schemes.get(name)).join(', ')}]`).join(', ')}]`,
+    op.security &&
+      `auth: [${op.security.map((names) => `[${names.map((name) => schemes.get(name)).join(', ')}]`).join(', ')}]`,
     `responses: { ${kinds.join(', ')} }`,
   ]
     .filter(Boolean)
@@ -125,7 +132,11 @@ function scheme(entry: SecurityScheme): { spec: string; type: string; doc: strin
       doc: 'A name and password, sent as HTTP basic.',
     };
   }
-  return { spec: `{ ${key}, in: 'header', name: 'authorization', prefix: 'Bearer' }`, type: '$rt.AuthValue<string>', doc: 'A token, sent as `Authorization: Bearer <token>`.' };
+  return {
+    spec: `{ ${key}, in: 'header', name: 'authorization', prefix: 'Bearer' }`,
+    type: '$rt.AuthValue<string>',
+    doc: 'A token, sent as `Authorization: Bearer <token>`.',
+  };
 }
 
 /**
@@ -146,10 +157,17 @@ export function client(): Plugin {
       const schemes = new Map(security.map((entry, i) => [entry.name, `$auth${i}`]));
       const auth = security.length
         ? [
-            security.map((entry) => `const ${schemes.get(entry.name)}: $rt.AuthScheme = ${scheme(entry).spec};`).join('\n'),
+            security
+              .map((entry) => `const ${schemes.get(entry.name)}: $rt.AuthScheme = ${scheme(entry).spec};`)
+              .join('\n'),
             `/** The credentials this API takes, by the name of each security scheme in its spec. Give the ones you have. */\n` +
               `export type Auth = {\n${security
-                .map((entry) => `${jsdoc([entry.description, scheme(entry).doc]).replace(/^/gm, '  ').trimEnd()}\n  ${propKey(entry.name)}?: ${scheme(entry).type};`)
+                .map(
+                  (entry) =>
+                    `${jsdoc([entry.description, scheme(entry).doc])
+                      .replace(/^/gm, '  ')
+                      .trimEnd()}\n  ${propKey(entry.name)}?: ${scheme(entry).type};`,
+                )
                 .join('\n')}\n};`,
           ]
         : [];
@@ -170,7 +188,9 @@ export function client(): Plugin {
       // Only imported when a type is used: a strict project reports an unused import as an error.
       const head =
         `import * as $rt from '${importPath('runtime')}';\n` +
-        (blocks.some((block) => block.includes('$types.')) ? `import type * as $types from '${importPath('types')}';\n` : '');
+        (blocks.some((block) => block.includes('$types.'))
+          ? `import type * as $types from '${importPath('types')}';\n`
+          : '');
       const index =
         `export * from '${importPath('client')}';\n` +
         `export * from '${importPath('runtime')}';\n` +

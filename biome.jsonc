@@ -1,0 +1,69 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      // The templates' imports are rewritten by a pattern that expects single quotes (src/plugin.ts).
+      "quoteStyle": "single"
+    }
+  },
+  "html": {
+    // Off by default while Biome's HTML formatter is experimental.
+    "experimentalFullSupportEnabled": true,
+    "formatter": { "enabled": true }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        // A tab panel takes tabindex="0" so the keyboard can reach it. The rule does not read the role.
+        "noNoninteractiveTabindex": "off",
+        // role="group" with a label is valid, and a fieldset would bring its own box.
+        "useSemanticElements": "off"
+      },
+      "complexity": {
+        // Generated code must compile under noPropertyAccessFromIndexSignature, which needs responses['default'].
+        "useLiteralKeys": "off"
+      },
+      "style": {
+        // The code checks an index and then reads it. `!` says so where the compiler cannot see it.
+        "noNonNullAssertion": "off",
+        "noDescendingSpecificity": "off"
+      },
+      "suspicious": {
+        // A raw OpenAPI document has no type until it is parsed. `any` is how the parser reads one.
+        "noExplicitAny": "off"
+      }
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // The templates are copied into the user's project, so they carry no suppression comments.
+      "includes": ["templates/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            // A mock handler may return nothing: `MockReply | void` is its public type.
+            "noConfusingVoidType": "off"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -28,6 +28,9 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
+    "lint": "biome check",
+    "fix": "biome check --write",
+    "format": "biome format --write",
     "kiln": "node src/cli.ts",
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
@@ -35,6 +38,7 @@
     "yaml": "^2.6.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@tanstack/query-core": "^5.108.7",
     "@types/node": "^22.10.0",
     "pyright": "^1.1.414",

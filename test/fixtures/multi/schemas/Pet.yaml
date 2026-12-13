@@ -2,7 +2,7 @@ type: object
 required: [name]
 properties:
   name: { type: string }
-  owner: { $ref: './Owner.yaml' }
+  owner: { $ref: "./Owner.yaml" }
   friends:
     type: array
-    items: { $ref: './Pet.yaml' }
+    items: { $ref: "./Pet.yaml" }
