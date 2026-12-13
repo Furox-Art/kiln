@@ -28,7 +28,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
-    "kiln": "node src/cli.ts"
+    "kiln": "node src/cli.ts",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "dependencies": {
     "yaml": "^2.6.0"

@@ -13,6 +13,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  commits:
+    # Every commit a pull request adds must follow Conventional Commits.
+    if: github.event_name == 'pull_request'
+    runs-on: [self-hosted, macOS, ARM64, kiln]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check commit messages
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-commits.ts --range "$BASE..$HEAD"
+
   test:
     # A self-hosted runner on the Mac mini, labelled for this repository.
     runs-on: [self-hosted, macOS, ARM64, kiln]
