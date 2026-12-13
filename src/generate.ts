@@ -2,7 +2,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
 import { bundle, readDocument } from './bundle.ts';
 import type { Config } from './config.ts';
-import { diffModels, type Change } from './diff.ts';
+import { type Change, diffModels } from './diff.ts';
 import type { ApiModel } from './ir.ts';
 import { parseSpec } from './parse.ts';
 import { createContext } from './plugin.ts';
@@ -62,7 +62,11 @@ export async function generate(config: Config, options: GenerateOptions = {}): P
   const model = parseSpec(await loadSpec(config.input, cwd), config.transform);
 
   const plugins = config.plugins ?? [types(), client(), drift()];
-  const context = createContext(model, config.importExtension ?? '', plugins.map((plugin) => plugin.name));
+  const context = createContext(
+    model,
+    config.importExtension ?? '',
+    plugins.map((plugin) => plugin.name),
+  );
   const files = new Map<string, string>();
   for (const plugin of plugins) {
     for (const file of await plugin.generate(context)) {

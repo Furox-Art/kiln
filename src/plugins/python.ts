@@ -5,23 +5,71 @@ import { writableNames } from '../variants.ts';
 import { inputParams } from './shared.ts';
 
 const KEYWORDS = [
-  'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except',
-  'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise',
-  'return', 'try', 'while', 'with', 'yield',
+  'and',
+  'as',
+  'assert',
+  'async',
+  'await',
+  'break',
+  'class',
+  'continue',
+  'def',
+  'del',
+  'elif',
+  'else',
+  'except',
+  'finally',
+  'for',
+  'from',
+  'global',
+  'if',
+  'import',
+  'in',
+  'is',
+  'lambda',
+  'nonlocal',
+  'not',
+  'or',
+  'pass',
+  'raise',
+  'return',
+  'try',
+  'while',
+  'with',
+  'yield',
 ];
 /** Builtins the generated annotations use. A field or method with one of these names would hide it. */
 const BUILTINS = ['bool', 'bytes', 'dict', 'float', 'int', 'list', 'str'];
 /** Attributes every Pydantic model already has. The rest of them start with `model_`. */
 const MODEL_ATTRIBUTES = [
-  'construct', 'copy', 'from_orm', 'json', 'parse_file', 'parse_obj', 'parse_raw', 'schema', 'schema_json',
-  'update_forward_refs', 'validate',
+  'construct',
+  'copy',
+  'from_orm',
+  'json',
+  'parse_file',
+  'parse_obj',
+  'parse_raw',
+  'schema',
+  'schema_json',
+  'update_forward_refs',
+  'validate',
 ];
 const FIELD_RESERVED = new Set([...KEYWORDS, ...BUILTINS, ...MODEL_ATTRIBUTES]);
 const PARAM_RESERVED = new Set([...KEYWORDS, 'self']);
 const METHOD_RESERVED = new Set([...KEYWORDS, ...BUILTINS, 'aclose', 'base_url', 'close', 'discriminator', 'models']);
 /** Names `models.py` imports or defines itself. A schema must not replace them. */
 const CLASS_RESERVED = new Set([
-  'Annotated', 'Any', 'ConfigDict', 'Field', 'Literal', 'Model', 'Tag', 'TypeAlias', 'None', 'True', 'False',
+  'Annotated',
+  'Any',
+  'ConfigDict',
+  'Field',
+  'Literal',
+  'Model',
+  'Tag',
+  'TypeAlias',
+  'None',
+  'True',
+  'False',
 ]);
 
 type Mode = 'read' | 'write';
@@ -100,7 +148,8 @@ const comment = (text: string | undefined): string =>
         .join('\n')}\n`
     : '';
 
-const orNone = (type: string): string => (type === 'Any' || type === 'None' || type.endsWith(' | None') ? type : `${type} | None`);
+const orNone = (type: string): string =>
+  type === 'Any' || type === 'None' || type.endsWith(' | None') ? type : `${type} | None`;
 
 function literalType(values: Literal[]): string {
   // Python's Literal takes strings, integers and booleans, but not floats.
@@ -234,7 +283,12 @@ class Models {
     const mapping: string[] = [];
     for (const variant of node.variants) {
       const tags = variant.kind === 'ref' && !variant.nullable ? node.discriminator.mapping[variant.name] : undefined;
-      if (variant.kind !== 'ref' || !tags?.length || !this.classy.has(variant.name) || this.nullable.has(variant.name)) {
+      if (
+        variant.kind !== 'ref' ||
+        !tags?.length ||
+        !this.classy.has(variant.name) ||
+        this.nullable.has(variant.name)
+      ) {
         return undefined;
       }
       const name = this.nameOf(variant.name, context.mode);
@@ -260,7 +314,13 @@ class Models {
       case 'boolean':
         return 'bool';
       case 'string':
-        return node.format === 'date-time' ? '_dt.datetime' : node.format === 'date' ? '_dt.date' : node.format === 'uuid' ? '_uuid.UUID' : 'str';
+        return node.format === 'date-time'
+          ? '_dt.datetime'
+          : node.format === 'date'
+            ? '_dt.date'
+            : node.format === 'uuid'
+              ? '_uuid.UUID'
+              : 'str';
       case 'number':
         return node.integer ? 'int' : 'float';
       case 'binary':
@@ -367,7 +427,9 @@ class Models {
       const head =
         `${imports('TYPE_CHECKING, Annotated, Any, Literal')}from .runtime import Model, discriminator\n` +
         // Only for type checkers. When the code runs, `models.py` puts these names here itself.
-        (others.length ? `\nif TYPE_CHECKING:\n    from .models import ${list(others).replace(/\n/g, '\n    ')}\n` : '');
+        (others.length
+          ? `\nif TYPE_CHECKING:\n    from .models import ${list(others).replace(/\n/g, '\n    ')}\n`
+          : '');
       return { path: `${modules[index]}.py`, content: sections(head, text(classes)) };
     });
     const head =
@@ -376,7 +438,15 @@ class Models {
       'from pydantic import Tag\n\n' +
       `from . import ${modules.join(', ')}\n` +
       // `X as X` is how a typed package says that a name it imports is part of what it offers.
-      parts.map((classes, index) => `from .${modules[index]} import ${list(classes.map((entry) => entry.name), true)}\n`).join('') +
+      parts
+        .map(
+          (classes, index) =>
+            `from .${modules[index]} import ${list(
+              classes.map((entry) => entry.name),
+              true,
+            )}\n`,
+        )
+        .join('') +
       'from .runtime import discriminator\n';
     const share =
       "# The parts mention each other's models and the aliases above. A model is only put together when it is\n" +
@@ -414,7 +484,10 @@ function method(op: Operation, name: string, models: Models): Method {
   const path = inputParams(op, 'path').sort((a, b) => op.path.indexOf(`{${a.name}}`) - op.path.indexOf(`{${b.name}}`));
   if (path.length) groups.push(`path={${path.map(argument).join(', ')}}`);
   const positional = required.splice(0);
-  for (const [key, location] of [['query', 'query'], ['headers', 'header']] as const) {
+  for (const [key, location] of [
+    ['query', 'query'],
+    ['headers', 'header'],
+  ] as const) {
     const params = inputParams(op, location);
     if (params.length) groups.push(`${key}={${params.map(argument).join(', ')}}`);
   }
@@ -436,7 +509,11 @@ function method(op: Operation, name: string, models: Models): Method {
     const kind = response.kind === 'sse' && response.schema?.kind === 'string' ? 'sse-text' : response.kind;
     let type: string | undefined;
     if ((kind === 'json' || kind === 'sse') && response.schema) {
-      type = models.type(response.schema, { mode: 'read', prefix: 'models.', hint: base + (ok ? 'Response' : 'Error') });
+      type = models.type(response.schema, {
+        mode: 'read',
+        prefix: 'models.',
+        hint: base + (ok ? 'Response' : 'Error'),
+      });
       if (type === 'Any' || type === 'None') type = undefined;
     }
     responses.push(`${str(response.status)}: (${str(kind)}, ${type ?? 'None'})`);

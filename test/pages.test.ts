@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { dirname, join } from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { client, generate, pages, types } from '../src/index.ts';
@@ -9,7 +9,8 @@ const out = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'pages');
 let api: any;
 let seen: string[];
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const ids = (...list: number[]) => list.map((id) => ({ id }));
 
 /** Answers each list three pages long, in the style its spec describes. */
@@ -21,7 +22,13 @@ const fetch = async (input: unknown): Promise<Response> => {
   if (url.pathname === '/visits') {
     const cursor = q.get('cursor');
     if (cursor === 'boom') return json({ title: 'no' }, 500);
-    return json(cursor === null ? { items: ids(1, 2), next_cursor: 'c2' } : cursor === 'c2' ? { items: ids(3), next_cursor: 'c3' } : { items: [], next_cursor: null });
+    return json(
+      cursor === null
+        ? { items: ids(1, 2), next_cursor: 'c2' }
+        : cursor === 'c2'
+          ? { items: ids(3), next_cursor: 'c3' }
+          : { items: [], next_cursor: null },
+    );
   }
   const after = Number(q.get('after') ?? 0);
   return json(after < 4 ? { data: ids(after + 1, after + 2), next_after: after + 2 } : { data: [], next_after: null });
@@ -34,7 +41,12 @@ const collect = async (iterable: AsyncIterable<any>) => {
 };
 
 before(async () => {
-  await generate({ input: 'test/fixtures/pages.yaml', output: out, importExtension: '.ts', plugins: [types(), client(), pages()] });
+  await generate({
+    input: 'test/fixtures/pages.yaml',
+    output: out,
+    importExtension: '.ts',
+    plugins: [types(), client(), pages()],
+  });
   api = await import(pathToFileURL(join(out, 'pages.ts')).href);
 });
 
@@ -44,7 +56,10 @@ test('a page-numbered list is walked until the first empty page', async () => {
   seen = [];
   assert.deepEqual(await collect(api.listOwnersItems({}, options)), ids(1, 2, 3));
   assert.deepEqual(seen, ['/owners?page=1', '/owners?page=2', '/owners?page=3']);
-  assert.deepEqual((await collect(api.listOwnersPages({}, options))).map((page) => page.length), [2, 1, 0]);
+  assert.deepEqual(
+    (await collect(api.listOwnersPages({}, options))).map((page) => page.length),
+    [2, 1, 0],
+  );
 });
 
 test('a cursor list follows the cursor each page hands back', async () => {
@@ -67,12 +82,24 @@ test('an error response stops the walk by throwing ApiError', async () => {
 });
 
 test('only operations with a recognisable pagination style get an iterator', () => {
-  assert.deepEqual(Object.keys(api).sort(), ['listOwnersItems', 'listOwnersPages', 'listPeopleItems', 'listPeoplePages', 'listVisitsItems', 'listVisitsPages']);
+  assert.deepEqual(Object.keys(api).sort(), [
+    'listOwnersItems',
+    'listOwnersPages',
+    'listPeopleItems',
+    'listPeoplePages',
+    'listVisitsItems',
+    'listVisitsPages',
+  ]);
 });
 
 test('a spec with nothing to page gets an empty module with no unused imports', async () => {
   const empty = join(dirname(out), 'pages-empty');
-  await generate({ input: 'test/fixtures/root.yaml', output: empty, importExtension: '.ts', plugins: [types(), client(), pages()] });
+  await generate({
+    input: 'test/fixtures/root.yaml',
+    output: empty,
+    importExtension: '.ts',
+    plugins: [types(), client(), pages()],
+  });
   const text = await readFile(join(empty, 'pages.ts'), 'utf8');
   assert.doesNotMatch(text, /import/);
   assert.match(text, /export \{\};/);

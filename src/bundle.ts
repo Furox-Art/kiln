@@ -22,13 +22,40 @@ export async function readDocument(location: string): Promise<unknown> {
 
 /** Keys whose value is a schema, or a container of schemas. */
 const SCHEMA_KEYS = new Set([
-  'schema', 'schemas', 'items', 'itemSchema', 'prefixItems', 'additionalProperties', 'not', 'allOf', 'oneOf', 'anyOf',
-  'properties', 'patternProperties', '$defs', 'definitions',
+  'schema',
+  'schemas',
+  'items',
+  'itemSchema',
+  'prefixItems',
+  'additionalProperties',
+  'not',
+  'allOf',
+  'oneOf',
+  'anyOf',
+  'properties',
+  'patternProperties',
+  '$defs',
+  'definitions',
 ]);
 /** Keys whose value is a map from names to things, so the keys inside are names, not keywords. */
 const NAME_MAPS = new Set([
-  'properties', 'patternProperties', '$defs', 'definitions', 'schemas', 'parameters', 'responses', 'requestBodies',
-  'headers', 'paths', 'callbacks', 'content', 'encoding', 'links', 'securitySchemes', 'pathItems', 'webhooks',
+  'properties',
+  'patternProperties',
+  '$defs',
+  'definitions',
+  'schemas',
+  'parameters',
+  'responses',
+  'requestBodies',
+  'headers',
+  'paths',
+  'callbacks',
+  'content',
+  'encoding',
+  'links',
+  'securitySchemes',
+  'pathItems',
+  'webhooks',
 ]);
 
 function join(base: string, relative: string): string {
@@ -36,7 +63,8 @@ function join(base: string, relative: string): string {
   if (isUrl(base)) {
     const url = new URL(relative, base);
     // A spec fetched from the network must not be able to make kiln read local files.
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error(`Refusing non-http $ref from a remote spec: ${relative}`);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:')
+      throw new Error(`Refusing non-http $ref from a remote spec: ${relative}`);
     return url.href;
   }
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(relative)) throw new Error(`Unsupported $ref scheme: ${relative}`);
@@ -67,7 +95,10 @@ export async function bundle(
   const documents = new Map<string, Raw>([[location, root]]);
   const slots = new Map<string, string>();
   // `definitions` is where Swagger 2.0 keeps its schemas.
-  const usedNames = new Set<string>([...Object.keys(root.components?.schemas ?? {}), ...Object.keys(root.definitions ?? {})]);
+  const usedNames = new Set<string>([
+    ...Object.keys(root.components?.schemas ?? {}),
+    ...Object.keys(root.definitions ?? {}),
+  ]);
   let counter = 0;
 
   const load = async (uri: string): Promise<Raw> => {
@@ -99,11 +130,17 @@ export async function bundle(
     }
 
     // A discriminator mapping points at schemas with plain strings, not $ref objects.
-    if (!isNameMap && node.discriminator && typeof node.discriminator.mapping === 'object' && node.discriminator.mapping) {
+    if (
+      !isNameMap &&
+      node.discriminator &&
+      typeof node.discriminator.mapping === 'object' &&
+      node.discriminator.mapping
+    ) {
       const mapping = node.discriminator.mapping;
       for (const [tag, target] of Object.entries(mapping)) {
         // A bare word is a schema name, which the parser resolves. Anything else is a reference.
-        if (typeof target === 'string' && /[#/]|\.(json|ya?ml)$/i.test(target)) mapping[tag] = await relocate(target, base, true);
+        if (typeof target === 'string' && /[#/]|\.(json|ya?ml)$/i.test(target))
+          mapping[tag] = await relocate(target, base, true);
       }
     }
 

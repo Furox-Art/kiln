@@ -16,7 +16,9 @@ function recorder() {
   const seen: string[] = [];
   const fetch = async (input: unknown, init?: { headers?: Headers }) => {
     const url = new URL(String(input));
-    const sent = ['authorization', 'x-api-key', 'api_key', 'cookie'].map((name) => [name, init?.headers?.get(name)]).filter(([, value]) => value);
+    const sent = ['authorization', 'x-api-key', 'api_key', 'cookie']
+      .map((name) => [name, init?.headers?.get(name)])
+      .filter(([, value]) => value);
     seen.push([url.pathname + url.search, ...sent.map(([name, value]) => `${name}=${value}`)].join(' | '));
     return new Response(null, { status: 200 });
   };
@@ -28,8 +30,18 @@ const made = (auth: Record<string, unknown>, extra: Record<string, unknown> = {}
 };
 
 before(async () => {
-  await generate({ input: 'test/fixtures/auth.yaml', output: out, importExtension: '.ts', plugins: [types(), client()] });
-  await generate({ input: 'test/fixtures/auth2.yaml', output: out2, importExtension: '.ts', plugins: [types(), client()] });
+  await generate({
+    input: 'test/fixtures/auth.yaml',
+    output: out,
+    importExtension: '.ts',
+    plugins: [types(), client()],
+  });
+  await generate({
+    input: 'test/fixtures/auth2.yaml',
+    output: out2,
+    importExtension: '.ts',
+    plugins: [types(), client()],
+  });
   api = await import(pathToFileURL(join(out, 'index.ts')).href);
   api2 = await import(pathToFileURL(join(out2, 'index.ts')).href);
 });
@@ -55,7 +67,11 @@ test('schemes required together are sent together or not at all, in headers, the
   await full.api.getBoth({ query: { limit: 2 } });
   await full.api.getBoth();
   await full.api.getCookie();
-  assert.deepEqual(full.seen, ['/both?limit=2&api_key=Q+k | x-api-key=K', '/both?api_key=Q+k | x-api-key=K', '/cookie | cookie=sid=S']);
+  assert.deepEqual(full.seen, [
+    '/both?limit=2&api_key=Q+k | x-api-key=K',
+    '/both?api_key=Q+k | x-api-key=K',
+    '/cookie | cookie=sid=S',
+  ]);
   const half = made({ key: 'K' });
   await half.api.getBoth();
   assert.deepEqual(half.seen, ['/both']);
@@ -89,7 +105,11 @@ test('a header given for one call wins, a missing credential sends nothing, and 
 
 test('Swagger 2.0 security definitions work the same way', async () => {
   const { seen, fetch } = recorder();
-  const one = api2.createClient({ baseUrl: 'http://auth.test', fetch, auth: { login: { username: 'u', password: 'p' }, petstore_auth: 'T' } });
+  const one = api2.createClient({
+    baseUrl: 'http://auth.test',
+    fetch,
+    auth: { login: { username: 'u', password: 'p' }, petstore_auth: 'T' },
+  });
   await one.getMe();
   await one.listPets();
   assert.deepEqual(seen, ['/me | authorization=Basic dTpw', '/pets | authorization=Bearer T']);
@@ -98,11 +118,17 @@ test('Swagger 2.0 security definitions work the same way', async () => {
 test('the scheme names are typed, and a spec with no schemes generates nothing for auth', async () => {
   const text = await readFile(join(out, 'client.ts'), 'utf8');
   assert.match(text, /export type Auth = \{/);
-  for (const name of ['bearer', 'basic', 'key', 'queryKey', 'session', 'oauth']) assert.match(text, new RegExp(`\\n  ${name}\\?: `));
-  assert.doesNotMatch(text, /\n  mtls\?: /);
+  for (const name of ['bearer', 'basic', 'key', 'queryKey', 'session', 'oauth'])
+    assert.match(text, new RegExp(`\\n  ${name}\\?: `));
+  assert.doesNotMatch(text, /\n {2}mtls\?: /);
 
   const plain = join(here, '.tmp', 'auth-none');
-  await generate({ input: 'test/fixtures/root.yaml', output: plain, importExtension: '.ts', plugins: [types(), client()] });
+  await generate({
+    input: 'test/fixtures/root.yaml',
+    output: plain,
+    importExtension: '.ts',
+    plugins: [types(), client()],
+  });
   const none = await readFile(join(plain, 'client.ts'), 'utf8');
   assert.doesNotMatch(none, /Auth|auth/);
 });

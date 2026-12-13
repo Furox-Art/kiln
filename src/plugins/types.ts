@@ -14,7 +14,9 @@ export function types(): Plugin {
         const requestName = writable.get(name);
         if (requestName) {
           const type = printType(schema, '', { mode: 'write', ref: (ref) => writable.get(ref) ?? ref });
-          out.push(`/** ${name} as sent in a request: read-only properties are left out. */\nexport type ${requestName} = ${type};`);
+          out.push(
+            `/** ${name} as sent in a request: read-only properties are left out. */\nexport type ${requestName} = ${type};`,
+          );
         }
         return out;
       });

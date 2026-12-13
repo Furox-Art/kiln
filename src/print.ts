@@ -50,7 +50,9 @@ function core(node: SchemaNode, indent: string, options: PrintOptions): string {
     case 'object': {
       const visible = node.properties.filter((prop) => (options.mode === 'write' ? !prop.readOnly : !prop.writeOnly));
       if (!visible.length) {
-        return node.additional ? `Record<string, ${printType(node.additional, indent, options)}>` : 'Record<string, never>';
+        return node.additional
+          ? `Record<string, ${printType(node.additional, indent, options)}>`
+          : 'Record<string, never>';
       }
       const inner = `${indent}  `;
       const lines = visible.map((prop) => {
@@ -63,7 +65,8 @@ function core(node: SchemaNode, indent: string, options: PrintOptions): string {
     case 'union': {
       const parts = node.variants.map((variant) => {
         const type = printType(variant, indent, options);
-        const tags = variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
+        const tags =
+          variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
         if (!tags?.length) return type;
         return `(${type} & { ${propKey(node.discriminator!.property)}: ${tags.map(literal).join(' | ')} })`;
       });
@@ -73,7 +76,8 @@ function core(node: SchemaNode, indent: string, options: PrintOptions): string {
       return node.parts
         .map((part) => {
           const type = printType(part, indent, options);
-          const needsParens = part.nullable || part.kind === 'union' || (part.kind === 'enum' && part.values.length > 1);
+          const needsParens =
+            part.nullable || part.kind === 'union' || (part.kind === 'enum' && part.values.length > 1);
           return needsParens ? `(${type})` : type;
         })
         .join(' & ');

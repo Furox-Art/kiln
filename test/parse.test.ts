@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bundle, loadSpec, parseSpec, printType, type ApiModel } from '../src/index.ts';
+import { type ApiModel, bundle, loadSpec, parseSpec, printType } from '../src/index.ts';
 
 // Raw OpenAPI is untyped, and one test reorders it.
 const rawPetshop: any = await loadSpec('test/fixtures/petshop.yaml');
@@ -50,16 +50,17 @@ test('operations get stable ids, merged parameters and classified bodies', () =>
   assert.ok(ids.includes('deletePetsByPetId'), 'an id is derived when operationId is missing');
 
   const list = petshop.operations.find((op) => op.id === 'listPets')!;
-  assert.deepEqual(list.params.map((param) => `${param.in}:${param.name}`), [
-    'header:X-Trace-Id',
-    'query:limit',
-    'query:status',
-    'query:tags',
-  ]);
-  assert.deepEqual(list.responses.map((response) => [response.status, response.kind]), [
-    ['200', 'json'],
-    ['default', 'json'],
-  ]);
+  assert.deepEqual(
+    list.params.map((param) => `${param.in}:${param.name}`),
+    ['header:X-Trace-Id', 'query:limit', 'query:status', 'query:tags'],
+  );
+  assert.deepEqual(
+    list.responses.map((response) => [response.status, response.kind]),
+    [
+      ['200', 'json'],
+      ['default', 'json'],
+    ],
+  );
 
   const kinds = Object.fromEntries(petshop.operations.map((op) => [op.id, op.responses[0]?.kind]));
   assert.equal(petshop.operations.find((op) => op.id === 'uploadPhoto')!.body?.kind, 'multipart');
@@ -103,7 +104,10 @@ test('a discriminator tag is not applied to a variant that is not an object', ()
   const model = minimal({
     Content: {
       oneOf: [{ $ref: '#/components/schemas/Listing' }, { $ref: '#/components/schemas/File' }],
-      discriminator: { propertyName: 'type', mapping: { array: '#/components/schemas/Listing', file: '#/components/schemas/File' } },
+      discriminator: {
+        propertyName: 'type',
+        mapping: { array: '#/components/schemas/Listing', file: '#/components/schemas/File' },
+      },
     },
     Listing: { type: 'array', items: { type: 'string' } },
     File: { type: 'object', properties: { size: { type: 'integer' } } },
@@ -137,38 +141,62 @@ test('unsupported input fails with a clear message', () => {
 
 test('multi-file specs: other files are pulled in and their schemas become named types', async () => {
   const model = parseSpec(await loadSpec('test/fixtures/multi/openapi.yaml'));
-  assert.deepEqual(model.schemas.map((schema) => schema.name), [
-    'Circle', 'Local', 'Owner', 'Pet', 'Problem', 'Shape', 'ShapeByMappingOnly', 'Square', 'Triangle',
-  ]);
+  assert.deepEqual(
+    model.schemas.map((schema) => schema.name),
+    ['Circle', 'Local', 'Owner', 'Pet', 'Problem', 'Shape', 'ShapeByMappingOnly', 'Square', 'Triangle'],
+  );
   assert.equal(typeOf(model, 'Shape'), '(Circle & { kind: "circle" }) | (Square & { kind: "square" })');
-  assert.equal(typeOf(model, 'Triangle'), '{\n  base: number;\n}', 'a file named only in a discriminator mapping is pulled in');
+  assert.equal(
+    typeOf(model, 'Triangle'),
+    '{\n  base: number;\n}',
+    'a file named only in a discriminator mapping is pulled in',
+  );
   assert.equal(typeOf(model, 'Pet'), '{\n  name: string;\n  owner?: Owner;\n  friends?: Array<Pet>;\n}');
   assert.equal(typeOf(model, 'Owner'), '{\n  name?: string;\n  pets?: Array<Pet>;\n}');
-  assert.equal(typeOf(model, 'Local'), '{\n  problem?: Problem;\n  example?: Owner;\n}', 'a property called "example" is still a schema');
+  assert.equal(
+    typeOf(model, 'Local'),
+    '{\n  problem?: Problem;\n  example?: Owner;\n}',
+    'a property called "example" is still a schema',
+  );
 
   const [list] = model.operations;
   assert.equal(list!.id, 'listPets');
-  assert.deepEqual(list!.params.map((param) => `${param.in}:${param.name}`), ['query:limit']);
-  assert.deepEqual(list!.responses.map((response) => [response.status, response.schema && printType(response.schema)]), [
-    ['200', 'Array<Pet>'],
-    ['default', 'Problem'],
-  ]);
+  assert.deepEqual(
+    list!.params.map((param) => `${param.in}:${param.name}`),
+    ['query:limit'],
+  );
+  assert.deepEqual(
+    list!.responses.map((response) => [response.status, response.schema && printType(response.schema)]),
+    [
+      ['200', 'Array<Pet>'],
+      ['default', 'Problem'],
+    ],
+  );
   assert.deepEqual(model.warnings, []);
 });
 
 test('a remote spec cannot make kiln read local files', async () => {
   const remote = { openapi: '3.0.3', paths: {}, components: { schemas: { A: { $ref: 'file:///etc/hosts' } } } };
-  await assert.rejects(bundle(remote, 'https://example.com/openapi.json', async () => ({})), /Refusing non-http \$ref/);
+  await assert.rejects(
+    bundle(remote, 'https://example.com/openapi.json', async () => ({})),
+    /Refusing non-http \$ref/,
+  );
   const relative = { openapi: '3.0.3', paths: {}, components: { schemas: { A: { $ref: '../../secrets.yaml' } } } };
   const read: string[] = [];
-  await bundle(relative, 'https://example.com/a/b/openapi.json', async (location) => (read.push(location), { type: 'string' }));
+  await bundle(relative, 'https://example.com/a/b/openapi.json', async (location) => {
+    read.push(location);
+    return { type: 'string' };
+  });
   assert.deepEqual(read, ['https://example.com/secrets.yaml'], 'relative refs stay on the remote host');
 });
 
 test('Swagger 2.0 specs are converted and parsed like OpenAPI 3', async () => {
   const model = parseSpec(await loadSpec('test/fixtures/swagger2.yaml'));
   assert.deepEqual(model.warnings, []);
-  assert.deepEqual(model.schemas.map((schema) => schema.name), ['Owner', 'Pet', 'Problem']);
+  assert.deepEqual(
+    model.schemas.map((schema) => schema.name),
+    ['Owner', 'Pet', 'Problem'],
+  );
   assert.equal(
     typeOf(model, 'Pet'),
     '{\n  id?: number;\n  name: string;\n  type?: "cat" | "dog";\n  nickname?: string | null;\n  owner?: Owner;\n}',
@@ -187,17 +215,39 @@ test('Swagger 2.0 specs are converted and parsed like OpenAPI 3', async () => {
       ['tags', 'csv', 'Array<string>'],
     ],
   );
-  assert.deepEqual(responses('listPets'), [['200', 'json', 'Array<Pet>'], ['default', 'json', 'Problem']]);
+  assert.deepEqual(responses('listPets'), [
+    ['200', 'json', 'Array<Pet>'],
+    ['default', 'json', 'Problem'],
+  ]);
 
-  assert.deepEqual([op('createPet').body?.kind, op('createPet').body?.required, printType(op('createPet').body!.schema)], ['json', true, 'Pet']);
-  assert.deepEqual(op('getPet').params.map((param) => `${param.in}:${param.name}:${param.required}`), ['path:petId:true']);
-  assert.deepEqual(responses('getPet'), [['200', 'json', 'Pet'], ['404', 'json', 'Problem']]);
+  assert.deepEqual(
+    [op('createPet').body?.kind, op('createPet').body?.required, printType(op('createPet').body!.schema)],
+    ['json', true, 'Pet'],
+  );
+  assert.deepEqual(
+    op('getPet').params.map((param) => `${param.in}:${param.name}:${param.required}`),
+    ['path:petId:true'],
+  );
+  assert.deepEqual(responses('getPet'), [
+    ['200', 'json', 'Pet'],
+    ['404', 'json', 'Problem'],
+  ]);
 
   const form = op('updatePetWithForm');
-  assert.deepEqual([form.body?.kind, printType(form.body!.schema)], ['form', '{\n  name: string;\n  status?: string;\n}']);
-  assert.deepEqual(form.params.map((param) => param.name), ['petId'], 'path-level parameters still apply');
+  assert.deepEqual(
+    [form.body?.kind, printType(form.body!.schema)],
+    ['form', '{\n  name: string;\n  status?: string;\n}'],
+  );
+  assert.deepEqual(
+    form.params.map((param) => param.name),
+    ['petId'],
+    'path-level parameters still apply',
+  );
 
   const upload = op('uploadPhoto');
-  assert.deepEqual([upload.body?.kind, printType(upload.body!.schema)], ['multipart', '{\n  caption?: string;\n  file: Blob;\n}']);
+  assert.deepEqual(
+    [upload.body?.kind, printType(upload.body!.schema)],
+    ['multipart', '{\n  caption?: string;\n  file: Blob;\n}'],
+  );
   assert.deepEqual(responses('downloadPhoto'), [['200', 'binary', undefined]]);
 });

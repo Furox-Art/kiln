@@ -5,16 +5,16 @@ paths:
     get:
       operationId: getRoot
       responses:
-        '200':
+        "200":
           description: Service info.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Info' }
+              schema: { $ref: "#/components/schemas/Info" }
   /items:
     get:
       operationId: listItems
       responses:
-        '200':
+        "200":
           description: Items.
           content:
             application/json:

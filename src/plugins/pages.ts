@@ -4,7 +4,7 @@ import { propKey, unique } from '../naming.ts';
 import type { Plugin } from '../plugin.ts';
 import { jsdoc } from '../print.ts';
 import { access, pagination } from './pagination.ts';
-import { operationNames, type OperationNames } from './shared.ts';
+import { type OperationNames, operationNames } from './shared.ts';
 
 function block(op: Operation, names: OperationNames, schemas: Schemas, taken: Set<string>): string | undefined {
   const pages = pagination(op, schemas);
@@ -55,9 +55,12 @@ export function pages(): Plugin {
         `import * as $api from '${importPath('client')}';\n` +
         `import { unwrap, type RequestOptions } from '${importPath('runtime')}';\n\n` +
         `type $Data<R> = R extends { ok: true; data: infer D } ? D : never;`;
-      const blocks = model.operations.map((op) => block(op, names.get(op.id)!, schemas, taken)).filter((text) => text !== undefined);
+      const blocks = model.operations
+        .map((op) => block(op, names.get(op.id)!, schemas, taken))
+        .filter((text) => text !== undefined);
       // With nothing to page, the imports would be unused, which a strict project reports as an error.
-      if (!blocks.length) return [{ path: 'pages.ts', content: '// No operation has a pagination style kiln recognises.\nexport {};\n' }];
+      if (!blocks.length)
+        return [{ path: 'pages.ts', content: '// No operation has a pagination style kiln recognises.\nexport {};\n' }];
       return [{ path: 'pages.ts', content: `${[head, ...blocks].join('\n\n')}\n` }];
     },
   };

@@ -22,7 +22,12 @@ function recorder(body: unknown): { urls: string[]; fetch: (input: unknown) => P
 }
 
 before(async () => {
-  await generate({ input: 'test/fixtures/root.yaml', output: out, importExtension: '.ts', plugins: [types(), client(), drift(), mocks()] });
+  await generate({
+    input: 'test/fixtures/root.yaml',
+    output: out,
+    importExtension: '.ts',
+    plugins: [types(), client(), drift(), mocks()],
+  });
   api = await import(pathToFileURL(join(out, 'index.ts')).href);
   mock = await import(pathToFileURL(join(out, 'mocks.ts')).href);
 });

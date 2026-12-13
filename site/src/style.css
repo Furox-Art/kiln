@@ -34,8 +34,8 @@
   --g-mocks: #ff8a7a;
   --g-python: #f0c48e;
 
-  --sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
   --wrap: 61rem;
   --gutter: 1.5rem;
@@ -130,11 +130,21 @@ ul {
   max-width: calc(36rem + var(--gutter) * 2);
 }
 
-.t-comment { color: var(--t-comment); }
-.t-key { color: var(--t-key); }
-.t-string { color: var(--t-string); }
-.t-keyword { color: var(--t-keyword); }
-.t-literal { color: var(--t-literal); }
+.t-comment {
+  color: var(--t-comment);
+}
+.t-key {
+  color: var(--t-key);
+}
+.t-string {
+  color: var(--t-string);
+}
+.t-keyword {
+  color: var(--t-keyword);
+}
+.t-literal {
+  color: var(--t-literal);
+}
 
 .cmd-prompt {
   color: var(--fire);
@@ -170,7 +180,7 @@ ul {
   white-space: nowrap;
 }
 .pill::after {
-  content: '';
+  content: "";
   width: 0.4rem;
   height: 0.4rem;
   border-top: 1.5px solid currentColor;
@@ -232,7 +242,9 @@ ul {
   z-index: 10;
   background: rgb(255 255 255 / 0.92);
   backdrop-filter: blur(8px);
-  box-shadow: 0 1px 0 var(--line), 0 4px 12px rgb(0 0 0 / 0.04);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 4px 12px rgb(0 0 0 / 0.04);
 }
 .top-inner {
   display: flex;
@@ -403,7 +415,7 @@ ul {
 .termbox-tabs button:first-child {
   border-left: 0;
 }
-.termbox-tabs button[aria-pressed='true'] {
+.termbox-tabs button[aria-pressed="true"] {
   background: #fff;
   color: var(--fg);
 }
@@ -657,7 +669,7 @@ ul {
   gap: 0.625rem;
 }
 .checkcard li::before {
-  content: '';
+  content: "";
   flex: none;
   width: 0.6rem;
   height: 0.3rem;
@@ -1132,7 +1144,7 @@ ul {
 .report .lvl-info {
   color: #a1a1a1;
 }
-.term-line span[class^='lvl-'] {
+.term-line span[class^="lvl-"] {
   font-weight: 600;
 }
 .changes {
@@ -1234,7 +1246,6 @@ ul {
     background: #ffd2b8;
   }
 }
-
 
 /* Narrower screens */
 @media (max-width: 60rem) {

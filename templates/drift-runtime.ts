@@ -40,10 +40,12 @@ type Concrete = Exclude<DriftNode, { t: 'ref' }>;
 
 const MAX_ITEMS = 100;
 
-const typeName = (value: unknown): string =>
-  value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+const typeName = (value: unknown): string => (value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value);
 
-function resolve(node: DriftNode, schemas: Record<string, DriftNode>): { node: Concrete; nullable: boolean } | undefined {
+function resolve(
+  node: DriftNode,
+  schemas: Record<string, DriftNode>,
+): { node: Concrete; nullable: boolean } | undefined {
   let nullable = false;
   let current = node;
   for (let hops = 0; hops < 50; hops++) {
@@ -87,7 +89,8 @@ export function check(
       break;
     case 'number':
       if (typeof value !== 'number') wrongType('number');
-      else if (spec.int && !Number.isInteger(value)) out.push({ path, kind: 'type', message: `expected integer, got ${value}` });
+      else if (spec.int && !Number.isInteger(value))
+        out.push({ path, kind: 'type', message: `expected integer, got ${value}` });
       break;
     case 'enum':
       if (!spec.v.includes(value as string)) {
@@ -100,7 +103,10 @@ export function check(
       break;
     case 'array':
       if (!Array.isArray(value)) wrongType('array');
-      else value.slice(0, MAX_ITEMS).forEach((item, i) => check(item, spec.items, schemas, `${path}[${i}]`, out));
+      else
+        value.slice(0, MAX_ITEMS).forEach((item, i) => {
+          check(item, spec.items, schemas, `${path}[${i}]`, out);
+        });
       break;
     case 'object': {
       if (typeof value !== 'object' || Array.isArray(value)) {
@@ -118,7 +124,11 @@ export function check(
         if (prop) {
           if (item !== undefined) check(item, prop, schemas, `${path}.${key}`, out);
         } else if (!spec.extra) {
-          out.push({ path: `${path}.${key}`, kind: 'undocumented', message: 'returned by the API but not in the spec' });
+          out.push({
+            path: `${path}.${key}`,
+            kind: 'undocumented',
+            message: 'returned by the API but not in the spec',
+          });
         }
       }
       break;

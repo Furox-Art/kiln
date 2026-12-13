@@ -1,24 +1,24 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>kiln: the OpenAPI client that tells you what broke</title>
     <meta
       name="description"
       content="Generate a typed TypeScript client from your OpenAPI spec. Every time the spec changes, kiln lists what changed and the lines in your code that call it."
-    />
-    <meta property="og:title" content="kiln: the OpenAPI client that tells you what broke" />
+    >
+    <meta property="og:title" content="kiln: the OpenAPI client that tells you what broke">
     <meta
       property="og:description"
       content="Generate a typed TypeScript client from your OpenAPI spec, and know the moment the API changes underneath you."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="./logo.png" />
-    <link rel="icon" type="image/png" href="./logo.png" />
+    >
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./logo.png">
+    <link rel="icon" type="image/png" href="./logo.png">
   </head>
   <body>
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
       <symbol id="i-copy" viewBox="0 0 16 16">
         <rect x="5.5" y="5.5" width="8" height="8" />
         <path d="M10.5 5.5v-3h-8v8h3" />
@@ -38,7 +38,7 @@
     <header class="top">
       <div class="wrap top-inner">
         <a class="brand" href="#top" aria-label="kiln, top of the page">
-          <img src="./logo.png" alt="" width="32" height="32" />
+          <img src="./logo.png" alt="" width="32" height="32">
           <span>kiln</span>
         </a>
         <nav class="top-nav" aria-label="Sections">
@@ -59,9 +59,14 @@
         <div class="hero-glow" aria-hidden="true"></div>
         <div class="wrap hero-inner">
           <div class="hero-copy">
-            <a class="news" href="https://github.com/drfarr/kiln/releases"><span data-version-v></span> What's new in kiln</a>
+            <a class="news" href="https://github.com/drfarr/kiln/releases"
+              ><span data-version-v></span> What's new in kiln</a
+            >
             <h1>OpenAPI clients that tell you what broke</h1>
-            <p class="lede">kiln generates a typed TypeScript or Python client from your OpenAPI spec, and checks every change to that spec against your code.</p>
+            <p class="lede">
+              kiln generates a typed TypeScript or Python client from your OpenAPI spec, and checks every change to that
+              spec against your code.
+            </p>
             <p class="lede-bold">Every change judged from the caller's side.</p>
             <div class="hero-actions">
               <a class="pill pill-dark" href="https://github.com/drfarr/kiln#quick-start">Get started</a>
@@ -69,13 +74,19 @@
             </div>
           </div>
           <div class="hero-art">
-            <img class="kiln-art" src="./logo.png" alt="The kiln mascot, a smiling brick kiln with smoke coming out of its chimney" width="400" height="400" />
+            <img
+              class="kiln-art"
+              src="./logo.png"
+              alt="The kiln mascot, a smiling brick kiln with smoke coming out of its chimney"
+              width="400"
+              height="400"
+            >
           </div>
         </div>
       </section>
 
       <section class="install" id="install" aria-labelledby="install-title">
-        <img class="peek" src="./logo.png" alt="" width="220" height="220" />
+        <img class="peek" src="./logo.png" alt="" width="220" height="220">
         <div class="wrap narrow">
           <h2 id="install-title">Install kiln <span class="ver" data-version></span></h2>
           <div class="termbox">
@@ -86,7 +97,10 @@
               <button type="button" data-pm="bun" aria-pressed="false">bun</button>
             </div>
             <div class="termbox-body">
-              <code><span class="cmd-prompt" aria-hidden="true">$</span> <span data-cmd>npm i -D @dan.farr/kiln</span></code>
+              <code
+                ><span class="cmd-prompt" aria-hidden="true">$</span>
+                <span data-cmd>npm i -D @dan.farr/kiln</span></code
+              >
               <button type="button" class="copy" data-copy-cmd aria-label="Copy the install command">
                 <svg class="i-copy" width="14" height="14" aria-hidden="true"><use href="#i-copy" /></svg>
                 <svg class="i-done" width="14" height="14" aria-hidden="true"><use href="#i-done" /></svg>
@@ -99,7 +113,10 @@
           <div class="termbox">
             <div class="termbox-label">openapi.yaml, openapi.json or a URL</div>
             <div class="termbox-body">
-              <code><span class="cmd-prompt cmd-prompt-alt" aria-hidden="true">&gt;</span> npx kiln generate --input openapi.yaml --output src/api</code>
+              <code
+                ><span class="cmd-prompt cmd-prompt-alt" aria-hidden="true">&gt;</span> npx kiln generate --input
+                openapi.yaml --output src/api</code
+              >
             </div>
           </div>
         </div>
@@ -109,7 +126,10 @@
         <div class="wrap">
           <div class="center-head">
             <h2 id="works-title">Know what broke</h2>
-            <p>Every generate compares the new spec with the last one. You see what changed, how bad it is, and the <code>.ts</code> lines that call it.</p>
+            <p>
+              Every generate compares the new spec with the last one. You see what changed, how bad it is, and the
+              <code>.ts</code> lines that call it.
+            </p>
           </div>
 
           <div class="feature">
@@ -135,17 +155,28 @@ API changes since the last generation:
               </div>
             </div>
             <div class="feature-copy">
-              <p class="badges"><span class="badge">breaking</span><span class="badge badge-warn">warning</span><span class="badge badge-info">info</span></p>
+              <p class="badges">
+                <span class="badge">breaking</span><span class="badge badge-warn">warning</span
+                ><span class="badge badge-info">info</span>
+              </p>
               <h3>A report on every generate</h3>
-              <p>Direction matters. A new enum value is safe in a request and a warning in a response. A property turning optional is safe in a request and breaking in a response.</p>
-              <a class="pill pill-fire" href="https://github.com/drfarr/kiln#what-a-regeneration-looks-like">How the report works</a>
+              <p>
+                Direction matters. A new enum value is safe in a request and a warning in a response. A property turning
+                optional is safe in a request and breaking in a response.
+              </p>
+              <a class="pill pill-fire" href="https://github.com/drfarr/kiln#what-a-regeneration-looks-like"
+                >How the report works</a
+              >
             </div>
           </div>
 
           <div class="feature feature-flip">
             <div class="feature-copy">
               <h2>Your code, checked against the change</h2>
-              <p>For every breaking change kiln lists the lines in your project that call it, so you fix the call before the API ships.</p>
+              <p>
+                For every breaking change kiln lists the lines in your project that call it, so you fix the call before
+                the API ships.
+              </p>
             </div>
             <div class="checkcard">
               <p class="chip">Finds call sites in</p>
@@ -168,52 +199,54 @@ API changes since the last generation:
         <div class="wrap">
           <div class="center-head">
             <h2 id="gens-title">Eight generators, one command</h2>
-            <p>types, client and drift run by default. Add the rest with a flag. <b>One spec, one folder, no config.</b></p>
+            <p>
+              types, client and drift run by default. Add the rest with a flag. <b>One spec, one folder, no config.</b>
+            </p>
           </div>
           <div class="gen-grid">
-            <article class="gen" id="g-types" style="--tone: var(--g-types)">
+            <article class="gen" id="g-types" style="--tone: var(--g-types);">
               <p class="gen-on">Default</p>
               <h3>types<span>.ts</span></h3>
               <p>One type per schema, plus a Writable form where the spec has read-only properties.</p>
               <pre data-lang="ts">import type { Pet } from './api/types';</pre>
             </article>
-            <article class="gen" id="g-client" style="--tone: var(--g-client)">
+            <article class="gen" id="g-client" style="--tone: var(--g-client);">
               <p class="gen-on">Default</p>
               <h3>client<span>.ts</span></h3>
               <p>One standalone function per operation, so bundlers drop the ones you never call.</p>
               <pre data-lang="ts">await getPet({ path: { petId: 1 } });</pre>
             </article>
-            <article class="gen" id="g-drift" style="--tone: var(--g-drift)">
+            <article class="gen" id="g-drift" style="--tone: var(--g-drift);">
               <p class="gen-on">Default</p>
               <h3>drift<span>.ts</span></h3>
               <p>Checks JSON responses against the spec in development and logs where the API has moved.</p>
               <pre data-lang="ts">enableDriftDetection();</pre>
             </article>
-            <article class="gen" id="g-query" style="--tone: var(--g-query)">
+            <article class="gen" id="g-query" style="--tone: var(--g-query);">
               <p class="gen-on">Opt-in</p>
               <h3>queries<span>.ts</span></h3>
               <p>TanStack Query v5 options as plain objects, for React, Vue, Svelte and Solid.</p>
               <pre data-lang="ts">useQuery(getPetQuery({ path: { petId: 1 } }));</pre>
             </article>
-            <article class="gen" id="g-pages" style="--tone: var(--g-pages)">
+            <article class="gen" id="g-pages" style="--tone: var(--g-pages);">
               <p class="gen-on">Opt-in</p>
               <h3>pages<span>.ts</span></h3>
               <p>An async iterator over the pages and the items of each paginated operation.</p>
               <pre data-lang="ts">for await (const owner of listOwnersItems()) {}</pre>
             </article>
-            <article class="gen" id="g-zod" style="--tone: var(--g-zod)">
+            <article class="gen" id="g-zod" style="--tone: var(--g-zod);">
               <p class="gen-on">Opt-in</p>
               <h3>zod<span>.ts</span></h3>
               <p>One Zod schema per API schema, with a request form for checking input before you send it.</p>
               <pre data-lang="ts">const pet = Pet.parse(json);</pre>
             </article>
-            <article class="gen" id="g-mocks" style="--tone: var(--g-mocks)">
+            <article class="gen" id="g-mocks" style="--tone: var(--g-mocks);">
               <p class="gen-on">Opt-in</p>
               <h3>mocks<span>.ts</span></h3>
               <p>A mock fetch that answers every operation with example data from the spec.</p>
               <pre data-lang="ts">configure({ fetch: mockFetch() });</pre>
             </article>
-            <article class="gen" id="g-python" style="--tone: var(--g-python)">
+            <article class="gen" id="g-python" style="--tone: var(--g-python);">
               <p class="gen-on">Opt-in</p>
               <h3>python<span>.py</span></h3>
               <p>Pydantic models and a blocking and an asyncio client built on httpx.</p>
@@ -227,45 +260,50 @@ API changes since the last generation:
         <div class="wrap">
           <div class="center-head">
             <h2 id="demo-title">Break the spec, live</h2>
-            <p>This is kiln's real parser and diff, running in your browser. Tick a change, or edit the YAML, and watch the report and your code.</p>
+            <p>
+              This is kiln's real parser and diff, running in your browser. Tick a change, or edit the YAML, and watch
+              the report and your code.
+            </p>
           </div>
           <div class="presets" data-presets role="group" aria-label="Changes to try">
             <!-- One checkbox per change is added here. -->
           </div>
           <div class="stage">
             <div class="shelf" aria-hidden="true">
-              <img class="mascot" src="./logo.png" alt="" width="160" height="160" />
+              <img class="mascot" src="./logo.png" alt="" width="160" height="160">
             </div>
-          <div class="bench">
-            <div class="pane pane-spec">
-              <div class="pane-bar">
-                <span class="pane-name">openapi.yaml</span>
-                <button type="button" class="pane-action" data-reset>Reset</button>
+            <div class="bench">
+              <div class="pane pane-spec">
+                <div class="pane-bar">
+                  <span class="pane-name">openapi.yaml</span>
+                  <button type="button" class="pane-action" data-reset>Reset</button>
+                </div>
+                <div class="editor">
+                  <div class="editor-back" data-spec-back aria-hidden="true"></div>
+                  <textarea
+                    data-spec
+                    aria-label="The OpenAPI spec. Edit it to see what kiln reports."
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    wrap="off"
+                  ></textarea>
+                </div>
               </div>
-              <div class="editor">
-                <div class="editor-back" data-spec-back aria-hidden="true"></div>
-                <textarea
-                  data-spec
-                  aria-label="The OpenAPI spec. Edit it to see what kiln reports."
-                  spellcheck="false"
-                  autocapitalize="off"
-                  autocomplete="off"
-                  autocorrect="off"
-                  wrap="off"
-                ></textarea>
+              <div class="pane pane-report">
+                <div class="pane-bar"><span class="pane-name">terminal</span></div>
+                <div class="report" data-report aria-live="polite"></div>
               </div>
-            </div>
-            <div class="pane pane-report">
-              <div class="pane-bar"><span class="pane-name">terminal</span></div>
-              <div class="report" data-report aria-live="polite"></div>
-            </div>
-            <div class="pane pane-code">
-              <div class="pane-bar"><span class="pane-name">src/pets.ts</span></div>
-              <div class="code" data-code></div>
+              <div class="pane pane-code">
+                <div class="pane-bar"><span class="pane-name">src/pets.ts</span></div>
+                <div class="code" data-code></div>
+              </div>
             </div>
           </div>
-          </div>
-          <p class="demo-note">This page finds call sites by text search. With TypeScript installed, the CLI finds them by symbol.</p>
+          <p class="demo-note">
+            This page finds call sites by text search. With TypeScript installed, the CLI finds them by symbol.
+          </p>
         </div>
       </section>
 
@@ -273,13 +311,28 @@ API changes since the last generation:
         <div class="wrap">
           <div class="center-head">
             <h2 id="tested-title">Tested on real APIs</h2>
-            <p><b>Not only on a pet shop.</b> Every release generates clients for the GitHub and Stripe specs, 1,906 operations between them.</p>
+            <p>
+              <b>Not only on a pet shop.</b> Every release generates clients for the GitHub and Stripe specs, 1,906
+              operations between them.
+            </p>
           </div>
           <div class="statcards">
-            <div class="statcard"><p><b>0</b> type errors</p><span>strict tsc, all generated files</span></div>
-            <div class="statcard"><p><b>2.0</b> kB runtime</p><span>gzipped, no dependencies</span></div>
-            <div class="statcard"><p><b>270</b> B per call</p><span>each client function</span></div>
-            <div class="statcard"><p><b>0</b> drift</p><span>against the live GitHub API</span></div>
+            <div class="statcard">
+              <p><b>0</b> type errors</p>
+              <span>strict tsc, all generated files</span>
+            </div>
+            <div class="statcard">
+              <p><b>2.0</b> kB runtime</p>
+              <span>gzipped, no dependencies</span>
+            </div>
+            <div class="statcard">
+              <p><b>270</b> B per call</p>
+              <span>each client function</span>
+            </div>
+            <div class="statcard">
+              <p><b>0</b> drift</p>
+              <span>against the live GitHub API</span>
+            </div>
           </div>
 
           <div class="center-head center-head-sm">
@@ -290,23 +343,26 @@ API changes since the last generation:
             <div class="barcard">
               <h3>Infinite queries found</h3>
               <p class="barcard-sub">Operations with a pagination style kiln recognises</p>
-              <div class="bar-row is-kiln"><span>GitHub</span><b>169 of 1,294</b><i style="--v: 0.13"></i></div>
-              <div class="bar-row is-kiln"><span>Stripe</span><b>124 of 612</b><i style="--v: 0.2"></i></div>
+              <div class="bar-row is-kiln"><span>GitHub</span><b>169 of 1,294</b><i style="--v: 0.13;"></i></div>
+              <div class="bar-row is-kiln"><span>Stripe</span><b>124 of 612</b><i style="--v: 0.2;"></i></div>
             </div>
             <div class="barcard">
               <h3>Mock values accepted</h3>
               <p class="barcard-sub">Checked by the generated Zod schemas</p>
-              <div class="bar-row is-kiln"><span>Accepted</span><b>3,559</b><i style="--v: 1"></i></div>
-              <div class="bar-row"><span>Rejected</span><b>0</b><i style="--v: 0"></i></div>
+              <div class="bar-row is-kiln"><span>Accepted</span><b>3,559</b><i style="--v: 1;"></i></div>
+              <div class="bar-row"><span>Rejected</span><b>0</b><i style="--v: 0;"></i></div>
             </div>
             <div class="barcard">
               <h3>Python models built</h3>
               <p class="barcard-sub">pyright reports 0 errors on both packages</p>
-              <div class="bar-row is-kiln"><span>Built</span><b>9,441</b><i style="--v: 1"></i></div>
-              <div class="bar-row"><span>Failed</span><b>0</b><i style="--v: 0"></i></div>
+              <div class="bar-row is-kiln"><span>Built</span><b>9,441</b><i style="--v: 1;"></i></div>
+              <div class="bar-row"><span>Failed</span><b>0</b><i style="--v: 0;"></i></div>
             </div>
           </div>
-          <p class="limits">Not supported yet: languages other than TypeScript and Python, axios, and Node older than 22.18. <a href="https://github.com/drfarr/kiln#performance">How it was measured</a></p>
+          <p class="limits">
+            Not supported yet: languages other than TypeScript and Python, axios, and Node older than 22.18.
+            <a href="https://github.com/drfarr/kiln#performance">How it was measured</a>
+          </p>
         </div>
       </section>
 
@@ -318,7 +374,7 @@ API changes since the last generation:
             <a class="pill pill-fire" href="https://github.com/drfarr/kiln#quick-start">Get started</a>
           </div>
           <div class="closing-art">
-            <img src="./logo.png" alt="" width="260" height="260" />
+            <img src="./logo.png" alt="" width="260" height="260">
           </div>
         </div>
       </section>
@@ -328,7 +384,7 @@ API changes since the last generation:
       <div class="wrap">
         <div class="foot-grid">
           <a class="brand" href="#top" aria-label="kiln, top of the page">
-            <img src="./logo.png" alt="" width="30" height="30" />
+            <img src="./logo.png" alt="" width="30" height="30">
             <span>kiln</span>
           </a>
           <nav aria-label="Generators">

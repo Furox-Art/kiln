@@ -3,7 +3,7 @@
 // for the operations that broke, the same way the CLI's text search does.
 
 import { parse as parseYaml } from 'yaml';
-import { diffModels, type Change, type Level } from '../../src/diff.ts';
+import { type Change, diffModels, type Level } from '../../src/diff.ts';
 import type { ApiModel } from '../../src/ir.ts';
 import { parseSpec } from '../../src/parse.ts';
 import { highlightLine } from './highlight.ts';
@@ -18,15 +18,31 @@ interface Preset {
 }
 
 const STATUS_PROPERTY = "        status: { $ref: '#/components/schemas/Status' }\n";
-const META_PROPERTY = '        meta: { type: object, properties: { tags: { type: array, items: { type: string } } } }\n';
+const META_PROPERTY =
+  '        meta: { type: object, properties: { tags: { type: array, items: { type: string } } } }\n';
 const LIMIT_PARAM = '        - name: limit\n          in: query\n';
 
 const PRESETS: Preset[] = [
   { id: 'limit', label: 'Make limit required', find: LIMIT_PARAM, replace: `${LIMIT_PARAM}          required: true\n` },
-  { id: 'pending', label: 'Add a pending status', find: 'enum: [available, sold]', replace: 'enum: [available, pending, sold]' },
+  {
+    id: 'pending',
+    label: 'Add a pending status',
+    find: 'enum: [available, sold]',
+    replace: 'enum: [available, pending, sold]',
+  },
   { id: 'meta', label: 'Remove meta from Pet', find: META_PROPERTY, replace: '' },
-  { id: 'id', label: 'Change id to a string', find: '        id: { type: integer }', replace: '        id: { type: string }' },
-  { id: 'nickname', label: 'Add an optional nickname', find: STATUS_PROPERTY, replace: `${STATUS_PROPERTY}        nickname: { type: string }\n` },
+  {
+    id: 'id',
+    label: 'Change id to a string',
+    find: '        id: { type: integer }',
+    replace: '        id: { type: string }',
+  },
+  {
+    id: 'nickname',
+    label: 'Add an optional nickname',
+    find: STATUS_PROPERTY,
+    replace: `${STATUS_PROPERTY}        nickname: { type: string }\n`,
+  },
 ];
 const START_WITH = ['limit', 'pending'];
 
@@ -40,7 +56,11 @@ interface CallSite {
   text: string;
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
@@ -144,7 +164,8 @@ export function mountDemo(root: HTMLElement): void {
   // A preset counts as applied when its replacement is in the text and its original is not.
   // "Remove" presets have an empty replacement, so only the second half applies to them.
   function isApplied(preset: Preset, text: string): boolean {
-    if (preset.replace) return text.includes(preset.replace) && (preset.replace.includes(preset.find) || !text.includes(preset.find));
+    if (preset.replace)
+      return text.includes(preset.replace) && (preset.replace.includes(preset.find) || !text.includes(preset.find));
     return !text.includes(preset.find) && text.includes(lineBefore(preset.find));
   }
 
@@ -187,7 +208,12 @@ export function mountDemo(root: HTMLElement): void {
     return el('div', `term-line ${className}`.trim(), text);
   }
 
-  function renderReport(model: ApiModel, changes: Change[], sites: Map<string, CallSite[]>, textChanged: boolean): void {
+  function renderReport(
+    model: ApiModel,
+    changes: Change[],
+    sites: Map<string, CallSite[]>,
+    textChanged: boolean,
+  ): void {
     const out: HTMLElement[] = [
       line('is-command', '$ npx kiln generate'),
       line('', `${model.operations.length} operations, ${model.schemas.length} schemas → src/api`),
@@ -218,7 +244,9 @@ export function mountDemo(root: HTMLElement): void {
     }
     out.push(list);
 
-    const broken = [...new Set(changes.filter((change) => change.level === 'breaking').map((change) => change.operation))];
+    const broken = [
+      ...new Set(changes.filter((change) => change.level === 'breaking').map((change) => change.operation)),
+    ];
     const used = broken.filter((name) => sites.get(name)?.length);
     if (broken.length && !used.length) out.push(line('is-gap', 'No call sites found for the broken operations.'));
     for (const name of used) {
@@ -245,7 +273,9 @@ export function mountDemo(root: HTMLElement): void {
 
   function markCode(sites: Map<string, CallSite[]>, operations: string[]): void {
     const hit = new Set(operations.flatMap((name) => sites.get(name) ?? []).map((site) => site.line));
-    codeRows.forEach((row, index) => row.classList.toggle('is-broken', hit.has(index + 1)));
+    codeRows.forEach((row, index) => {
+      row.classList.toggle('is-broken', hit.has(index + 1));
+    });
   }
 
   function showLine(number: number): void {
@@ -289,7 +319,9 @@ export function mountDemo(root: HTMLElement): void {
       return;
     }
     const changes = diffModels(baseModel, model);
-    const broken = [...new Set(changes.filter((change) => change.level === 'breaking').map((change) => change.operation))];
+    const broken = [
+      ...new Set(changes.filter((change) => change.level === 'breaking').map((change) => change.operation)),
+    ];
     const sites = findCallSites(sampleCode, broken);
     renderReport(model, changes, sites, text !== baseSpec);
     markCode(sites, broken);

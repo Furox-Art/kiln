@@ -166,8 +166,18 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
   const left = resolve(a, ctx.before);
   const right = resolve(b, ctx.after);
   if (left.nullable !== right.nullable) {
-    if (dir === 'response') ctx.add(right.nullable ? 'breaking' : 'info', where, right.nullable ? 'can now be null' : 'can no longer be null');
-    else ctx.add(right.nullable ? 'info' : 'breaking', where, right.nullable ? 'now accepts null' : 'no longer accepts null');
+    if (dir === 'response')
+      ctx.add(
+        right.nullable ? 'breaking' : 'info',
+        where,
+        right.nullable ? 'can now be null' : 'can no longer be null',
+      );
+    else
+      ctx.add(
+        right.nullable ? 'info' : 'breaking',
+        where,
+        right.nullable ? 'now accepts null' : 'no longer accepts null',
+      );
   }
 
   const x = left.node;
@@ -175,8 +185,10 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
   if (x.kind !== y.kind) {
     const change = `${describe(a)} → ${describe(b)}`;
     if (x.kind === 'unknown' || y.kind === 'unknown') ctx.add('warning', where, `type changed: ${change}`);
-    else if (x.kind === 'enum' && isPrimitive(y)) ctx.add(dir === 'response' ? 'warning' : 'info', where, `no longer an enum: ${change}`);
-    else if (isPrimitive(x) && y.kind === 'enum') ctx.add(dir === 'request' ? 'breaking' : 'info', where, `now restricted to ${describe(b)}`);
+    else if (x.kind === 'enum' && isPrimitive(y))
+      ctx.add(dir === 'response' ? 'warning' : 'info', where, `no longer an enum: ${change}`);
+    else if (isPrimitive(x) && y.kind === 'enum')
+      ctx.add(dir === 'request' ? 'breaking' : 'info', where, `now restricted to ${describe(b)}`);
     else ctx.add('breaking', where, `type changed: ${change}`);
     return;
   }
@@ -191,7 +203,8 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
     }
     case 'string': {
       const next = y as typeof x;
-      if (x.format !== next.format) ctx.add('info', where, `format changed: ${x.format ?? 'none'} → ${next.format ?? 'none'}`);
+      if (x.format !== next.format)
+        ctx.add('info', where, `format changed: ${x.format ?? 'none'} → ${next.format ?? 'none'}`);
       break;
     }
     case 'enum': {
@@ -199,7 +212,8 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
       const show = (values: unknown[]) => values.map((value) => JSON.stringify(value)).join(', ');
       const removed = x.values.filter((value) => !next.values.includes(value));
       const added = next.values.filter((value) => !x.values.includes(value));
-      if (removed.length) ctx.add(dir === 'request' ? 'breaking' : 'info', where, `enum value removed: ${show(removed)}`);
+      if (removed.length)
+        ctx.add(dir === 'request' ? 'breaking' : 'info', where, `enum value removed: ${show(removed)}`);
       if (added.length) ctx.add(dir === 'response' ? 'warning' : 'info', where, `enum value added: ${show(added)}`);
       break;
     }
@@ -218,8 +232,10 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
           continue;
         }
         if (prop.required !== now.required) {
-          if (dir === 'request') ctx.add(now.required ? 'breaking' : 'info', at, now.required ? 'now required' : 'now optional');
-          else ctx.add(now.required ? 'info' : 'breaking', at, now.required ? 'now always present' : 'may now be missing');
+          if (dir === 'request')
+            ctx.add(now.required ? 'breaking' : 'info', at, now.required ? 'now required' : 'now optional');
+          else
+            ctx.add(now.required ? 'info' : 'breaking', at, now.required ? 'now always present' : 'may now be missing');
         }
         compare(prop.schema, now.schema, dir, loc, propPath, ctx);
       }
@@ -240,8 +256,10 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
       };
       const { pairs, removed, added } = pairVariants(x.variants, (y as typeof x).variants, distance);
       for (const [before, after] of pairs) compare(before, after, dir, loc, path, ctx);
-      for (const variant of removed) ctx.add(dir === 'request' ? 'breaking' : 'info', where, `variant removed: ${describe(variant)}`);
-      for (const variant of added) ctx.add(dir === 'response' ? 'warning' : 'info', where, `variant added: ${describe(variant)}`);
+      for (const variant of removed)
+        ctx.add(dir === 'request' ? 'breaking' : 'info', where, `variant removed: ${describe(variant)}`);
+      for (const variant of added)
+        ctx.add(dir === 'response' ? 'warning' : 'info', where, `variant added: ${describe(variant)}`);
       break;
     }
     case 'intersection':
@@ -267,19 +285,30 @@ function diffOperation(a: Operation, b: Operation, before: Schemas, after: Schem
       add('breaking', key(param), 'parameter removed');
       continue;
     }
-    if (param.required !== now.required) add(now.required ? 'breaking' : 'info', key(param), now.required ? 'now required' : 'now optional');
+    if (param.required !== now.required)
+      add(now.required ? 'breaking' : 'info', key(param), now.required ? 'now required' : 'now optional');
     compare(param.schema, now.schema, 'request', key(param), '', ctx);
   }
   for (const param of b.params) {
     if (previousParams.has(key(param))) continue;
-    add(param.required ? 'breaking' : 'info', key(param), param.required ? 'new required parameter' : 'new optional parameter');
+    add(
+      param.required ? 'breaking' : 'info',
+      key(param),
+      param.required ? 'new required parameter' : 'new optional parameter',
+    );
   }
 
   if (a.body && !b.body) add('breaking', 'body', 'request body removed');
-  if (!a.body && b.body) add(b.body.required ? 'breaking' : 'info', 'body', b.body.required ? 'request body is now required' : 'optional request body added');
+  if (!a.body && b.body)
+    add(
+      b.body.required ? 'breaking' : 'info',
+      'body',
+      b.body.required ? 'request body is now required' : 'optional request body added',
+    );
   if (a.body && b.body) {
     if (a.body.kind !== b.body.kind) add('breaking', 'body', `encoding changed: ${a.body.kind} → ${b.body.kind}`);
-    if (a.body.required !== b.body.required) add(b.body.required ? 'breaking' : 'info', 'body', b.body.required ? 'now required' : 'now optional');
+    if (a.body.required !== b.body.required)
+      add(b.body.required ? 'breaking' : 'info', 'body', b.body.required ? 'now required' : 'now optional');
     compare(a.body.schema, b.body.schema, 'request', 'body', '', ctx);
   }
 
@@ -320,7 +349,9 @@ export function diffModels(previous: ApiModel, next: ApiModel): Change[] {
       diffOperation(op, now, before, after, out);
       continue;
     }
-    const renamed = next.operations.find((candidate) => route(candidate) === route(op) && !previousOps.has(candidate.id));
+    const renamed = next.operations.find(
+      (candidate) => route(candidate) === route(op) && !previousOps.has(candidate.id),
+    );
     if (renamed) renamedTo.add(renamed.id);
     out.push({
       level: 'breaking',

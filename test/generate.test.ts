@@ -6,7 +6,17 @@ import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { client, drift as driftPlugin, generate, mocks, query, types, zod, type Config, type GenerateResult } from '../src/index.ts';
+import {
+  type Config,
+  client,
+  drift as driftPlugin,
+  type GenerateResult,
+  generate,
+  mocks,
+  query,
+  types,
+  zod,
+} from '../src/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -196,7 +206,12 @@ before(async () => {
       }
       case 'GET /visits': {
         const cursor = new URL(req.url!, 'http://x').searchParams.get('cursor');
-        return json(200, cursor === 'c2' ? { items: [{ id: 'v3' }], next_cursor: null } : { items: [{ id: 'v1' }, { id: 'v2' }], next_cursor: 'c2' });
+        return json(
+          200,
+          cursor === 'c2'
+            ? { items: [{ id: 'v3' }], next_cursor: null }
+            : { items: [{ id: 'v1' }, { id: 'v2' }], next_cursor: 'c2' },
+        );
       }
       case 'POST /search':
         res.writeHead(204);
@@ -264,11 +279,17 @@ test('generated code compiles under strict TypeScript and narrows correctly', ()
   writeFileSync(join(out, 'usage-zod.ts'), USAGE_ZOD);
   writeFileSync(join(out, 'tsconfig.json'), JSON.stringify(TSCONFIG));
   // Strict with every usage file, then non-strict without them: the output must compile in both kinds of project.
-  const loose = { compilerOptions: { ...TSCONFIG.compilerOptions, strict: false }, include: ['*.ts'], exclude: ['usage*.ts'] };
+  const loose = {
+    compilerOptions: { ...TSCONFIG.compilerOptions, strict: false },
+    include: ['*.ts'],
+    exclude: ['usage*.ts'],
+  };
   writeFileSync(join(out, 'tsconfig.loose.json'), JSON.stringify(loose));
   for (const project of ['tsconfig.json', 'tsconfig.loose.json']) {
     try {
-      execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(out, project)], { encoding: 'utf8' });
+      execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(out, project)], {
+        encoding: 'utf8',
+      });
     } catch (error) {
       assert.fail(`tsc (${project}) rejected the generated code:\n${(error as { stdout?: string }).stdout}`);
     }
@@ -320,7 +341,10 @@ test('regenerating after a spec change reports what broke and removes stale file
 
 test('requests: path, query arrays, headers, JSON bodies', async () => {
   seen.length = 0;
-  const list = await api.listPets({ query: { limit: 2, tags: ['a', 'b c'], status: undefined }, headers: { 'X-Trace-Id': 't-1' } });
+  const list = await api.listPets({
+    query: { limit: 2, tags: ['a', 'b c'], status: undefined },
+    headers: { 'X-Trace-Id': 't-1' },
+  });
   assert.deepEqual(list.data, [cat]);
   assert.equal(seen[0]!.url, '/pets?limit=2&tags=a&tags=b+c');
   assert.equal(seen[0]!.headers['x-trace-id'], 't-1');
@@ -399,11 +423,17 @@ test('query options drive a real TanStack QueryClient, including pagination', as
   await assert.rejects(queryClient.fetchQuery(queries.getPetQuery({ path: { petId: 404 } })), /status 404/);
 
   const owners = await queryClient.fetchInfiniteQuery({ ...queries.listOwnersInfiniteQuery(), pages: 5 });
-  assert.deepEqual(owners.pages.map((page: any) => page.length), [2, 1, 0]);
+  assert.deepEqual(
+    owners.pages.map((page: any) => page.length),
+    [2, 1, 0],
+  );
   assert.deepEqual(owners.pageParams, [1, 2, 3]);
 
   const visits = await queryClient.fetchInfiniteQuery({ ...queries.listVisitsInfiniteQuery(), pages: 5 });
-  assert.deepEqual(visits.pages.flatMap((page: any) => page.items.map((item: any) => item.id)), ['v1', 'v2', 'v3']);
+  assert.deepEqual(
+    visits.pages.flatMap((page: any) => page.items.map((item: any) => item.id)),
+    ['v1', 'v2', 'v3'],
+  );
   assert.deepEqual(visits.pageParams, [undefined, 'c2']);
 
   const observer: any = new MutationObserver(queryClient, queries.createPetMutation());
@@ -421,11 +451,22 @@ test('zod schemas accept real responses and reject wrong ones', async () => {
   const tree = { value: 'a', children: [{ value: 'b', children: [] }] };
   assert.deepEqual(schemas.TreeNode.parse(tree), tree);
   assert.equal(schemas.TreeNode.safeParse({ value: 'a', children: [{ value: 1 }] }).success, false);
-  assert.equal(schemas.Account.safeParse({ id: '1', email: 'a@b.test' }).success, true, 'write-only password is not expected back');
+  assert.equal(
+    schemas.Account.safeParse({ id: '1', email: 'a@b.test' }).success,
+    true,
+    'write-only password is not expected back',
+  );
   // Request forms: read-only properties are not part of them, write-only ones are, through references too.
   assert.equal(schemas.AccountWritable.safeParse({ email: 'a@b.test', password: 'secret' }).success, true);
-  assert.equal(schemas.AccountWritable.safeParse({ email: 'a@b.test' }).success, false, 'password is required in a request');
-  assert.equal(schemas.TeamWritable.safeParse({ name: 'A', members: [{ email: 'a@b.test', password: 'secret' }] }).success, true);
+  assert.equal(
+    schemas.AccountWritable.safeParse({ email: 'a@b.test' }).success,
+    false,
+    'password is required in a request',
+  );
+  assert.equal(
+    schemas.TeamWritable.safeParse({ name: 'A', members: [{ email: 'a@b.test', password: 'secret' }] }).success,
+    true,
+  );
   assert.equal(schemas.TeamWritable.safeParse({ name: 'A', members: [{ email: 'a@b.test' }] }).success, false);
 });
 
@@ -484,10 +525,12 @@ test('drift detection reports where the live API disagrees with the spec', async
   await api.getPet({ path: { petId: 99 } });
   assert.equal(reports.length, 1);
   assert.equal(reports[0].operation, 'getPet');
-  assert.deepEqual(
-    reports[0].issues.map((issue: any) => `${issue.path} ${issue.kind}`).sort(),
-    ['$.id type', '$.name missing', '$.secret undocumented', '$.status enum'],
-  );
+  assert.deepEqual(reports[0].issues.map((issue: any) => `${issue.path} ${issue.kind}`).sort(), [
+    '$.id type',
+    '$.name missing',
+    '$.secret undocumented',
+    '$.status enum',
+  ]);
 
   await api.getPet({ path: { petId: 500 } });
   assert.deepEqual(reports[1].issues, [
