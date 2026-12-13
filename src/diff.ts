@@ -84,6 +84,75 @@ export function resolve(node: SchemaNode, schemas: Schemas, depth = 0): { node: 
 
 const isPrimitive = (node: SchemaNode) => node.kind === 'string' || node.kind === 'number' || node.kind === 'boolean';
 
+function groupByLabel(variants: SchemaNode[]): Map<string, SchemaNode[]> {
+  const groups = new Map<string, SchemaNode[]>();
+  for (const variant of variants) {
+    const label = describe(variant);
+    const group = groups.get(label);
+    if (group) group.push(variant);
+    else groups.set(label, [variant]);
+  }
+  return groups;
+}
+
+/**
+ * Decides which variant of a union to compare with which. Variants are matched by their label. Several can share
+ * one, because every unnamed object reads `object`: among those, identical variants are paired first and each of
+ * the rest goes to the variant it differs least from.
+ */
+function pairVariants(
+  before: SchemaNode[],
+  after: SchemaNode[],
+  distance: (before: SchemaNode, after: SchemaNode) => number,
+): { pairs: [SchemaNode, SchemaNode][]; removed: SchemaNode[]; added: SchemaNode[] } {
+  const pairs: [SchemaNode, SchemaNode][] = [];
+  const removed: SchemaNode[] = [];
+  const added: SchemaNode[] = [];
+  const previous = groupByLabel(before);
+  const next = groupByLabel(after);
+
+  for (const [label, group] of previous) {
+    let olds = group;
+    let news = next.get(label) ?? [];
+
+    if (olds.length > 1 || news.length > 1) {
+      const unmatched = news.map((variant) => ({ variant, text: JSON.stringify(variant) }));
+      olds = olds.filter((variant) => {
+        const text = JSON.stringify(variant);
+        const index = unmatched.findIndex((candidate) => candidate.text === text);
+        if (index < 0) return true;
+        pairs.push([variant, unmatched.splice(index, 1)[0]!.variant]);
+        return false;
+      });
+      news = unmatched.map((candidate) => candidate.variant);
+    }
+
+    if (olds.length === 1 && news.length === 1) {
+      pairs.push([olds[0]!, news[0]!]);
+      continue;
+    }
+
+    // Closest first. Equal distances keep the order the variants were written in.
+    const candidates = olds
+      .flatMap((variant, i) => news.map((candidate, j) => ({ i, j, cost: distance(variant, candidate) })))
+      .sort((p, q) => p.cost - q.cost || p.i - q.i || p.j - q.j);
+    const usedOld = new Set<number>();
+    const usedNew = new Set<number>();
+    for (const { i, j } of candidates) {
+      if (usedOld.has(i) || usedNew.has(j)) continue;
+      usedOld.add(i);
+      usedNew.add(j);
+      pairs.push([olds[i]!, news[j]!]);
+    }
+    removed.push(...olds.filter((_, i) => !usedOld.has(i)));
+    added.push(...news.filter((_, j) => !usedNew.has(j)));
+  }
+  for (const [label, group] of next) {
+    if (!previous.has(label)) added.push(...group);
+  }
+  return { pairs, removed, added };
+}
+
 function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path: string, ctx: Context): void {
   const where = path ? `${loc} → ${path}` : loc;
 
@@ -163,16 +232,16 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
       break;
     }
     case 'union': {
-      const next = new Map((y as typeof x).variants.map((variant) => [describe(variant), variant]));
-      const previous = new Set(x.variants.map(describe));
-      for (const variant of x.variants) {
-        const match = next.get(describe(variant));
-        if (match) compare(variant, match, dir, loc, path, ctx);
-        else ctx.add(dir === 'request' ? 'breaking' : 'info', where, `variant removed: ${describe(variant)}`);
-      }
-      for (const [name] of next) {
-        if (!previous.has(name)) ctx.add(dir === 'response' ? 'warning' : 'info', where, `variant added: ${name}`);
-      }
+      // How many changes comparing two variants would report, without reporting them.
+      const distance = (before: SchemaNode, after: SchemaNode) => {
+        let count = 0;
+        compare(before, after, dir, loc, path, { ...ctx, seen: new Set(), add: () => void count++ });
+        return count;
+      };
+      const { pairs, removed, added } = pairVariants(x.variants, (y as typeof x).variants, distance);
+      for (const [before, after] of pairs) compare(before, after, dir, loc, path, ctx);
+      for (const variant of removed) ctx.add(dir === 'request' ? 'breaking' : 'info', where, `variant removed: ${describe(variant)}`);
+      for (const variant of added) ctx.add(dir === 'response' ? 'warning' : 'info', where, `variant added: ${describe(variant)}`);
       break;
     }
     case 'intersection':
