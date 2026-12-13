@@ -167,9 +167,10 @@ export function client(): Plugin {
         `export function createClient(config: ${security.length ? `Omit<Partial<$rt.ClientConfig>, 'auth'> & { auth?: Auth }` : 'Partial<$rt.ClientConfig>'}) {\n` +
         `  return $rt.bind(config, {\n${lines.join('\n')}\n  });\n}`;
       const blocks = [...auth, ...operations, factory];
+      // Only imported when a type is used: a strict project reports an unused import as an error.
       const head =
         `import * as $rt from '${importPath('runtime')}';\n` +
-        `import type * as $types from '${importPath('types')}';\n`;
+        (blocks.some((block) => block.includes('$types.')) ? `import type * as $types from '${importPath('types')}';\n` : '');
       const index =
         `export * from '${importPath('client')}';\n` +
         `export * from '${importPath('runtime')}';\n` +

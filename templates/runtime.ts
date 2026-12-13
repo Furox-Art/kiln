@@ -52,24 +52,25 @@ export interface ResultEvent {
   body: unknown;
 }
 
+// Optional settings also take `undefined`, so `{ signal }` type-checks under exactOptionalPropertyTypes.
 export interface ClientConfig {
   baseUrl: string;
-  fetch?: typeof fetch;
+  fetch?: typeof fetch | undefined;
   /** Static headers, or a function called before every request (for auth tokens). */
-  headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>);
+  headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>) | undefined;
   /** Credentials by security scheme name. Each operation sends the ones its spec asks for. */
-  auth?: Record<string, AuthValue | undefined>;
+  auth?: Record<string, AuthValue | undefined> | undefined;
   /** Called after every response is read. Drift detection plugs in here. */
-  onResult?: (event: ResultEvent) => void;
+  onResult?: ((event: ResultEvent) => void) | undefined;
 }
 
 export interface RequestOptions {
-  signal?: AbortSignal;
-  headers?: Record<string, string>;
-  baseUrl?: string;
-  fetch?: typeof fetch;
+  signal?: AbortSignal | undefined;
+  headers?: Record<string, string> | undefined;
+  baseUrl?: string | undefined;
+  fetch?: typeof fetch | undefined;
   /** Use this configuration for the call, not the one set with `configure`. `createClient` sets it for you. */
-  client?: Partial<ClientConfig>;
+  client?: Partial<ClientConfig> | undefined;
 }
 
 const config: ClientConfig = { baseUrl: '' };
@@ -294,10 +295,16 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   }
 
   const send = init.fetch ?? own.fetch ?? fetch;
-  const response = await send(url, { method: op.method, headers, body, signal: init.signal });
+  // Left out when absent: under exactOptionalPropertyTypes, fetch's own types take no `undefined` here.
+  const response = await send(url, {
+    method: op.method,
+    headers,
+    ...(body === undefined ? {} : { body }),
+    ...(init.signal ? { signal: init.signal } : {}),
+  });
 
   const status = String(response.status);
-  const kind = op.responses[status] ?? op.responses[`${status[0]}XX`] ?? op.responses.default ?? sniff(response);
+  const kind = op.responses[status] ?? op.responses[`${status[0]}XX`] ?? op.responses['default'] ?? sniff(response);
   const payload = await read(response, kind);
   // Drift detection listens on the shared configuration, so a client without its own listener still reports there.
   (own.onResult ?? config.onResult)?.({ op, status: response.status, kind, body: payload });

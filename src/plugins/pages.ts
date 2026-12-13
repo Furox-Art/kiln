@@ -19,7 +19,8 @@ function block(op: Operation, names: OperationNames, schemas: Schemas, taken: Se
       `export async function* ${pagesName}(${params}): AsyncGenerator<${page}, void, undefined> {\n` +
       `  let lastParam: ${pages.type} = args.query?${access(pages.param).replace(/^\[/, '.[')} ?? ${pages.initial};\n` +
       `  for (;;) {\n` +
-      `    const lastPage = await unwrap($api.${op.id}({ ...args, query: { ...args.query, ${param}: lastParam } }, init));\n` +
+      // A page parameter that may be undefined is left out, which exactOptionalPropertyTypes requires.
+      `    const lastPage = await unwrap($api.${op.id}({ ...args, query: { ...args.query, ${pages.type.includes('undefined') ? `...(lastParam === undefined ? {} : { ${param}: lastParam })` : `${param}: lastParam`} } }, init));\n` +
       `    yield lastPage;\n` +
       `    const next: ${pages.type.replace(' | undefined', '')} | undefined = ${pages.next};\n` +
       `    // A server that hands back the same place again would otherwise be asked for it forever.\n` +
