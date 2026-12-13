@@ -34,7 +34,7 @@
     <a class="skip" href="#main">Skip to the content</a>
 
     <a class="announce" href="https://github.com/drfarr/kiln/releases">
-      kiln <span data-version-v></span> builds mock data from your spec's examples and formats
+      kiln <span data-version-v></span> sends the credentials your spec's security schemes ask for
       <span aria-hidden="true">→</span>
     </a>
 
@@ -69,7 +69,7 @@
         <div class="wrap hero-inner">
           <div class="hero-copy">
             <a class="hero-news" href="https://github.com/drfarr/kiln/releases">
-              <strong>kiln <span data-version-v></span></strong> Mock data that looks real.
+              <strong>kiln <span data-version-v></span></strong> Auth, straight from the spec.
               <span aria-hidden="true">→</span>
             </a>
             <h1>OpenAPI clients that tell you <em>what broke.</em></h1>
@@ -141,7 +141,7 @@
                 <p class="sub">1,294 operations and 1,021 schemas, in seconds</p>
                 <div class="bars" style="--max: 5">
                   <div class="bar-row is-hot">
-                    <p><b>kiln generate</b><span>all six generators</span></p>
+                    <p><b>kiln generate</b><span>spec to files</span></p>
                     <div class="bar"><i style="--v: 0.4"></i></div>
                     <strong>0.4s</strong>
                   </div>
@@ -163,7 +163,7 @@
                 <p class="sub">612 operations and 1,538 schemas, in seconds</p>
                 <div class="bars" style="--max: 5">
                   <div class="bar-row is-hot">
-                    <p><b>kiln generate</b><span>all six generators</span></p>
+                    <p><b>kiln generate</b><span>spec to files</span></p>
                     <div class="bar"><i style="--v: 0.3"></i></div>
                     <strong>0.3s</strong>
                   </div>
@@ -204,7 +204,7 @@
       <section class="tools" id="generators">
         <div class="wrap">
           <div class="tools-head">
-            <h2>Six generators, one command. <span>Turn on one, or all of them.</span></h2>
+            <h2>Seven generators, one command. <span>Turn on one, or all of them.</span></h2>
             <p>types, client and drift run by default. Add the others with one flag. No config file needed.</p>
           </div>
 
@@ -214,6 +214,7 @@
               <a href="#g-client">client</a>
               <a href="#g-drift">drift</a>
               <a href="#g-query">query</a>
+              <a href="#g-pages">pages</a>
               <a href="#g-zod">zod</a>
               <a href="#g-mocks">mocks</a>
             </nav>
@@ -262,7 +263,7 @@
                       </tr>
                     </tbody>
                   </table>
-                  <p class="fine">Both runs had all six generators on. Output is deterministic: no timestamps, sorted, and reordering the spec changes nothing.</p>
+                  <p class="fine">Output is deterministic: no timestamps, sorted, and reordering the spec changes nothing.</p>
                 </div>
               </article>
 
@@ -361,6 +362,44 @@ if (import.meta.env.DEV) enableDriftDetection();</pre>
                 </div>
               </article>
 
+              <article class="tool" id="g-pages" style="--tone: var(--c-pages)">
+                <div class="tool-card">
+                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
+                  <h3>pages<span>.ts</span></h3>
+                  <p>For each paginated operation, an async iterator over its pages and one over its items. No dependencies.</p>
+                  <p class="tool-label">Replaces</p>
+                  <ul class="struck">
+                    <li>while (cursor) loops</li>
+                    <li>page arithmetic</li>
+                  </ul>
+                  <pre class="tool-code">for await (const owner of listOwnersItems()) {
+  console.log(owner.name);
+}</pre>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop">Pages docs <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="tool-panel">
+                  <h4>Pagination styles it recognises</h4>
+                  <p class="sub">The same ones the infinite queries use</p>
+                  <table class="mini mini-left">
+                    <tbody>
+                      <tr>
+                        <th scope="row">page or offset</th>
+                        <td>with a list response</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">cursor</th>
+                        <td>with a <b>next_cursor</b>-style field</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">starting_after</th>
+                        <td>with <b>has_more</b>, as Stripe does</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p class="fine">A walk starts from the page or cursor you pass, keeps your other query parameters on every request, and throws ApiError on an error response.</p>
+                </div>
+              </article>
+
               <article class="tool" id="g-zod" style="--tone: var(--c-zod)">
                 <div class="tool-card">
                   <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
@@ -396,7 +435,7 @@ AccountWritable.parse(formValues);</pre>
 
               <article class="tool" id="g-mocks" style="--tone: var(--c-mocks)">
                 <div class="tool-card">
-                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Better in<br /><span data-version></span></b></span>
+                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
                   <h3>mocks<span>.ts</span></h3>
                   <p>A mock fetch that answers every operation with example data built from the spec. No service worker, no dependencies.</p>
                   <p class="tool-label">Replaces</p>
@@ -438,7 +477,7 @@ AccountWritable.parse(formValues);</pre>
         <div class="wrap">
           <h2>The client you'd write, already written.</h2>
           <p class="lede">
-            An API layer needs typed calls, error handling, auth headers, cache keys, validation and test doubles. kiln
+            An API layer needs typed calls, error handling, auth, pagination, cache keys, validation and test doubles. kiln
             writes all of them from the spec, so that is code you never write or review.
           </p>
 
@@ -446,8 +485,9 @@ AccountWritable.parse(formValues);</pre>
             <div class="apis-tabs" role="tablist" aria-label="Examples" aria-orientation="vertical">
               <button type="button" role="tab" id="at-call" aria-controls="ap-call" aria-selected="true">Typed calls</button>
               <button type="button" role="tab" id="at-errors" aria-controls="ap-errors" aria-selected="false" tabindex="-1">Errors</button>
-              <button type="button" role="tab" id="at-auth" aria-controls="ap-auth" aria-selected="false" tabindex="-1">Auth headers</button>
+              <button type="button" role="tab" id="at-auth" aria-controls="ap-auth" aria-selected="false" tabindex="-1">Auth</button>
               <button type="button" role="tab" id="at-query" aria-controls="ap-query" aria-selected="false" tabindex="-1">TanStack Query</button>
+              <button type="button" role="tab" id="at-pages" aria-controls="ap-pages" aria-selected="false" tabindex="-1">Pagination</button>
               <button type="button" role="tab" id="at-zod" aria-controls="ap-zod" aria-selected="false" tabindex="-1">Zod</button>
               <button type="button" role="tab" id="at-mocks" aria-controls="ap-mocks" aria-selected="false" tabindex="-1">Mocks</button>
               <button type="button" role="tab" id="at-drift" aria-controls="ap-drift" aria-selected="false" tabindex="-1">Drift</button>
@@ -486,14 +526,17 @@ const pets = await unwrap(listPets({ query: { limit: 10 } }));</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-auth" aria-labelledby="at-auth" tabindex="0" hidden>
-                <div class="apis-bar"><p>Headers can be a function, so you decide where the token comes from.</p><a href="https://github.com/drfarr/kiln#quick-start">Docs <span aria-hidden="true">→</span></a></div>
+                <div class="apis-bar"><p>Give credentials by scheme name. Each operation sends the ones it asks for.</p><a href="https://github.com/drfarr/kiln#auth-from-the-spec">Docs <span aria-hidden="true">→</span></a></div>
                 <p class="apis-file">src/api-setup.ts</p>
-                <pre data-lang="ts">import { configure } from './api';
+                <pre data-lang="ts">import { createClient } from './api';
 
-configure({
+// The names are typed from the spec's security schemes.
+const api = createClient({
   baseUrl: 'https://api.example.com',
-  headers: () =&gt; ({ authorization: `Bearer ${token}` }),
-});</pre>
+  auth: { bearerAuth: () =&gt; getToken(), apiKey: 'k_123' },
+});
+
+const pet = await api.getPet({ path: { petId: 1 } });</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-query" aria-labelledby="at-query" tabindex="0" hidden>
@@ -505,6 +548,16 @@ import { createPetMutation, getPetQuery, listOwnersInfiniteQuery } from './api/q
 const pet = useQuery(getPetQuery({ path: { petId: 1 } }));
 const owners = useInfiniteQuery(listOwnersInfiniteQuery());
 const create = useMutation(createPetMutation());</pre>
+              </div>
+
+              <div class="apis-panel" role="tabpanel" id="ap-pages" aria-labelledby="at-pages" tabindex="0" hidden>
+                <div class="apis-bar"><p>Every page, or every item, in a loop.</p><a href="https://github.com/drfarr/kiln#pages-every-page-or-every-item-in-a-loop">Docs <span aria-hidden="true">→</span></a></div>
+                <p class="apis-file">src/owners.ts</p>
+                <pre data-lang="ts">import { listOwnersItems, listOwnersPages } from './api/pages';
+
+for await (const owner of listOwnersItems()) console.log(owner.name);
+
+for await (const page of listOwnersPages({ query: { limit: 50 } })) console.log(page.length);</pre>
               </div>
 
               <div class="apis-panel" role="tabpanel" id="ap-zod" aria-labelledby="at-zod" tabindex="0" hidden>
@@ -810,6 +863,14 @@ export const routes = (): Plugin =&gt; ({
                   <td><span class="mark yes"><span class="sr">Yes</span></span></td>
                 </tr>
                 <tr>
+                  <th scope="row"><b>Page iterators</b><span>Opt-in. Async iterators over pages and items</span></th>
+                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                </tr>
+                <tr>
+                  <th scope="row"><b>Auth from security schemes</b><span>Bearer, basic, OAuth 2, OpenID Connect and API keys. Getting the token is left to you</span></th>
+                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                </tr>
+                <tr>
                   <th scope="row"><b>Zod schemas</b><span>Opt-in. Request forms included</span></th>
                   <td><span class="mark yes"><span class="sr">Yes</span></span></td>
                 </tr>
@@ -833,7 +894,7 @@ export const routes = (): Plugin =&gt; ({
               </tbody>
             </table>
             <div class="scope-more">
-              <button type="button" class="button button-line button-small" data-scope-toggle aria-expanded="false">Show all 16 rows</button>
+              <button type="button" class="button button-line button-small" data-scope-toggle aria-expanded="false">Show all 18 rows</button>
             </div>
           </div>
         </div>
@@ -843,7 +904,7 @@ export const routes = (): Plugin =&gt; ({
         <div class="wrap release-inner">
           <div>
             <p class="release-when"><strong>kiln <span data-version-v></span></strong>, December 2026</p>
-            <h2>Mock data that looks real.</h2>
+            <h2>Auth, straight from the spec.</h2>
             <div class="actions">
               <a class="button button-paper button-small" href="https://github.com/drfarr/kiln/releases">Read the release notes <span aria-hidden="true">→</span></a>
               <code><span class="cmd-prompt" aria-hidden="true">$</span> npm i -D @dan.farr/kiln@latest</code>
@@ -852,16 +913,16 @@ export const routes = (): Plugin =&gt; ({
           <div>
             <dl class="release-list">
               <div>
-                <dt>0.1.8</dt>
-                <dd>Mock values come from the spec's example, then its format, then the property name</dd>
+                <dt>0.3.0</dt>
+                <dd>The client sends credentials from the spec's security schemes</dd>
               </div>
               <div>
-                <dt>0.1.7</dt>
-                <dd>Mocks cut an object whose required property leads back to itself</dd>
+                <dt>0.2.0</dt>
+                <dd>createClient gives each client its own configuration</dd>
               </div>
               <div>
-                <dt>0.1.6</dt>
-                <dd>Mocks answer 404 outside the base URL when one is given</dd>
+                <dt>0.1.9</dt>
+                <dd>Async iterators over the pages and items of paginated operations</dd>
               </div>
             </dl>
             <a class="release-all" href="https://github.com/drfarr/kiln/releases">All releases <span aria-hidden="true">→</span></a>
@@ -931,6 +992,7 @@ export const routes = (): Plugin =&gt; ({
             <a href="#g-client">client</a>
             <a href="#g-drift">drift</a>
             <a href="#g-query">query</a>
+            <a href="#g-pages">pages</a>
             <a href="#g-zod">zod</a>
             <a href="#g-mocks">mocks</a>
           </nav>
