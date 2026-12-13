@@ -4,7 +4,7 @@ import { propKey, unique } from '../naming.ts';
 import type { Plugin } from '../plugin.ts';
 import { jsdoc } from '../print.ts';
 import { pagination } from './pagination.ts';
-import { operationNames, type OperationNames } from './shared.ts';
+import { type OperationNames, operationNames } from './shared.ts';
 
 function block(op: Operation, names: OperationNames, schemas: Schemas, taken: Set<string>): string {
   const route = `\`${op.method.toUpperCase()} ${op.path}\``;
@@ -72,7 +72,9 @@ export function query(): Plugin {
         `type $Context = { signal?: AbortSignal | undefined };`;
       const blocks = model.operations.map((op) => block(op, names.get(op.id)!, schemas, taken));
       // Only declared when an infinite query uses it: a strict project reports an unused type as an error.
-      const data = blocks.some((text) => text.includes('$Data<')) ? [`type $Data<R> = R extends { ok: true; data: infer D } ? D : never;`] : [];
+      const data = blocks.some((text) => text.includes('$Data<'))
+        ? [`type $Data<R> = R extends { ok: true; data: infer D } ? D : never;`]
+        : [];
       return [{ path: 'queries.ts', content: `${[head, ...data, ...blocks].join('\n\n')}\n` }];
     },
   };

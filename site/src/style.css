@@ -20,9 +20,9 @@
   --c-zod: #7fe3b8;
   --c-mocks: #cdee5a;
 
-  --display: 'Archivo Variable', 'Arial Narrow', Impact, sans-serif;
-  --body: 'Inter Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+  --display: "Archivo Variable", "Arial Narrow", Impact, sans-serif;
+  --body: "Inter Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
 
   --wrap: 71rem;
   --gutter: 1.5rem;
@@ -43,6 +43,7 @@
 }
 
 [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: hidden must win over any display a component sets. */
   display: none !important;
 }
 
@@ -278,7 +279,7 @@ h4 {
   color: var(--ink);
 }
 .button-line::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 1px;
   z-index: -1;
@@ -477,7 +478,7 @@ h4 {
 .seg button:hover {
   background: var(--grey-1);
 }
-.seg button[aria-pressed='true'] {
+.seg button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
 }
@@ -522,11 +523,11 @@ h4 {
   border: 1px solid var(--ink);
   box-shadow: 8px 8px 0 var(--ink);
 }
-.hero-card [role='tablist'] {
+.hero-card [role="tablist"] {
   display: flex;
   border-bottom: 1px solid var(--ink);
 }
-.hero-card [role='tab'] {
+.hero-card [role="tab"] {
   flex: 1;
   padding: 0.7rem 0.5rem;
   background: none;
@@ -536,20 +537,20 @@ h4 {
   font-weight: 600;
   white-space: nowrap;
 }
-.hero-card [role='tab']:last-child {
+.hero-card [role="tab"]:last-child {
   border-right: 0;
 }
-.hero-card [role='tab']:hover {
+.hero-card [role="tab"]:hover {
   background: var(--grey-1);
 }
-.hero-card [role='tab'][aria-selected='true'] {
+.hero-card [role="tab"][aria-selected="true"] {
   background: var(--ink);
   color: var(--paper);
 }
-.hero-card [role='tab']:focus-visible {
+.hero-card [role="tab"]:focus-visible {
   outline-offset: -3px;
 }
-.hero-card [role='tabpanel'] {
+.hero-card [role="tabpanel"] {
   padding: 1.5rem 1.25rem 1.1rem;
 }
 .hero-card h2 {
@@ -740,7 +741,7 @@ h4 {
   color: var(--ink);
 }
 .tools-nav a[aria-current]::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 50%;
@@ -956,7 +957,7 @@ h4 {
   flex-direction: column;
   border-right: 1px solid var(--ink);
 }
-.apis-tabs [role='tab'] {
+.apis-tabs [role="tab"] {
   padding: 0.72rem 1rem;
   background: none;
   border: 0;
@@ -966,15 +967,15 @@ h4 {
   text-align: left;
   white-space: nowrap;
 }
-.apis-tabs [role='tab']:hover {
+.apis-tabs [role="tab"]:hover {
   background: var(--grey-1);
 }
-.apis-tabs [role='tab'][aria-selected='true'] {
+.apis-tabs [role="tab"][aria-selected="true"] {
   background: var(--ink);
   color: var(--paper);
   box-shadow: inset 4px 0 0 var(--hot);
 }
-.apis-tabs [role='tab']:focus-visible {
+.apis-tabs [role="tab"]:focus-visible {
   outline-offset: -3px;
 }
 .apis-panels {
@@ -1263,7 +1264,7 @@ h4 {
 .report .lvl-info {
   color: var(--grey-3);
 }
-.term-line span[class^='lvl-'] {
+.term-line span[class^="lvl-"] {
   font-weight: 700;
 }
 .changes {
@@ -1504,27 +1505,27 @@ h4 {
   vertical-align: middle;
 }
 .mark::before {
-  content: '';
+  content: "";
 }
 .mark.yes {
   background: var(--ink);
   color: var(--paper);
 }
 .mark.yes::before {
-  content: '✓';
+  content: "✓";
 }
 .mark.partial {
   background: var(--hot);
 }
 .mark.partial::before {
-  content: '~';
+  content: "~";
 }
 .mark.no {
   border: 1px solid var(--grey-3);
   color: var(--grey-4);
 }
 .mark.no::before {
-  content: '–';
+  content: "–";
 }
 .scope.is-short tbody tr:nth-child(n + 10) {
   display: none;
@@ -1536,7 +1537,7 @@ h4 {
   padding: 1rem;
 }
 .scope.is-short .scope-more::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: -4rem 0 100% 0;
   background: linear-gradient(transparent, var(--paper));
@@ -1797,11 +1798,11 @@ h4 {
     border-right: 0;
     border-bottom: 1px solid var(--ink);
   }
-  .apis-tabs [role='tab'] {
+  .apis-tabs [role="tab"] {
     border-bottom: 0;
     border-right: 1px solid var(--grey-2);
   }
-  .apis-tabs [role='tab'][aria-selected='true'] {
+  .apis-tabs [role="tab"][aria-selected="true"] {
     box-shadow: inset 0 -4px 0 var(--hot);
   }
   .apis-panels {
@@ -1894,7 +1895,9 @@ h4 {
     scroll-behavior: auto;
   }
   * {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every component. */
     transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every component. */
     animation: none !important;
   }
 }

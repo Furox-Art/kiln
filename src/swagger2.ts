@@ -8,13 +8,15 @@ const REF_PREFIXES: Array<[from: string, to: string]> = [
   ['#/responses/', '#/components/responses/'],
 ];
 /** Keys of a Swagger 2 parameter or header that describe its value, and so belong in `schema` in OpenAPI 3. */
+// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const VALUE_KEYS = [
   'type', 'format', 'items', 'enum', 'default', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
   'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'multipleOf', 'x-nullable',
 ];
 const FORM_TYPES = ['multipart/form-data', 'application/x-www-form-urlencoded'];
 
-const isObject = (value: unknown): value is Record<string, Raw> => !!value && typeof value === 'object' && !Array.isArray(value);
+const isObject = (value: unknown): value is Record<string, Raw> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
 
 /** Rewrites one schema (and everything inside it) from Swagger 2 to OpenAPI 3.0 conventions. Returns a copy. */
 function schemaOf(node: Raw): Raw {
@@ -39,7 +41,9 @@ function schemaOf(node: Raw): Raw {
       out[key] = value;
     } else if (key === 'properties' || key === 'definitions') {
       // A map from names to schemas: the keys are names, not keywords.
-      out[key] = isObject(value) ? Object.fromEntries(Object.entries(value).map(([name, child]) => [name, schemaOf(child)])) : value;
+      out[key] = isObject(value)
+        ? Object.fromEntries(Object.entries(value).map(([name, child]) => [name, schemaOf(child)]))
+        : value;
     } else {
       out[key] = schemaOf(value);
     }
@@ -94,7 +98,11 @@ export function convertSwagger2(doc: Raw): Raw {
     const body = params.find((param) => param.in === 'body');
     if (body) {
       const types = consumes.filter((type) => !FORM_TYPES.includes(type));
-      const out: Raw = { content: Object.fromEntries((types.length ? types : ['application/json']).map((type) => [type, { schema: schemaOf(body.schema ?? {}) }])) };
+      const out: Raw = {
+        content: Object.fromEntries(
+          (types.length ? types : ['application/json']).map((type) => [type, { schema: schemaOf(body.schema ?? {}) }]),
+        ),
+      };
       if (body.description !== undefined) out.description = body.description;
       if (body.required) out.required = true;
       return out;
@@ -103,14 +111,21 @@ export function convertSwagger2(doc: Raw): Raw {
     if (!fields.length) return undefined;
     const schema: Raw = { type: 'object', properties: {} };
     for (const field of fields) {
-      schema.properties[field.name] = { ...valueSchema(field), ...(field.description !== undefined && { description: field.description }) };
+      schema.properties[field.name] = {
+        ...valueSchema(field),
+        ...(field.description !== undefined && { description: field.description }),
+      };
     }
     const required = fields.filter((field) => field.required).map((field) => field.name);
     if (required.length) schema.required = required;
     const hasFile = fields.some((field) => field.type === 'file');
     const declared = consumes.filter((type) => FORM_TYPES.includes(type));
     // A file can only travel as multipart, whatever the spec says it consumes.
-    const types = hasFile ? ['multipart/form-data'] : declared.length ? declared : ['application/x-www-form-urlencoded'];
+    const types = hasFile
+      ? ['multipart/form-data']
+      : declared.length
+        ? declared
+        : ['application/x-www-form-urlencoded'];
     return { required: required.length > 0, content: Object.fromEntries(types.map((type) => [type, { schema }])) };
   };
 
@@ -148,20 +163,27 @@ export function convertSwagger2(doc: Raw): Raw {
       if (!METHODS.includes(key) || !isObject(value)) continue;
       const own: Raw[] = (value.parameters ?? []).map((param: Raw) => resolve(param));
       // An operation's parameter replaces a path-level one with the same name and place.
-      const all = [...shared.filter((param) => !own.some((other) => other.name === param.name && other.in === param.in)), ...own];
+      const all = [
+        ...shared.filter((param) => !own.some((other) => other.name === param.name && other.in === param.in)),
+        ...own,
+      ];
       const consumes: string[] = value.consumes ?? doc.consumes ?? [];
       const produces: string[] = value.produces ?? doc.produces ?? [];
 
       const operation: Raw = {};
       for (const [field, fieldValue] of Object.entries(value)) {
-        if (!['parameters', 'responses', 'consumes', 'produces', 'schemes'].includes(field)) operation[field] = fieldValue;
+        if (!['parameters', 'responses', 'consumes', 'produces', 'schemes'].includes(field))
+          operation[field] = fieldValue;
       }
       const plain = own.filter((param) => param.in !== 'body' && param.in !== 'formData');
       if (plain.length) operation.parameters = plain.map(parameter);
       const body = requestBody(all, consumes);
       if (body) operation.requestBody = body;
       operation.responses = Object.fromEntries(
-        Object.entries<Raw>(value.responses ?? {}).map(([status, raw]) => [status, status.startsWith('x-') ? raw : response(raw, produces)]),
+        Object.entries<Raw>(value.responses ?? {}).map(([status, raw]) => [
+          status,
+          status.startsWith('x-') ? raw : response(raw, produces),
+        ]),
       );
       outItem[key] = operation;
     }
@@ -179,7 +201,9 @@ export function convertSwagger2(doc: Raw): Raw {
   out.paths = paths;
   // `components.schemas` may already hold schemas that were pulled in from other files.
   const named = { ...(doc.definitions ?? {}), ...(doc.components?.schemas ?? {}) };
-  out.components = { schemas: Object.fromEntries(Object.entries(named).map(([name, schema]) => [name, schemaOf(schema)])) };
+  out.components = {
+    schemas: Object.fromEntries(Object.entries(named).map(([name, schema]) => [name, schemaOf(schema)])),
+  };
   if (Array.isArray(doc.security)) out.security = doc.security;
   const definitions = Object.entries<Raw>(doc.securityDefinitions ?? {});
   if (definitions.length) {
@@ -187,7 +211,8 @@ export function convertSwagger2(doc: Raw): Raw {
       definitions.map(([name, definition]) => {
         const described = definition?.description ? { description: definition.description } : {};
         if (definition?.type === 'basic') return [name, { type: 'http', scheme: 'basic', ...described }];
-        if (definition?.type === 'apiKey') return [name, { type: 'apiKey', in: definition.in, name: definition.name, ...described }];
+        if (definition?.type === 'apiKey')
+          return [name, { type: 'apiKey', in: definition.in, name: definition.name, ...described }];
         // Only the kind matters to a client: every OAuth 2 flow ends with a bearer token.
         return [name, { type: definition?.type, ...described }];
       }),

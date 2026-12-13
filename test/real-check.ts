@@ -14,17 +14,28 @@ const root = join(import.meta.dirname, '..');
 const specs = join(root, 'test/.tmp/real/specs');
 let failed = false;
 
-for (const file of readdirSync(specs).filter((name) => name.endsWith('.json')).sort()) {
+for (const file of readdirSync(specs)
+  .filter((name) => name.endsWith('.json'))
+  .sort()) {
   const name = basename(file, '.json');
   const out = join(root, 'test/.tmp/real/out', `${name}-check`);
   await generate(
-    { input: join(specs, file), output: out, importExtension: '.ts', plugins: [types(), client(), drift(), query(), zod(), mocks()] },
+    {
+      input: join(specs, file),
+      output: out,
+      importExtension: '.ts',
+      plugins: [types(), client(), drift(), query(), zod(), mocks()],
+    },
     { cwd: root },
   );
   // The generated code is plain TypeScript that Node imports directly.
   const load = (module: string): Promise<any> => import(pathToFileURL(join(out, module)).href);
   const [{ manifest }, { check }, mock, { example }, schemas] = await Promise.all([
-    load('drift.ts'), load('drift-runtime.ts'), load('mocks.ts'), load('mock-runtime.ts'), load('zod.ts'),
+    load('drift.ts'),
+    load('drift-runtime.ts'),
+    load('mocks.ts'),
+    load('mock-runtime.ts'),
+    load('zod.ts'),
   ]);
 
   let operations = 0;
@@ -45,10 +56,13 @@ for (const file of readdirSync(specs).filter((name) => name.endsWith('.json')).s
     const value = example({ t: 'ref', name: schemaName }, manifest.schemas);
     const result = schemas[schemaName].safeParse(value);
     validated++;
-    if (!result.success) rejected.push(`${schemaName}: ${result.error.issues[0].path.join('.')} ${result.error.issues[0].message}`);
+    if (!result.success)
+      rejected.push(`${schemaName}: ${result.error.issues[0].path.join('.')} ${result.error.issues[0].message}`);
   }
 
-  console.log(`${name}: ${operations} mock responses, ${drifted.length} fail the drift check (${mockMs} ms); ${validated} schemas, ${rejected.length} mock values rejected by Zod`);
+  console.log(
+    `${name}: ${operations} mock responses, ${drifted.length} fail the drift check (${mockMs} ms); ${validated} schemas, ${rejected.length} mock values rejected by Zod`,
+  );
   for (const line of [...drifted.slice(0, 5), ...rejected.slice(0, 8)]) console.log(`  ${line}`);
   if (drifted.length || rejected.length) failed = true;
 }

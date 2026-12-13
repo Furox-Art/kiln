@@ -333,6 +333,20 @@ node test/real-check.ts
 node test/real-live.ts
 ```
 
+### Formatting and linting
+
+[Biome](https://biomejs.dev) formats the code, lints it and sorts the imports. Its rules are in `biome.jsonc`.
+
+```bash
+npm run lint
+```
+
+```bash
+npm run fix
+```
+
+`npm run lint` reports and changes nothing. `npm run fix` reformats and applies the safe fixes. `npm install` turns on a `pre-commit` hook that checks the staged files, and CI runs `biome ci` on every pull request.
+
 ### Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):

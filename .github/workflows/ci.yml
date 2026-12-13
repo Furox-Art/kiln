@@ -31,6 +31,19 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: node scripts/check-commits.ts --range "$BASE..$HEAD"
 
+  lint:
+    # Formatting, lint rules and import order, all from Biome. `biome ci` never writes; it annotates the diff.
+    runs-on: [self-hosted, macOS, ARM64, kiln]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx biome ci
+
   test:
     # A self-hosted runner on the Mac mini, labelled for this repository.
     runs-on: [self-hosted, macOS, ARM64, kiln]

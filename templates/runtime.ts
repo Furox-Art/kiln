@@ -142,7 +142,9 @@ function pairs(input: unknown, styles: Record<string, ParamStyle> = {}): Array<[
   const walk = (key: string, value: unknown, indexed: boolean): void => {
     if (value === undefined || value === null) return;
     if (Array.isArray(value)) {
-      value.forEach((item, i) => walk(indexed ? `${key}[${i}]` : key, item, indexed));
+      value.forEach((item, i) => {
+        walk(indexed ? `${key}[${i}]` : key, item, indexed);
+      });
     } else if (value instanceof Date) {
       out.push([key, value.toISOString()]);
     } else if (typeof value === 'object') {
@@ -243,7 +245,12 @@ function basic(value: Credential): string {
  * Sends the credentials of the first set of schemes that `auth` has all of.
  * With none complete, nothing is sent and the API answers for itself.
  */
-async function authorize(op: OperationSpec, auth: ClientConfig['auth'], headers: Headers, query: URLSearchParams): Promise<void> {
+async function authorize(
+  op: OperationSpec,
+  auth: ClientConfig['auth'],
+  headers: Headers,
+  query: URLSearchParams,
+): Promise<void> {
   for (const schemes of op.auth ?? []) {
     const values = await Promise.all(
       schemes.map((scheme) => {
@@ -254,7 +261,9 @@ async function authorize(op: OperationSpec, auth: ClientConfig['auth'], headers:
     if (values.some((value) => value === undefined || value === null)) continue;
     schemes.forEach((scheme, i) => {
       const value = values[i]!;
-      const sent = scheme.basic ? `Basic ${basic(value)}` : `${scheme.prefix ? `${scheme.prefix} ` : ''}${typeof value === 'string' ? value : ''}`;
+      const sent = scheme.basic
+        ? `Basic ${basic(value)}`
+        : `${scheme.prefix ? `${scheme.prefix} ` : ''}${typeof value === 'string' ? value : ''}`;
       if (scheme.in === 'query') query.set(scheme.name, sent);
       else if (scheme.in === 'header') headers.set(scheme.name, sent);
       else headers.set('cookie', [headers.get('cookie'), `${scheme.name}=${sent}`].filter(Boolean).join('; '));

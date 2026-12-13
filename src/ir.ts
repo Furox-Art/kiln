@@ -101,9 +101,11 @@ export interface Operation {
   security?: string[][];
 }
 
-/** One way of proving who a request is from, reduced to how its credential is sent. */
+/**
+ * One way of proving who a request is from, reduced to how its credential is sent.
+ * `bearer` covers HTTP bearer, OAuth 2 and OpenID Connect: each sends `Authorization: Bearer <token>`.
+ */
 export type SecurityScheme = { name: string; description?: string } & (
-  // `bearer` covers HTTP bearer, OAuth 2 and OpenID Connect: each sends `Authorization: Bearer <token>`.
   | { kind: 'bearer' | 'basic' }
   | { kind: 'apiKey'; in: 'header' | 'query' | 'cookie'; param: string }
 );

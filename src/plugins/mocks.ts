@@ -4,7 +4,13 @@ import type { Plugin } from '../plugin.ts';
 function route(op: Operation) {
   const success = op.responses.find((response) => /^2\d\d$/.test(response.status));
   const kind = success?.kind === 'sse' && success.schema?.kind === 'string' ? 'sse-text' : (success?.kind ?? 'empty');
-  return { id: op.id, method: op.method.toUpperCase(), path: op.path, status: success ? Number(success.status) : 200, kind };
+  return {
+    id: op.id,
+    method: op.method.toUpperCase(),
+    path: op.path,
+    status: success ? Number(success.status) : 200,
+    kind,
+  };
 }
 
 /**

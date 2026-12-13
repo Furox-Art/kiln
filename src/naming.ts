@@ -1,3 +1,4 @@
+// biome-ignore format: a word list is easier to scan packed than one word to a line.
 const RESERVED_WORDS = new Set([
   'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default', 'delete', 'do', 'else', 'enum',
   'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'import', 'in', 'instanceof', 'new', 'null',
@@ -6,11 +7,13 @@ const RESERVED_WORDS = new Set([
 ]);
 
 /** Global types the generated code itself relies on. A schema must not shadow them. */
+// biome-ignore format: a word list is easier to scan packed than one word to a line.
 export const RESERVED_TYPES = new Set([
   'Array', 'Record', 'Blob', 'Promise', 'AsyncIterable', 'Response', 'Extract', 'Error',
 ]);
 
 /** Names exported by the emitted runtime. Operations and helper types must not collide with them. */
+// biome-ignore format: a word list is easier to scan packed than one word to a line.
 export const RUNTIME_EXPORTS = [
   'ApiError', 'Auth', 'AuthScheme', 'AuthValue', 'Credential', 'configure', 'createClient', 'bind', 'unwrap', 'request', 'Ok', 'Err', 'Result', 'ClientConfig', 'RequestOptions',
   'OperationSpec', 'RequestArgs', 'BodyKind', 'ResponseKind', 'ResultEvent', 'ParamStyle',

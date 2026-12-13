@@ -5,7 +5,18 @@ type Compact = Record<string, unknown>;
 
 /** The only formats the mock generator has realistic values for. Others are not worth the bytes. */
 const MOCK_FORMATS = new Set([
-  'date-time', 'date', 'time', 'duration', 'email', 'uuid', 'uri', 'url', 'hostname', 'ipv4', 'ipv6', 'byte',
+  'date-time',
+  'date',
+  'time',
+  'duration',
+  'email',
+  'uuid',
+  'uri',
+  'url',
+  'hostname',
+  'ipv4',
+  'ipv6',
+  'byte',
 ]);
 
 /**
@@ -26,7 +37,12 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
     case 'boolean':
       return { t: 'boolean', ...example, ...nullable };
     case 'string':
-      return { t: 'string', ...(forMocks && node.format && MOCK_FORMATS.has(node.format) ? { f: node.format } : {}), ...example, ...nullable };
+      return {
+        t: 'string',
+        ...(forMocks && node.format && MOCK_FORMATS.has(node.format) ? { f: node.format } : {}),
+        ...example,
+        ...nullable,
+      };
     case 'number':
       return { t: 'number', ...(node.integer ? { int: 1 } : {}), ...example, ...nullable };
     case 'literal':
@@ -47,7 +63,8 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
       return {
         t: 'union',
         of: node.variants.map((variant) => {
-          const tags = variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
+          const tags =
+            variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
           if (!tags?.length) return inner(variant);
           // The discriminator tag is part of the contract even when the variant's own schema does not declare it.
           const property = node.discriminator!.property;
@@ -82,7 +99,9 @@ export function drift(): Plugin {
               op.responses.map((response) => [
                 response.status,
                 // Event streams are kept too: the mock plugin builds its example events from them.
-                (response.kind === 'json' || response.kind === 'sse') && response.schema ? compact(response.schema, forMocks) : null,
+                (response.kind === 'json' || response.kind === 'sse') && response.schema
+                  ? compact(response.schema, forMocks)
+                  : null,
               ]),
             ),
           ]),

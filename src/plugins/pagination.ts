@@ -17,7 +17,18 @@ export interface Pagination {
 }
 
 const CURSOR_PARAMS = ['cursor', 'after', 'page_token', 'pageToken', 'next_token', 'nextToken'];
-const NEXT_PROPS = ['next_cursor', 'nextCursor', 'next_after', 'nextAfter', 'next_page_token', 'nextPageToken', 'next_token', 'nextToken', 'next', 'cursor'];
+const NEXT_PROPS = [
+  'next_cursor',
+  'nextCursor',
+  'next_after',
+  'nextAfter',
+  'next_page_token',
+  'nextPageToken',
+  'next_token',
+  'nextToken',
+  'next',
+  'cursor',
+];
 const LIST_PROPS = ['data', 'items', 'results', 'records', 'values'];
 
 export const access = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? `.${name}` : `[${JSON.stringify(name)}]`);
@@ -74,15 +85,34 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
     const kind = query(param, 'string') ? 'string' : query(param, 'number') ? 'number' : undefined;
     if (!kind) continue;
     const next = NEXT_PROPS.map((name) => props.get(name)).find((prop) => kindOf(prop) === kind);
-    if (next) return { param, type: `${kind} | undefined`, initial: 'undefined', next: `lastPage${access(next.name)} ?? undefined`, ...found };
+    if (next)
+      return {
+        param,
+        type: `${kind} | undefined`,
+        initial: 'undefined',
+        next: `lastPage${access(next.name)} ?? undefined`,
+        ...found,
+      };
   }
 
   // Page-number and offset styles: stop at the first empty page.
   if (list && query('page', 'number')) {
-    return { param: 'page', type: 'number', initial: '1', next: `${list}.length > 0 ? lastParam + 1 : undefined`, ...found };
+    return {
+      param: 'page',
+      type: 'number',
+      initial: '1',
+      next: `${list}.length > 0 ? lastParam + 1 : undefined`,
+      ...found,
+    };
   }
   if (list && query('offset', 'number')) {
-    return { param: 'offset', type: 'number', initial: '0', next: `${list}.length > 0 ? lastParam + ${list}.length : undefined`, ...found };
+    return {
+      param: 'offset',
+      type: 'number',
+      initial: '0',
+      next: `${list}.length > 0 ? lastParam + ${list}.length : undefined`,
+      ...found,
+    };
   }
   return undefined;
 }

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { loadConfig, type Config } from './config.ts';
-import { diffModels, type Change } from './diff.ts';
+import { type Config, loadConfig } from './config.ts';
+import { type Change, diffModels } from './diff.ts';
 import { generate, loadSpec } from './generate.ts';
-import { findCallSites, findUsages, type CallSite } from './impact.ts';
+import { type CallSite, findCallSites, findUsages } from './impact.ts';
 import { parseSpec } from './parse.ts';
 import type { Plugin } from './plugin.ts';
 import { client } from './plugins/client.ts';
@@ -75,7 +75,11 @@ async function main(argv: string[]): Promise<number> {
 
   if (command === 'generate') {
     const fromFile = values.input && values.output && !values.config ? undefined : await loadConfig(cwd, values.config);
-    const config = { ...fromFile, ...(values.input && { input: values.input }), ...(values.output && { output: values.output }) };
+    const config = {
+      ...fromFile,
+      ...(values.input && { input: values.input }),
+      ...(values.output && { output: values.output }),
+    };
     if (values.plugins) {
       config.plugins = values.plugins.split(',').map((name) => {
         const create = BUILT_IN[name.trim()];
@@ -95,13 +99,17 @@ async function main(argv: string[]): Promise<number> {
         console.log('Generated code is up to date.');
         return 0;
       }
-      console.error(`Generated code is out of date (${[...result.written, ...result.removed].join(', ')}). Run kiln generate.`);
+      console.error(
+        `Generated code is out of date (${[...result.written, ...result.removed].join(', ')}). Run kiln generate.`,
+      );
       return 1;
     }
 
     const { operations, schemas } = result.model;
     console.log(`${operations.length} operations, ${schemas.length} schemas → ${config.output}`);
-    console.log(touched ? `Wrote ${result.written.length} files, removed ${result.removed.length}.` : 'Nothing changed.');
+    console.log(
+      touched ? `Wrote ${result.written.length} files, removed ${result.removed.length}.` : 'Nothing changed.',
+    );
     if (result.changes.length) {
       const sites = await callSites(result.changes, values.src ?? config.src, cwd, result.output);
       console.log(`\nAPI changes since the last generation: ${formatChanges(result.changes, sites, cwd)}`);
