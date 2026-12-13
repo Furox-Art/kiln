@@ -353,6 +353,20 @@ For example, `fix(mocks): answer 404 outside the base URL`, or `chore(release): 
 node scripts/check-commits.ts --range origin/main..HEAD
 ```
 
+### The website
+
+The marketing site is in `site/`. Its demo imports the parser and diff straight from `src/`, so it always shows what the current code reports.
+
+```bash
+npm --prefix site install
+```
+
+```bash
+npm --prefix site run dev
+```
+
+`npm --prefix site run build` writes a static site to `site/dist`.
+
 ## Release
 
 Releases are cut by CI. Bump the version in a pull request; when it merges to `main`, the Release workflow sees a version with no `v*` tag, runs the checks, publishes to npm, then tags the commit and publishes a GitHub release with generated notes and the tarball attached. Pushes that do not change the version release nothing.
