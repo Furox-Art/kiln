@@ -84,6 +84,57 @@ test('restructuring a schema without changing its shape is not a change', () => 
   assert.deepEqual(changes, []);
 });
 
+// Reduced from GitHub's `agentAutomationsListAvailableRepoAutomationTriggers`: a union whose variants are all
+// inline objects, so they cannot be told apart by name.
+const triggers = (): Doc => {
+  const text = { type: 'object', required: ['type'], properties: { type: { type: 'string', enum: ['string'] }, enum: { type: 'array', items: { type: 'string' } }, minLength: { type: 'integer' } } };
+  const list = { type: 'object', required: ['type', 'items'], properties: { type: { type: 'string', enum: ['array'] }, items: structuredClone(text), minItems: { type: 'integer' }, maxItems: { type: 'integer' } } };
+  const whole = { type: 'object', required: ['type'], properties: { type: { type: 'string', enum: ['integer'] }, enum: { type: 'array', items: { type: 'integer' } }, minimum: { type: 'integer' } } };
+  const field = { type: 'object', required: ['id', 'schema'], properties: { id: { type: 'string' }, schema: { anyOf: [text, list, whole] } } };
+  return {
+    openapi: '3.0.3',
+    info: { title: 'Triggers', version: '1' },
+    paths: {
+      '/triggers': {
+        get: { operationId: 'listTriggers', responses: { '200': { description: 'OK', content: { 'application/json': { schema: { type: 'array', items: field } } } } } },
+      },
+    },
+  };
+};
+const variants = (doc: Doc): Doc[] => doc.paths['/triggers'].get.responses['200'].content['application/json'].schema.items.properties.schema.anyOf;
+const triggersChanged = (edit: (doc: Doc) => void): string[] => {
+  const doc = triggers();
+  edit(doc);
+  return diffModels(parseSpec(triggers()), parseSpec(doc)).map((c) => `${c.level} ${c.where}: ${c.message}`);
+};
+
+test('a union of unnamed objects compared with itself has no changes', () => {
+  const model = parseSpec(triggers());
+  assert.deepEqual(diffModels(model, model), []);
+  // The previous model is read back from kiln.snapshot.json.
+  assert.deepEqual(diffModels(JSON.parse(JSON.stringify(model)), model), []);
+});
+
+test('a change inside one unnamed union variant is reported for that variant only', () => {
+  assert.deepEqual(triggersChanged((doc) => delete variants(doc)[0].properties.minLength), ['breaking response 200 → [].schema.minLength: property removed']);
+  assert.deepEqual(triggersChanged((doc) => delete variants(doc)[2].properties.minimum), ['breaking response 200 → [].schema.minimum: property removed']);
+  assert.deepEqual(triggersChanged((doc) => variants(doc).reverse()), []);
+});
+
+test('unnamed union variants are still reported as added and removed', () => {
+  const flag = { type: 'object', required: ['type'], properties: { type: { type: 'string', enum: ['boolean'] } } };
+  assert.deepEqual(triggersChanged((doc) => variants(doc).unshift(flag)), ['warning response 200 → [].schema: variant added: object']);
+  assert.deepEqual(triggersChanged((doc) => variants(doc).splice(1, 1)), ['info response 200 → [].schema: variant removed: object']);
+  // One variant is edited while a new one is put in front of it.
+  assert.deepEqual(
+    triggersChanged((doc) => {
+      delete variants(doc)[0].properties.minLength;
+      variants(doc).unshift(flag);
+    }),
+    ['breaking response 200 → [].schema.minLength: property removed', 'warning response 200 → [].schema: variant added: object'],
+  );
+});
+
 test('call sites of broken operations are found and reported', async () => {
   const dir = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'app');
   rmSync(dir, { recursive: true, force: true });
