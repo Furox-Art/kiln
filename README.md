@@ -251,6 +251,26 @@ node test/real-check.ts
 node test/real-live.ts
 ```
 
+### Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+type(scope)!: subject
+```
+
+- The type is one of `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style` or `test`.
+- The scope is optional, and so is the `!` that marks a breaking change.
+- The first line is at most 100 characters and has no full stop at the end. A body, if there is one, comes after a blank line.
+
+For example, `fix(mocks): answer 404 outside the base URL`, or `chore(release): 0.2.0` for a version bump.
+
+`npm install` turns on a `commit-msg` hook that rejects any other message, and CI checks every commit in a pull request. Merge and revert commits that git writes are let through. To check a branch by hand:
+
+```bash
+node scripts/check-commits.ts --range origin/main..HEAD
+```
+
 ## Release
 
 Releases are cut by CI. Bump the version in a pull request; when it merges to `main`, the Release workflow sees a version with no `v*` tag, runs the checks, publishes to npm, then tags the commit and publishes a GitHub release with generated notes and the tarball attached. Pushes that do not change the version release nothing.
