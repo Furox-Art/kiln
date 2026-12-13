@@ -135,7 +135,10 @@ export function zod(options: ZodOptions = {}): Plugin {
         const annotation = options.strict || scope.lazy.has(name) ? `: z.ZodType<$types.${name}>` : '';
         return `export const ${name}${annotation} = ${source};`;
       });
-      const head = `import { z } from 'zod';\nimport type * as $types from '${importPath('types')}';`;
+      // Only what is used is imported: a strict project reports an unused import as an error.
+      if (!blocks.length) return [{ path: 'zod.ts', content: '// The spec has no named schemas.\nexport {};\n' }];
+      const typed = blocks.some((block) => block.includes('$types.'));
+      const head = `import { z } from 'zod';${typed ? `\nimport type * as $types from '${importPath('types')}';` : ''}`;
       return [{ path: 'zod.ts', content: `${[head, ...blocks].join('\n\n')}\n` }];
     },
   };

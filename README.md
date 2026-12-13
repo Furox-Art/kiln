@@ -257,6 +257,7 @@ Measured on two large public specs with all six generators on:
 | Stripe | 612 | 1,538 | 0.3 s | 3.0 s, 0 errors |
 
 - **Verified against a live API.** Calls to the GitHub API return typed data with no drift reported, the generated Zod schemas accept the live responses, and a generated infinite query pages through a real list.
+- **Compiles under every strictness flag.** The output is clean with `noUnusedLocals`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `exactOptionalPropertyTypes` and the rest switched on. One exception: with `exactOptionalPropertyTypes`, a Zod schema that refers to itself reports a type error on its annotation, because Zod's `optional()` also admits `undefined`.
 - **Generators agree with each other.** Across the GitHub and Stripe specs, all 2,571 mock responses pass the drift checker and all 3,559 mock schema values are accepted by their Zod schema.
 
 ## Development
