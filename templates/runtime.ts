@@ -9,11 +9,30 @@ export type ParamStyle = 'deep' | 'csv' | 'pipe' | 'space';
 export type BodyKind = 'json' | 'multipart' | 'form' | 'text' | 'binary';
 export type ResponseKind = 'json' | 'text' | 'binary' | 'sse' | 'sse-text' | 'empty';
 
+/** What a security scheme takes: a token or key, or a name and password for HTTP basic. */
+export type Credential = string | { username: string; password: string };
+/** A credential, or a function that is asked for it before every request that needs it. */
+export type AuthValue<T extends Credential = Credential> = T | (() => T | undefined | Promise<T | undefined>);
+
+/** How one security scheme's credential is sent. */
+export interface AuthScheme {
+  /** The scheme's name in the spec, and so the key of its credential in `auth`. */
+  key: string;
+  in: 'header' | 'query' | 'cookie';
+  name: string;
+  /** Written before the credential, as in `Bearer <token>`. */
+  prefix?: string;
+  /** HTTP basic: the credential is a name and password, sent base64-encoded. */
+  basic?: true;
+}
+
 export interface OperationSpec {
   id: string;
   method: string;
   path: string;
   body?: BodyKind;
+  /** Any one of these sets of schemes proves who the request is from. The first with every credential is sent. */
+  auth?: AuthScheme[][];
   /** Query parameters and form fields that are not written the default way (`key=a&key=b`). */
   styles?: Record<string, ParamStyle>;
   responses: Record<string, ResponseKind>;
@@ -38,6 +57,8 @@ export interface ClientConfig {
   fetch?: typeof fetch;
   /** Static headers, or a function called before every request (for auth tokens). */
   headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>);
+  /** Credentials by security scheme name. Each operation sends the ones its spec asks for. */
+  auth?: Record<string, AuthValue | undefined>;
   /** Called after every response is read. Drift detection plugs in here. */
   onResult?: (event: ResultEvent) => void;
 }
@@ -211,16 +232,48 @@ async function read(response: Response, kind: ResponseKind): Promise<unknown> {
   }
 }
 
+/** `name:password` as base64, for any characters. */
+function basic(value: Credential): string {
+  const text = typeof value === 'string' ? value : `${value.username}:${value.password}`;
+  return btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+}
+
+/**
+ * Sends the credentials of the first set of schemes that `auth` has all of.
+ * With none complete, nothing is sent and the API answers for itself.
+ */
+async function authorize(op: OperationSpec, auth: ClientConfig['auth'], headers: Headers, query: URLSearchParams): Promise<void> {
+  for (const schemes of op.auth ?? []) {
+    const values = await Promise.all(
+      schemes.map((scheme) => {
+        const value = auth?.[scheme.key];
+        return typeof value === 'function' ? value() : value;
+      }),
+    );
+    if (values.some((value) => value === undefined || value === null)) continue;
+    schemes.forEach((scheme, i) => {
+      const value = values[i]!;
+      const sent = scheme.basic ? `Basic ${basic(value)}` : `${scheme.prefix ? `${scheme.prefix} ` : ''}${typeof value === 'string' ? value : ''}`;
+      if (scheme.in === 'query') query.set(scheme.name, sent);
+      else if (scheme.in === 'header') headers.set(scheme.name, sent);
+      else headers.set('cookie', [headers.get('cookie'), `${scheme.name}=${sent}`].filter(Boolean).join('; '));
+    });
+    return;
+  }
+}
+
 export async function request(op: OperationSpec, args: RequestArgs = {}, init: RequestOptions = {}): Promise<any> {
   const path = op.path.replace(/\{([^}]+)\}/g, (_, name: string) => encodeURIComponent(text(args.path?.[name])));
-  const search = new URLSearchParams(pairs(args.query, op.styles)).toString();
+  const query = new URLSearchParams(pairs(args.query, op.styles));
   const own = init.client ?? bound ?? config;
   const base = (init.baseUrl ?? own.baseUrl ?? '').replace(/\/$/, '');
+
+  const headers = new Headers(typeof own.headers === 'function' ? await own.headers() : own.headers);
+  if (op.auth) await authorize(op, own.auth, headers, query);
+  const search = query.toString();
   // An operation at "/" is the base URL itself. Adding the slash would ask for
   // ".../v1/", which many servers redirect to ".../v1" at the cost of a round trip.
   const url = base + (path === '/' && base ? '' : path) + (search ? `?${search}` : '');
-
-  const headers = new Headers(typeof own.headers === 'function' ? await own.headers() : own.headers);
   for (const [key, value] of Object.entries(args.headers ?? {})) {
     if (value !== undefined && value !== null) headers.set(key, text(value));
   }

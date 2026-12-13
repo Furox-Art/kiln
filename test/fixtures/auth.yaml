@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info: { title: Auth, version: 1.0.0 }
+security:
+  - bearer: []
+paths:
+  /me:
+    get: { operationId: getMe, responses: { '200': { description: ok } } }
+  /public:
+    get: { operationId: getPublic, security: [], responses: { '200': { description: ok } } }
+  /either:
+    get:
+      operationId: getEither
+      security: [{ key: [] }, { basic: [] }]
+      responses: { '200': { description: ok } }
+  /both:
+    get:
+      operationId: getBoth
+      security: [{ key: [], queryKey: [] }]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer } }
+      responses: { '200': { description: ok } }
+  /cookie:
+    get: { operationId: getCookie, security: [{ session: [] }], responses: { '200': { description: ok } } }
+  /oauth:
+    get: { operationId: getOauth, security: [{ oauth: [read] }], responses: { '200': { description: ok } } }
+  /mtls:
+    get: { operationId: getMtls, security: [{ mtls: [] }], responses: { '200': { description: ok } } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+    basic: { type: http, scheme: Basic }
+    key: { type: apiKey, in: header, name: X-Api-Key }
+    queryKey: { type: apiKey, in: query, name: api_key }
+    session: { type: apiKey, in: cookie, name: sid }
+    oauth:
+      type: oauth2
+      flows: { clientCredentials: { tokenUrl: 'https://auth.example.com/token', scopes: { read: Read } } }
+    mtls: { type: mutualTLS }
