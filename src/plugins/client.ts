@@ -118,7 +118,20 @@ export function client(): Plugin {
       const options: PrintOptions = { ref: (name) => `$types.${name}` };
       const input: PrintOptions = { mode: 'write', ref: (name) => `$types.${writable.get(name) ?? name}` };
       const names = operationNames(model);
-      const blocks = model.operations.map((op) => operation(op, options, input, names.get(op.id)!));
+      const operations = model.operations.map((op) => operation(op, options, input, names.get(op.id)!));
+      const ids = model.operations.map((op) => op.id);
+      const lines: string[] = [];
+      for (const id of ids) {
+        if (lines.length && lines[lines.length - 1]!.length + id.length < 110) lines[lines.length - 1] += ` ${id},`;
+        else lines.push(`    ${id},`);
+      }
+      const factory =
+        `/**\n * A client with its own configuration, apart from \`configure\` and from every other client:\n` +
+        ` * \`const api = createClient({ baseUrl, headers })\`, then \`api.someOperation(args)\`.\n` +
+        ` * Its methods are the functions above. For tree-shaking, import those and use \`configure\`.\n */\n` +
+        `export function createClient(config: Partial<$rt.ClientConfig>) {\n` +
+        `  return $rt.bind(config, {\n${lines.join('\n')}\n  });\n}`;
+      const blocks = [...operations, factory];
       const head =
         `import * as $rt from '${importPath('runtime')}';\n` +
         `import type * as $types from '${importPath('types')}';\n`;
