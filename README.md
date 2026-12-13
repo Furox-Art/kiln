@@ -16,7 +16,7 @@ Generate a typed TypeScript client from your OpenAPI spec, and know the moment t
 - Reads OpenAPI 3.0, 3.1 and Swagger 2.0, including multi-file specs.
 - One standalone, tree-shakeable function per operation, with every documented status typed.
 - A fetch runtime of 2.0 kB gzipped, with no dependencies.
-- Optional generators for TanStack Query v5, Zod schemas and a mock `fetch`.
+- Optional generators for TanStack Query v5, pagination iterators, Zod schemas and a mock `fetch`.
 - A Python generator: Pydantic models and httpx clients, blocking and asyncio.
 - Deterministic output in a fixed number of files, however large the spec.
 - A `--check` mode and a spec diff command for CI.
@@ -50,6 +50,17 @@ else if (result.status === 404) result.error;    // Problem
 const pets = await unwrap(listPets({ query: { limit: 10 } }));
 ```
 
+For more than one API address or token in the same process, give each client its own configuration:
+
+```ts
+import { createClient } from './api';
+
+const api = createClient({ baseUrl: 'https://api.example.com', headers: () => ({ authorization: `Bearer ${token}` }) });
+const pet = await api.getPet({ path: { petId: 1 } });
+```
+
+A client's methods are the same functions, with the same types. Nothing set on one client reaches another, or the functions you import directly. To use a client's configuration with the page iterators or query options, pass it as `{ client: config }` in the request options.
+
 ## What a regeneration looks like
 
 ```text
@@ -70,7 +81,7 @@ Changes are judged from the caller's side, so direction matters: a new enum valu
 
 ## Generators
 
-`types`, `client` and `drift` run by default. Add the others with `--plugins types,client,drift,query,zod,mocks` or in the config.
+`types`, `client` and `drift` run by default. Add the others with `--plugins types,client,drift,query,pages,zod,mocks` or in the config.
 
 ### drift: is the API still what the spec says?
 
@@ -97,7 +108,20 @@ const owners = useInfiniteQuery(listOwnersInfiniteQuery());
 const create = useMutation(createPetMutation());
 ```
 
-Infinite queries are generated wherever the pagination style is recognisable from the spec: a `page` or `offset` parameter with a list response, a cursor parameter with a `next_cursor`-style field, or Stripe's `starting_after` with `has_more`. On GitHub that is 169 operations, on Stripe 124.
+Infinite queries are generated wherever the pagination style is recognisable from the spec: a `page` or `offset` parameter with a list response, a string or numeric cursor parameter with a `next_cursor`-style field, or Stripe's `starting_after` with `has_more`. On GitHub that is 169 operations, on Stripe 124.
+
+### pages: every page, or every item, in a loop
+
+For each operation with a recognisable pagination style (the same ones as above), an async iterator over its pages and one over its items. No dependencies.
+
+```ts
+import { listOwnersItems, listOwnersPages } from './api/pages';
+
+for await (const owner of listOwnersItems()) console.log(owner.name);
+for await (const page of listOwnersPages({ query: { limit: 50 } })) console.log(page.length);
+```
+
+A walk starts from the page or cursor in `args.query` when you pass one, keeps your other query parameters on every request, and throws `ApiError` on an error response.
 
 ### zod
 
@@ -207,6 +231,7 @@ A fixed number of files, however large the spec:
 | `runtime.ts` | client | The fetch wrapper: 2.0 kB gzipped, no dependencies. |
 | `drift.ts`, `drift-runtime.ts` | drift | Drift detection. Not imported by the client, so it stays out of production bundles. |
 | `queries.ts` | query | Query, infinite-query and mutation options. |
+| `pages.ts` | pages | Async iterators over the pages and items of paginated operations. |
 | `zod.ts` | zod | One Zod schema per API schema. |
 | `mocks.ts`, `mock-runtime.ts` | mocks | The mock `fetch`. Reuses the drift schema table, so it adds little. |
 | `models.py` | python | One Pydantic model per schema. A spec the size of GitHub's is split over `_models_1.py`, `_models_2.py` and so on, which `models.py` re-exports, because type checkers give up on a single file that large. |
@@ -286,6 +311,26 @@ node test/real-check.ts
 
 ```bash
 node test/real-live.ts
+```
+
+### Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```
+type(scope)!: subject
+```
+
+- The type is one of `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style` or `test`.
+- The scope is optional, and so is the `!` that marks a breaking change.
+- The first line is at most 100 characters and has no full stop at the end. A body, if there is one, comes after a blank line.
+
+For example, `fix(mocks): answer 404 outside the base URL`, or `chore(release): 0.2.0` for a version bump.
+
+`npm install` turns on a `commit-msg` hook that rejects any other message, and CI checks every commit in a pull request. Merge and revert commits that git writes are let through. To check a branch by hand:
+
+```bash
+node scripts/check-commits.ts --range origin/main..HEAD
 ```
 
 ## Release
