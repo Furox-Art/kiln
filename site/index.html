@@ -34,7 +34,7 @@
     <a class="skip" href="#main">Skip to the content</a>
 
     <a class="announce" href="https://github.com/drfarr/kiln/releases">
-      kiln <span data-version-v></span> sends the credentials your spec's security schemes ask for
+      kiln <span data-version-v></span> writes a Python client too: Pydantic models and httpx, from the same spec
       <span aria-hidden="true">→</span>
     </a>
 
@@ -69,7 +69,7 @@
         <div class="wrap hero-inner">
           <div class="hero-copy">
             <a class="hero-news" href="https://github.com/drfarr/kiln/releases">
-              <strong>kiln <span data-version-v></span></strong> Auth, straight from the spec.
+              <strong>kiln <span data-version-v></span></strong> Python, from the same spec.
               <span aria-hidden="true">→</span>
             </a>
             <h1>OpenAPI clients that tell you <em>what broke.</em></h1>
@@ -193,6 +193,8 @@
             <li>Swagger 2.0</li>
             <li>TanStack Query</li>
             <li>Zod</li>
+            <li>Pydantic</li>
+            <li>httpx</li>
             <li>React</li>
             <li>Vue</li>
             <li>Svelte</li>
@@ -204,8 +206,8 @@
       <section class="tools" id="generators">
         <div class="wrap">
           <div class="tools-head">
-            <h2>Seven generators, one command. <span>Turn on one, or all of them.</span></h2>
-            <p>types, client and drift run by default. Add the others with one flag. No config file needed.</p>
+            <h2>Eight generators, one command. <span>Turn on one, or all of them.</span></h2>
+            <p>types, client and drift run by default. Add the others with one flag. python stands alone. No config file needed.</p>
           </div>
 
           <div class="tools-body">
@@ -217,6 +219,7 @@
               <a href="#g-pages">pages</a>
               <a href="#g-zod">zod</a>
               <a href="#g-mocks">mocks</a>
+              <a href="#g-python">python</a>
             </nav>
 
             <div class="tools-list">
@@ -468,6 +471,40 @@ AccountWritable.parse(formValues);</pre>
                   <p class="fine">Across the GitHub and Stripe specs, all 2,571 mock responses pass the drift checker.</p>
                 </div>
               </article>
+
+              <article class="tool" id="g-python" style="--tone: var(--c-python)">
+                <div class="tool-card">
+                  <span class="burst"><svg aria-hidden="true"><use href="#burst" /></svg><b>Opt-in</b></span>
+                  <h3>python<span>.py</span></h3>
+                  <p>The same spec as a Python package: one Pydantic model per schema, and a blocking and an asyncio client built on httpx. Ask for it on its own.</p>
+                  <p class="tool-label">Replaces</p>
+                  <ul class="struck">
+                    <li>a second generator for Python</li>
+                    <li>hand-written models</li>
+                  </ul>
+                  <pre class="tool-code">pet = client.get_pet(1)  <span class="t-comment"># models.Pet</span>
+
+pet = await client.get_pet(1)  <span class="t-comment"># AsyncClient</span></pre>
+                  <a class="tool-link" href="https://github.com/drfarr/kiln#python-pydantic-models-and-an-httpx-client">Python docs <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="tool-panel">
+                  <h4>Generated models that build</h4>
+                  <p class="sub">Across the GitHub and Stripe specs</p>
+                  <div class="bars">
+                    <div class="bar-row is-hot">
+                      <p><b>Built</b><span>of 9,441 models</span></p>
+                      <div class="bar"><i style="--v: 1; --max: 1"></i></div>
+                      <strong>9,441</strong>
+                    </div>
+                    <div class="bar-row">
+                      <p><b>Failed</b><span>of 9,441 models</span></p>
+                      <div class="bar"><i style="--v: 0; --max: 1"></i></div>
+                      <strong>0</strong>
+                    </div>
+                  </div>
+                  <p class="fine">pyright reports 0 errors on both generated packages, and both clients return validated models from the live GitHub API. The generated code needs Python 3.10, pydantic 2 and httpx.</p>
+                </div>
+              </article>
             </div>
           </div>
         </div>
@@ -494,6 +531,7 @@ AccountWritable.parse(formValues);</pre>
               <button type="button" role="tab" id="at-ci" aria-controls="ap-ci" aria-selected="false" tabindex="-1">CI</button>
               <button type="button" role="tab" id="at-config" aria-controls="ap-config" aria-selected="false" tabindex="-1">Config</button>
               <button type="button" role="tab" id="at-plugin" aria-controls="ap-plugin" aria-selected="false" tabindex="-1">Plugins</button>
+              <button type="button" role="tab" id="at-python" aria-controls="ap-python" aria-selected="false" tabindex="-1">Python</button>
             </div>
 
             <div class="apis-panels">
@@ -637,6 +675,23 @@ export const routes = (): Plugin =&gt; ({
     { path: 'routes.txt', content: model.operations.map((op) =&gt; `${op.method} ${op.path}`).join('\n') },
   ],
 });</pre>
+              </div>
+
+              <div class="apis-panel" role="tabpanel" id="ap-python" aria-labelledby="at-python" tabindex="0" hidden>
+                <div class="apis-bar"><p>The same spec as a Python package: Pydantic models and httpx clients.</p><a href="https://github.com/drfarr/kiln#python-pydantic-models-and-an-httpx-client">Docs <span aria-hidden="true">→</span></a></div>
+                <p class="apis-file">app/pets.py</p>
+                <pre data-lang="py"># npx kiln generate --input openapi.yaml --output app/petshop --plugins python
+from petshop import ApiError, Client, models
+
+client = Client("https://api.example.com")
+
+pet = client.get_pet(1)  # models.Pet
+created = client.create_pet(models.NewPet(name="Rex", kind="dog"))
+
+try:
+    client.get_pet(404)
+except ApiError as error:
+    error.error  # models.Problem: the error body the spec documents</pre>
               </div>
 
               <button type="button" class="apis-copy" data-copy-panel aria-label="Copy this example">
@@ -821,7 +876,7 @@ export const routes = (): Plugin =&gt; ({
                   <td><span class="mark yes"><span class="sr">Yes</span></span></td>
                 </tr>
                 <tr>
-                  <th scope="row"><b>Call sites found by symbol</b><span>With TypeScript installed. A text search in <code>.vue</code>, <code>.svelte</code> and <code>.astro</code> files</span></th>
+                  <th scope="row"><b>Call sites found by symbol</b><span>With TypeScript installed. A text search in <code>.vue</code>, <code>.svelte</code> and <code>.astro</code> files. Python files are not searched</span></th>
                   <td><span class="mark partial"><span class="sr">Partly</span></span></td>
                 </tr>
                 <tr>
@@ -834,7 +889,11 @@ export const routes = (): Plugin =&gt; ({
                 </tr>
                 <tr class="group"><th scope="colgroup" colspan="2">Limits</th></tr>
                 <tr>
-                  <th scope="row"><b>Languages other than TypeScript</b><span>kiln writes TypeScript only</span></th>
+                  <th scope="row"><b>Languages other than TypeScript and Python</b><span>kiln writes those two only</span></th>
+                  <td><span class="mark no"><span class="sr">No</span></span></td>
+                </tr>
+                <tr>
+                  <th scope="row"><b>Drift detection and mocks in Python</b><span>The Python package has the models and the clients</span></th>
                   <td><span class="mark no"><span class="sr">No</span></span></td>
                 </tr>
                 <tr>
@@ -878,6 +937,10 @@ export const routes = (): Plugin =&gt; ({
                   <th scope="row"><b>Mock fetch</b><span>Opt-in. No service worker</span></th>
                   <td><span class="mark yes"><span class="sr">Yes</span></span></td>
                 </tr>
+                <tr>
+                  <th scope="row"><b>Python client</b><span>Opt-in. Pydantic models and httpx clients, blocking and asyncio</span></th>
+                  <td><span class="mark yes"><span class="sr">Yes</span></span></td>
+                </tr>
                 <tr class="group"><th scope="colgroup" colspan="2">Spec support</th></tr>
                 <tr>
                   <th scope="row"><b>OpenAPI 3.0 and 3.1</b><span><code>nullable</code>, <code>const</code>, <code>anyOf</code> with null</span></th>
@@ -894,7 +957,7 @@ export const routes = (): Plugin =&gt; ({
               </tbody>
             </table>
             <div class="scope-more">
-              <button type="button" class="button button-line button-small" data-scope-toggle aria-expanded="false">Show all 18 rows</button>
+              <button type="button" class="button button-line button-small" data-scope-toggle aria-expanded="false">Show all 20 rows</button>
             </div>
           </div>
         </div>
@@ -904,7 +967,7 @@ export const routes = (): Plugin =&gt; ({
         <div class="wrap release-inner">
           <div>
             <p class="release-when"><strong>kiln <span data-version-v></span></strong>, December 2026</p>
-            <h2>Auth, straight from the spec.</h2>
+            <h2>Python, from the same spec.</h2>
             <div class="actions">
               <a class="button button-paper button-small" href="https://github.com/drfarr/kiln/releases">Read the release notes <span aria-hidden="true">→</span></a>
               <code><span class="cmd-prompt" aria-hidden="true">$</span> npm i -D @dan.farr/kiln@latest</code>
@@ -913,16 +976,16 @@ export const routes = (): Plugin =&gt; ({
           <div>
             <dl class="release-list">
               <div>
+                <dt>0.3.1</dt>
+                <dd>The generated code compiles under every TypeScript strictness flag</dd>
+              </div>
+              <div>
                 <dt>0.3.0</dt>
                 <dd>The client sends credentials from the spec's security schemes</dd>
               </div>
               <div>
                 <dt>0.2.0</dt>
                 <dd>createClient gives each client its own configuration</dd>
-              </div>
-              <div>
-                <dt>0.1.9</dt>
-                <dd>Async iterators over the pages and items of paginated operations</dd>
               </div>
             </dl>
             <a class="release-all" href="https://github.com/drfarr/kiln/releases">All releases <span aria-hidden="true">→</span></a>
@@ -935,8 +998,8 @@ export const routes = (): Plugin =&gt; ({
           <div class="cta-copy">
             <h2>Run it on the spec you already have.</h2>
             <p>
-              Install kiln and point <code>kiln generate</code> at your spec. You get one folder of plain TypeScript,
-              and a report the next time the spec changes.
+              Install kiln and point <code>kiln generate</code> at your spec. You get one folder of plain TypeScript, or
+              a Python package, and a report the next time the spec changes.
             </p>
 
             <div class="install">
@@ -995,6 +1058,7 @@ export const routes = (): Plugin =&gt; ({
             <a href="#g-pages">pages</a>
             <a href="#g-zod">zod</a>
             <a href="#g-mocks">mocks</a>
+            <a href="#g-python">python</a>
           </nav>
           <nav aria-label="Project">
             <h2>Project</h2>
