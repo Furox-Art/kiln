@@ -1,5 +1,6 @@
-import type { Operation, ParamLocation, SchemaNode } from '../ir.ts';
+import type { Operation, ParamLocation, SchemaNode, SecurityScheme } from '../ir.ts';
 import type { Plugin } from '../plugin.ts';
+import { propKey } from '../naming.ts';
 import { jsdoc, printType, type PrintOptions } from '../print.ts';
 import { writableNames } from '../variants.ts';
 import { inputParams, operationNames, type OperationNames } from './shared.ts';
@@ -10,7 +11,7 @@ const GROUPS: Array<[key: string, location: ParamLocation]> = [
   ['headers', 'header'],
 ];
 
-function operation(op: Operation, options: PrintOptions, input: PrintOptions, names: OperationNames): string {
+function operation(op: Operation, options: PrintOptions, input: PrintOptions, names: OperationNames, schemes: Map<string, string>): string {
   const { args: argsName, result: resultName } = names;
 
   const fields: string[] = [];
@@ -85,6 +86,7 @@ function operation(op: Operation, options: PrintOptions, input: PrintOptions, na
     `path: ${JSON.stringify(op.path)}`,
     op.body && `body: '${op.body.kind}'`,
     styleList.length && `styles: { ${styleList.join(', ')} }`,
+    op.security && `auth: [${op.security.map((names) => `[${names.map((name) => schemes.get(name)).join(', ')}]`).join(', ')}]`,
     `responses: { ${kinds.join(', ')} }`,
   ]
     .filter(Boolean)
@@ -106,6 +108,26 @@ function operation(op: Operation, options: PrintOptions, input: PrintOptions, na
     .join('\n\n');
 }
 
+/** How each kind of scheme is sent, and what its credential is, for the generated `Auth` type. */
+function scheme(entry: SecurityScheme): { spec: string; type: string; doc: string } {
+  const key = `key: ${JSON.stringify(entry.name)}`;
+  if (entry.kind === 'apiKey') {
+    return {
+      spec: `{ ${key}, in: '${entry.in}', name: ${JSON.stringify(entry.param)} }`,
+      type: '$rt.AuthValue<string>',
+      doc: `A key, sent as the \`${entry.param}\` ${entry.in === 'query' ? 'query parameter' : entry.in}.`,
+    };
+  }
+  if (entry.kind === 'basic') {
+    return {
+      spec: `{ ${key}, in: 'header', name: 'authorization', basic: true }`,
+      type: '$rt.AuthValue<{ username: string; password: string }>',
+      doc: 'A name and password, sent as HTTP basic.',
+    };
+  }
+  return { spec: `{ ${key}, in: 'header', name: 'authorization', prefix: 'Bearer' }`, type: '$rt.AuthValue<string>', doc: 'A token, sent as `Authorization: Bearer <token>`.' };
+}
+
 /**
  * Emits `client.ts` (one standalone, tree-shakeable function per operation),
  * `runtime.ts` (the fetch wrapper) and `index.ts`. Needs the `types` plugin.
@@ -118,7 +140,20 @@ export function client(): Plugin {
       const options: PrintOptions = { ref: (name) => `$types.${name}` };
       const input: PrintOptions = { mode: 'write', ref: (name) => `$types.${writable.get(name) ?? name}` };
       const names = operationNames(model);
-      const operations = model.operations.map((op) => operation(op, options, input, names.get(op.id)!));
+      // Only the schemes an operation asks for are written out, each once, for every operation to point at.
+      const asked = new Set(model.operations.flatMap((op) => op.security ?? []).flat());
+      const security = (model.security ?? []).filter((entry) => asked.has(entry.name));
+      const schemes = new Map(security.map((entry, i) => [entry.name, `$auth${i}`]));
+      const auth = security.length
+        ? [
+            security.map((entry) => `const ${schemes.get(entry.name)}: $rt.AuthScheme = ${scheme(entry).spec};`).join('\n'),
+            `/** The credentials this API takes, by the name of each security scheme in its spec. Give the ones you have. */\n` +
+              `export type Auth = {\n${security
+                .map((entry) => `${jsdoc([entry.description, scheme(entry).doc]).replace(/^/gm, '  ').trimEnd()}\n  ${propKey(entry.name)}?: ${scheme(entry).type};`)
+                .join('\n')}\n};`,
+          ]
+        : [];
+      const operations = model.operations.map((op) => operation(op, options, input, names.get(op.id)!, schemes));
       const ids = model.operations.map((op) => op.id);
       const lines: string[] = [];
       for (const id of ids) {
@@ -129,9 +164,9 @@ export function client(): Plugin {
         `/**\n * A client with its own configuration, apart from \`configure\` and from every other client:\n` +
         ` * \`const api = createClient({ baseUrl, headers })\`, then \`api.someOperation(args)\`.\n` +
         ` * Its methods are the functions above. For tree-shaking, import those and use \`configure\`.\n */\n` +
-        `export function createClient(config: Partial<$rt.ClientConfig>) {\n` +
+        `export function createClient(config: ${security.length ? `Omit<Partial<$rt.ClientConfig>, 'auth'> & { auth?: Auth }` : 'Partial<$rt.ClientConfig>'}) {\n` +
         `  return $rt.bind(config, {\n${lines.join('\n')}\n  });\n}`;
-      const blocks = [...operations, factory];
+      const blocks = [...auth, ...operations, factory];
       const head =
         `import * as $rt from '${importPath('runtime')}';\n` +
         `import type * as $types from '${importPath('types')}';\n`;

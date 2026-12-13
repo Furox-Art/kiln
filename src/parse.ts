@@ -1,17 +1,5 @@
 import { convertSwagger2 } from './swagger2.ts';
-import type {
-  ApiModel,
-  ApiResponse,
-  Body,
-  BodyKind,
-  Literal,
-  ObjectNode,
-  Operation,
-  Param,
-  Property,
-  ResponseKind,
-  SchemaNode,
-} from './ir.ts';
+import type { ApiModel, ApiResponse, Body, BodyKind, Literal, ObjectNode, Operation, Param, Property, ResponseKind, SchemaNode, SecurityScheme } from './ir.ts';
 import { camel, pascal, RESERVED_TYPES, RUNTIME_EXPORTS, unique } from './naming.ts';
 
 // Raw OpenAPI is untyped input, so `any` is contained to this file.
@@ -438,6 +426,29 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       : METHODS.indexOf(a.info.method) - METHODS.indexOf(b.info.method),
   );
 
+  const security: SecurityScheme[] = [];
+  for (const [name, rawScheme] of Object.entries<unknown>(root.components?.securitySchemes ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    const scheme = resolve(rawScheme);
+    const http = String(scheme.scheme ?? '').toLowerCase();
+    const described = typeof scheme.description === 'string' && scheme.description ? { description: scheme.description } : {};
+    if (scheme.type === 'oauth2' || scheme.type === 'openIdConnect' || (scheme.type === 'http' && http === 'bearer')) {
+      security.push({ name, kind: 'bearer', ...described });
+    } else if (scheme.type === 'http' && http === 'basic') {
+      security.push({ name, kind: 'basic', ...described });
+    } else if (scheme.type === 'apiKey' && typeof scheme.name === 'string' && ['header', 'query', 'cookie'].includes(scheme.in)) {
+      security.push({ name, kind: 'apiKey', in: scheme.in, param: scheme.name, ...described });
+    } else {
+      warn(`Security scheme "${name}" is of a kind kiln cannot send, so it was left out.`);
+    }
+  }
+  const sendable = new Set(security.map((scheme) => scheme.name));
+  /** The alternatives an operation accepts, without those that need a scheme kiln cannot send. */
+  const toSecurity = (raw: unknown): string[][] =>
+    (Array.isArray(raw) ? raw : [])
+      .filter((entry) => entry && typeof entry === 'object')
+      .map((entry) => Object.keys(entry).sort())
+      .filter((names) => names.every((name) => sendable.has(name)));
+
   const usedIds = new Set<string>(RUNTIME_EXPORTS);
   const operations: Operation[] = found.map(({ info, item, raw }) => {
     const fallback = info.operationId ?? `${info.method} ${info.path.replace(/\{([^}]+)\}/g, 'by $1')}`;
@@ -459,6 +470,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     if (raw.deprecated === true) operation.deprecated = true;
     const body = raw.requestBody ? toBody(raw.requestBody) : undefined;
     if (body) operation.body = body;
+    // An operation's own list replaces the spec-wide one, even when it is empty.
+    const accepted = toSecurity(Array.isArray(raw.security) ? raw.security : root.security);
+    if (accepted.length) operation.security = accepted;
     return operation;
   });
   operations.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -472,6 +486,7 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     version: String(root.info?.version ?? '0.0.0'),
     schemas,
     operations,
+    ...(security.length ? { security } : {}),
     warnings,
   };
 }

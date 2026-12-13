@@ -56,7 +56,7 @@ function valueSchema(source: Raw): Raw {
 /**
  * Converts a Swagger 2.0 document to OpenAPI 3.0, covering what code generation needs:
  * schemas, parameters (with collection formats), body and form parameters, and responses.
- * Security definitions are dropped, since kiln does not generate from them.
+ * Security definitions become security schemes: basic, API key and OAuth 2 all carry over.
  */
 export function convertSwagger2(doc: Raw): Raw {
   const resolve = (node: Raw, seen = new Set<string>()): Raw => {
@@ -154,7 +154,7 @@ export function convertSwagger2(doc: Raw): Raw {
 
       const operation: Raw = {};
       for (const [field, fieldValue] of Object.entries(value)) {
-        if (!['parameters', 'responses', 'consumes', 'produces', 'schemes', 'security'].includes(field)) operation[field] = fieldValue;
+        if (!['parameters', 'responses', 'consumes', 'produces', 'schemes'].includes(field)) operation[field] = fieldValue;
       }
       const plain = own.filter((param) => param.in !== 'body' && param.in !== 'formData');
       if (plain.length) operation.parameters = plain.map(parameter);
@@ -180,5 +180,18 @@ export function convertSwagger2(doc: Raw): Raw {
   // `components.schemas` may already hold schemas that were pulled in from other files.
   const named = { ...(doc.definitions ?? {}), ...(doc.components?.schemas ?? {}) };
   out.components = { schemas: Object.fromEntries(Object.entries(named).map(([name, schema]) => [name, schemaOf(schema)])) };
+  if (Array.isArray(doc.security)) out.security = doc.security;
+  const definitions = Object.entries<Raw>(doc.securityDefinitions ?? {});
+  if (definitions.length) {
+    out.components.securitySchemes = Object.fromEntries(
+      definitions.map(([name, definition]) => {
+        const described = definition?.description ? { description: definition.description } : {};
+        if (definition?.type === 'basic') return [name, { type: 'http', scheme: 'basic', ...described }];
+        if (definition?.type === 'apiKey') return [name, { type: 'apiKey', in: definition.in, name: definition.name, ...described }];
+        // Only the kind matters to a client: every OAuth 2 flow ends with a bearer token.
+        return [name, { type: definition?.type, ...described }];
+      }),
+    );
+  }
   return out;
 }

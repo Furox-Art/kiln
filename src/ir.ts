@@ -94,7 +94,19 @@ export interface Operation {
   params: Param[];
   body?: Body;
   responses: ApiResponse[];
+  /**
+   * How a request may prove who it is: any one of these sets of scheme names, each set sent together.
+   * An empty set means the request may go without. Absent means the operation asks for nothing.
+   */
+  security?: string[][];
 }
+
+/** One way of proving who a request is from, reduced to how its credential is sent. */
+export type SecurityScheme = { name: string; description?: string } & (
+  // `bearer` covers HTTP bearer, OAuth 2 and OpenID Connect: each sends `Authorization: Bearer <token>`.
+  | { kind: 'bearer' | 'basic' }
+  | { kind: 'apiKey'; in: 'header' | 'query' | 'cookie'; param: string }
+);
 
 export interface NamedSchema {
   name: string;
@@ -106,5 +118,7 @@ export interface ApiModel {
   version: string;
   schemas: NamedSchema[];
   operations: Operation[];
+  /** The security schemes kiln can send. Absent in models saved by older versions. */
+  security?: SecurityScheme[];
   warnings: string[];
 }

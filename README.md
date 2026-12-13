@@ -60,6 +60,25 @@ const pet = await api.getPet({ path: { petId: 1 } });
 
 A client's methods are the same functions, with the same types. Nothing set on one client reaches another, or the functions you import directly. To use a client's configuration with the page iterators or query options, pass it as `{ client: config }` in the request options.
 
+### Auth from the spec
+
+When the spec declares security schemes, give your credentials by scheme name and every operation sends the ones it asks for:
+
+```ts
+import { createClient } from './api';
+
+const api = createClient({
+  baseUrl: 'https://api.example.com',
+  auth: { bearerAuth: () => getToken(), apiKey: 'k_123' },
+});
+```
+
+- The names are typed from the spec, so a scheme that is not there is a compile error. `configure({ auth })` takes the same object.
+- HTTP bearer, OAuth 2 and OpenID Connect send `Authorization: Bearer <token>`. HTTP basic takes `{ username, password }`. API keys go in the header, query parameter or cookie the spec names.
+- A credential can be a value or a function, called before each request that needs it.
+- Where an operation accepts several schemes, the first one you have every credential for is sent. An operation that asks for none gets none, and a header passed for one call still wins.
+- Swagger 2.0 `securityDefinitions` work the same way. Getting an OAuth token is left to you: kiln sends it.
+
 ## What a regeneration looks like
 
 ```text
