@@ -5,8 +5,8 @@ name: Release
 # and publishes a GitHub release with generated notes and the tarball attached.
 # So a release is cut by merging a version bump; any other push is a no-op.
 #
-# Everything runs on the self-hosted runner. npm trusted publishing, which would
-# publish with no token and no approval, needs a GitHub-hosted runner.
+# Everything runs on a GitHub-hosted runner: the repository is public, so no
+# self-hosted runner is registered to it.
 on:
   push:
     branches: [main]
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   release:
-    runs-on: [self-hosted, macOS, ARM64, kiln]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

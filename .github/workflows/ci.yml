@@ -16,7 +16,7 @@ jobs:
   commits:
     # Every commit a pull request adds must follow Conventional Commits.
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, kiln]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +32,9 @@ jobs:
         run: node scripts/check-commits.ts --range "$BASE..$HEAD"
 
   test:
-    # A self-hosted runner on the Mac mini, labelled for this repository.
-    runs-on: [self-hosted, macOS, ARM64, kiln]
+    # GitHub-hosted on purpose: the repository is public, so a pull request from a fork must never
+    # run on a machine we own.
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
