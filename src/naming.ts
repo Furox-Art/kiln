@@ -97,7 +97,9 @@ export function pascal(input: string): string {
   const joined = words(input)
     .map((word) => word[0]!.toUpperCase() + word.slice(1))
     .join('');
-  if (!joined) return '_';
+  if (!joined) {
+    return '_';
+  }
   return /^[0-9]/.test(joined) ? `_${joined}` : joined;
 }
 
@@ -109,7 +111,9 @@ export function camel(input: string): string {
 
 export function unique(name: string, used: Set<string>): string {
   let candidate = name;
-  for (let i = 2; used.has(candidate); i++) candidate = `${name}${i}`;
+  for (let i = 2; used.has(candidate); i++) {
+    candidate = `${name}${i}`;
+  }
   used.add(candidate);
   return candidate;
 }

@@ -31,18 +31,26 @@ const isObject = (value: unknown): value is Record<string, Raw> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
 function schemaOf(node: Raw): Raw {
-  if (Array.isArray(node)) return node.map(schemaOf);
-  if (!isObject(node)) return node;
+  if (Array.isArray(node)) {
+    return node.map(schemaOf);
+  }
+  if (!isObject(node)) {
+    return node;
+  }
   if (typeof node.$ref === 'string') {
     for (const [from, to] of REF_PREFIXES) {
-      if (node.$ref.startsWith(from)) return { ...node, $ref: to + node.$ref.slice(from.length) };
+      if (node.$ref.startsWith(from)) {
+        return { ...node, $ref: to + node.$ref.slice(from.length) };
+      }
     }
     return { ...node };
   }
   const out: Raw = {};
   for (const [key, value] of Object.entries(node)) {
     if (key === 'x-nullable') {
-      if (value === true) out.nullable = true;
+      if (value === true) {
+        out.nullable = true;
+      }
     } else if (key === 'discriminator' && typeof value === 'string') {
       out.discriminator = { propertyName: value };
     } else if (key === 'type' && value === 'file') {
@@ -63,7 +71,11 @@ function schemaOf(node: Raw): Raw {
 
 function valueSchema(source: Raw): Raw {
   const schema: Raw = {};
-  for (const key of VALUE_KEYS) if (source[key] !== undefined) schema[key] = source[key];
+  for (const key of VALUE_KEYS) {
+    if (source[key] !== undefined) {
+      schema[key] = source[key];
+    }
+  }
   return schemaOf(schema);
 }
 
@@ -74,31 +86,48 @@ function valueSchema(source: Raw): Raw {
  */
 export function convertSwagger2(doc: Raw): Raw {
   const resolve = (node: Raw, seen = new Set<string>()): Raw => {
-    if (!isObject(node) || typeof node.$ref !== 'string') return node;
-    if (!node.$ref.startsWith('#/') || seen.has(node.$ref)) throw new Error(`Unresolved $ref: ${node.$ref}`);
+    if (!isObject(node) || typeof node.$ref !== 'string') {
+      return node;
+    }
+    if (!node.$ref.startsWith('#/') || seen.has(node.$ref)) {
+      throw new Error(`Unresolved $ref: ${node.$ref}`);
+    }
     seen.add(node.$ref);
     let target: Raw = doc;
     for (const segment of node.$ref.slice(2).split('/')) {
       target = target?.[decodeURIComponent(segment).replace(/~1/g, '/').replace(/~0/g, '~')];
     }
-    if (target === undefined) throw new Error(`Unresolved $ref: ${node.$ref}`);
+    if (target === undefined) {
+      throw new Error(`Unresolved $ref: ${node.$ref}`);
+    }
     return resolve(target, seen);
   };
 
   const parameter = (param: Raw): Raw => {
     const out: Raw = { name: param.name, in: param.in };
-    if (param.description !== undefined) out.description = param.description;
-    if (param.required !== undefined) out.required = param.required;
-    if (param.deprecated !== undefined) out.deprecated = param.deprecated;
+    if (param.description !== undefined) {
+      out.description = param.description;
+    }
+    if (param.required !== undefined) {
+      out.required = param.required;
+    }
+    if (param.deprecated !== undefined) {
+      out.deprecated = param.deprecated;
+    }
     out.schema = valueSchema(param);
     if (param.type === 'array' && param.in !== 'path' && param.in !== 'header') {
       const format = param.collectionFormat ?? 'csv';
-      if (format === 'multi') out.explode = true;
-      else {
+      if (format === 'multi') {
+        out.explode = true;
+      } else {
         out.explode = false;
-        if (format === 'pipes') out.style = 'pipeDelimited';
-        else if (format === 'ssv') out.style = 'spaceDelimited';
-        else out.style = 'form';
+        if (format === 'pipes') {
+          out.style = 'pipeDelimited';
+        } else if (format === 'ssv') {
+          out.style = 'spaceDelimited';
+        } else {
+          out.style = 'form';
+        }
       }
     }
     return out;
@@ -113,12 +142,18 @@ export function convertSwagger2(doc: Raw): Raw {
           (types.length ? types : ['application/json']).map((type) => [type, { schema: schemaOf(body.schema ?? {}) }]),
         ),
       };
-      if (body.description !== undefined) out.description = body.description;
-      if (body.required) out.required = true;
+      if (body.description !== undefined) {
+        out.description = body.description;
+      }
+      if (body.required) {
+        out.required = true;
+      }
       return out;
     }
     const fields = params.filter((param) => param.in === 'formData');
-    if (!fields.length) return undefined;
+    if (!fields.length) {
+      return undefined;
+    }
     const schema: Raw = { type: 'object', properties: {} };
     for (const field of fields) {
       schema.properties[field.name] = {
@@ -127,7 +162,9 @@ export function convertSwagger2(doc: Raw): Raw {
       };
     }
     const required = fields.filter((field) => field.required).map((field) => field.name);
-    if (required.length) schema.required = required;
+    if (required.length) {
+      schema.required = required;
+    }
     const hasFile = fields.some((field) => field.type === 'file');
     const declared = consumes.filter((type) => FORM_TYPES.includes(type));
     const types = hasFile
@@ -161,15 +198,23 @@ export function convertSwagger2(doc: Raw): Raw {
   const paths: Raw = {};
   for (const [path, rawItem] of Object.entries<Raw>(doc.paths ?? {})) {
     const item = resolve(rawItem);
-    if (!isObject(item)) continue;
+    if (!isObject(item)) {
+      continue;
+    }
     const shared: Raw[] = (item.parameters ?? []).map((param: Raw) => resolve(param));
     const outItem: Raw = {};
     const sharedPlain = shared.filter((param) => param.in !== 'body' && param.in !== 'formData');
-    if (sharedPlain.length) outItem.parameters = sharedPlain.map(parameter);
+    if (sharedPlain.length) {
+      outItem.parameters = sharedPlain.map(parameter);
+    }
 
     for (const [key, value] of Object.entries<Raw>(item)) {
-      if (key.startsWith('x-')) outItem[key] = value;
-      if (!METHODS.includes(key) || !isObject(value)) continue;
+      if (key.startsWith('x-')) {
+        outItem[key] = value;
+      }
+      if (!METHODS.includes(key) || !isObject(value)) {
+        continue;
+      }
       const own: Raw[] = (value.parameters ?? []).map((param: Raw) => resolve(param));
       const all = [
         ...shared.filter((param) => !own.some((other) => other.name === param.name && other.in === param.in)),
@@ -180,13 +225,18 @@ export function convertSwagger2(doc: Raw): Raw {
 
       const operation: Raw = {};
       for (const [field, fieldValue] of Object.entries(value)) {
-        if (!['parameters', 'responses', 'consumes', 'produces', 'schemes'].includes(field))
+        if (!['parameters', 'responses', 'consumes', 'produces', 'schemes'].includes(field)) {
           operation[field] = fieldValue;
+        }
       }
       const plain = own.filter((param) => param.in !== 'body' && param.in !== 'formData');
-      if (plain.length) operation.parameters = plain.map(parameter);
+      if (plain.length) {
+        operation.parameters = plain.map(parameter);
+      }
       const body = requestBody(all, consumes);
-      if (body) operation.requestBody = body;
+      if (body) {
+        operation.requestBody = body;
+      }
       operation.responses = Object.fromEntries(
         Object.entries<Raw>(value.responses ?? {}).map(([status, raw]) => [
           status,
@@ -205,21 +255,28 @@ export function convertSwagger2(doc: Raw): Raw {
   } else if (doc.basePath) {
     out.servers = [{ url: doc.basePath }];
   }
-  if (doc.tags) out.tags = doc.tags;
+  if (doc.tags) {
+    out.tags = doc.tags;
+  }
   out.paths = paths;
   const named = { ...(doc.definitions ?? {}), ...(doc.components?.schemas ?? {}) };
   out.components = {
     schemas: Object.fromEntries(Object.entries(named).map(([name, schema]) => [name, schemaOf(schema)])),
   };
-  if (Array.isArray(doc.security)) out.security = doc.security;
+  if (Array.isArray(doc.security)) {
+    out.security = doc.security;
+  }
   const definitions = Object.entries<Raw>(doc.securityDefinitions ?? {});
   if (definitions.length) {
     out.components.securitySchemes = Object.fromEntries(
       definitions.map(([name, definition]) => {
         const described = definition?.description ? { description: definition.description } : {};
-        if (definition?.type === 'basic') return [name, { type: 'http', scheme: 'basic', ...described }];
-        if (definition?.type === 'apiKey')
+        if (definition?.type === 'basic') {
+          return [name, { type: 'http', scheme: 'basic', ...described }];
+        }
+        if (definition?.type === 'apiKey') {
           return [name, { type: 'apiKey', in: definition.in, name: definition.name, ...described }];
+        }
         return [name, { type: definition?.type, ...described }];
       }),
     );

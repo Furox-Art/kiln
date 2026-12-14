@@ -165,7 +165,9 @@ export class ApiError<S extends number = number, E = unknown> extends Error {
  */
 export async function unwrap<R extends Result>(promise: Promise<R>): Promise<Extract<R, { ok: true }>['data']> {
   const result: Result = await promise;
-  if (result.ok) return result.data as never;
+  if (result.ok) {
+    return result.data as never;
+  }
   throw new ApiError(result as Err<number, unknown>);
 }
 
@@ -199,7 +201,9 @@ const flat = (value: Record<string, unknown>): string =>
 function pairs(input: unknown, styles: Record<string, ParamStyle> = {}, spread = false): Array<[string, string]> {
   const out: Array<[string, string]> = [];
   const walk = (key: string, value: unknown, indexed: boolean): void => {
-    if (value === undefined || value === null) return;
+    if (value === undefined || value === null) {
+      return;
+    }
     if (Array.isArray(value)) {
       value.forEach((item, i) => {
         walk(indexed ? `${key}[${i}]` : key, item, indexed);
@@ -207,7 +211,9 @@ function pairs(input: unknown, styles: Record<string, ParamStyle> = {}, spread =
     } else if (value instanceof Date) {
       out.push([key, value.toISOString()]);
     } else if (typeof value === 'object') {
-      for (const [name, item] of Object.entries(value)) walk(`${key}[${name}]`, item, true);
+      for (const [name, item] of Object.entries(value)) {
+        walk(`${key}[${name}]`, item, true);
+      }
     } else {
       out.push([key, String(value)]);
     }
@@ -215,13 +221,22 @@ function pairs(input: unknown, styles: Record<string, ParamStyle> = {}, spread =
   for (const [key, value] of Object.entries((input ?? {}) as Record<string, unknown>)) {
     const style = styles[key];
     const separator = SEPARATORS[style ?? ''];
-    if (value === undefined || value === null) continue;
-    if (style === 'json') out.push([key, JSON.stringify(value)]);
-    else if (separator && Array.isArray(value)) out.push([key, value.map(String).join(separator)]);
-    else if (style === 'csv' && isRecord(value)) out.push([key, flat(value)]);
-    else if (spread && !style && isRecord(value)) {
-      for (const [name, item] of Object.entries(value)) walk(name, item, false);
-    } else walk(key, value, style === 'deep');
+    if (value === undefined || value === null) {
+      continue;
+    }
+    if (style === 'json') {
+      out.push([key, JSON.stringify(value)]);
+    } else if (separator && Array.isArray(value)) {
+      out.push([key, value.map(String).join(separator)]);
+    } else if (style === 'csv' && isRecord(value)) {
+      out.push([key, flat(value)]);
+    } else if (spread && !style && isRecord(value)) {
+      for (const [name, item] of Object.entries(value)) {
+        walk(name, item, false);
+      }
+    } else {
+      walk(key, value, style === 'deep');
+    }
   }
   return out;
 }
@@ -230,9 +245,14 @@ function formData(input: unknown): FormData {
   const form = new FormData();
   for (const [key, value] of Object.entries((input ?? {}) as Record<string, unknown>)) {
     for (const item of Array.isArray(value) ? value : [value]) {
-      if (item === undefined || item === null) continue;
-      if (item instanceof Blob) form.append(key, item);
-      else form.append(key, text(item));
+      if (item === undefined || item === null) {
+        continue;
+      }
+      if (item instanceof Blob) {
+        form.append(key, item);
+      } else {
+        form.append(key, text(item));
+      }
     }
   }
   return form;
@@ -240,10 +260,18 @@ function formData(input: unknown): FormData {
 
 function sniff(response: Response): ResponseKind {
   const type = response.headers.get('content-type') ?? '';
-  if (!type) return 'empty';
-  if (/[/+]json/i.test(type)) return 'json';
-  if (/^text\/event-stream/i.test(type)) return 'sse';
-  if (/^text\//i.test(type)) return 'text';
+  if (!type) {
+    return 'empty';
+  }
+  if (/[/+]json/i.test(type)) {
+    return 'json';
+  }
+  if (/^text\/event-stream/i.test(type)) {
+    return 'sse';
+  }
+  if (/^text\//i.test(type)) {
+    return 'text';
+  }
   return 'binary';
 }
 
@@ -253,8 +281,12 @@ function eventData(block: string, json: boolean): { value: unknown } | undefined
     .filter((line) => line.startsWith('data:'))
     .map((line) => line.slice(5).replace(/^ /, ''))
     .join('\n');
-  if (!data) return undefined;
-  if (!json) return { value: data };
+  if (!data) {
+    return undefined;
+  }
+  if (!json) {
+    return { value: data };
+  }
   try {
     return { value: JSON.parse(data) };
   } catch {
@@ -263,7 +295,9 @@ function eventData(block: string, json: boolean): { value: unknown } | undefined
 }
 
 async function* events(response: Response, json: boolean): AsyncGenerator<unknown> {
-  if (!response.body) return;
+  if (!response.body) {
+    return;
+  }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
@@ -274,29 +308,50 @@ async function* events(response: Response, json: boolean): AsyncGenerator<unknow
       buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
       for (;;) {
         const boundary = /\r?\n\r?\n/.exec(buffer);
-        if (!boundary) break;
+        if (!boundary) {
+          break;
+        }
         const event = eventData(buffer.slice(0, boundary.index), json);
         buffer = buffer.slice(boundary.index + boundary[0].length);
-        if (event) yield event.value;
+        if (event) {
+          yield event.value;
+        }
       }
-      if (done) break;
+      if (done) {
+        break;
+      }
     }
     finished = true;
     const last = eventData(buffer, json);
-    if (last) yield last.value;
+    if (last) {
+      yield last.value;
+    }
   } finally {
-    if (finished) reader.releaseLock();
-    else await reader.cancel().catch(() => {});
+    if (finished) {
+      reader.releaseLock();
+    } else {
+      await reader.cancel().catch(() => {});
+    }
   }
 }
 
 async function read(response: Response, kind: ResponseKind): Promise<unknown> {
-  if (kind === 'sse' || kind === 'sse-text') return events(response, kind === 'sse');
-  if (kind === 'empty' || response.status === 204 || response.status === 205) return undefined;
-  if (kind === 'binary') return response.blob();
+  if (kind === 'sse' || kind === 'sse-text') {
+    return events(response, kind === 'sse');
+  }
+  if (kind === 'empty' || response.status === 204 || response.status === 205) {
+    return undefined;
+  }
+  if (kind === 'binary') {
+    return response.blob();
+  }
   const raw = await response.text();
-  if (kind === 'text') return raw;
-  if (!raw) return undefined;
+  if (kind === 'text') {
+    return raw;
+  }
+  if (!raw) {
+    return undefined;
+  }
   try {
     return JSON.parse(raw);
   } catch {
@@ -326,15 +381,21 @@ async function authorize(
         return typeof value === 'function' ? value() : value;
       }),
     );
-    if (values.some((value) => value === undefined || value === null)) continue;
+    if (values.some((value) => value === undefined || value === null)) {
+      continue;
+    }
     schemes.forEach((scheme, i) => {
       const value = values[i]!;
       const sent = scheme.basic
         ? `Basic ${basic(value)}`
         : `${scheme.prefix ? `${scheme.prefix} ` : ''}${typeof value === 'string' ? value : ''}`;
-      if (scheme.in === 'query') query.set(scheme.name, sent);
-      else if (scheme.in === 'header') headers.set(scheme.name, sent);
-      else headers.set('cookie', [headers.get('cookie'), `${scheme.name}=${sent}`].filter(Boolean).join('; '));
+      if (scheme.in === 'query') {
+        query.set(scheme.name, sent);
+      } else if (scheme.in === 'header') {
+        headers.set(scheme.name, sent);
+      } else {
+        headers.set('cookie', [headers.get('cookie'), `${scheme.name}=${sent}`].filter(Boolean).join('; '));
+      }
     });
     return;
   }
@@ -347,19 +408,27 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   const base = (init.baseUrl ?? own.baseUrl ?? '').replace(/\/$/, '');
 
   const headers = new Headers(typeof own.headers === 'function' ? await own.headers() : own.headers);
-  if (op.auth) await authorize(op, own.auth, headers, query);
+  if (op.auth) {
+    await authorize(op, own.auth, headers, query);
+  }
   const search = query.toString();
   const url = base + (path === '/' && base ? '' : path) + (search ? `?${search}` : '');
   for (const [key, value] of Object.entries(args.headers ?? {})) {
-    if (value !== undefined && value !== null) headers.set(key, isRecord(value) ? flat(value) : text(value));
+    if (value !== undefined && value !== null) {
+      headers.set(key, isRecord(value) ? flat(value) : text(value));
+    }
   }
-  for (const [key, value] of Object.entries(init.headers ?? {})) headers.set(key, value);
+  for (const [key, value] of Object.entries(init.headers ?? {})) {
+    headers.set(key, value);
+  }
 
   let body: RequestInit['body'];
   if (args.body !== undefined) {
     if (!headers.has('content-type')) {
       const type = op.contentType ?? (op.body === 'json' ? 'application/json' : undefined);
-      if (type) headers.set('content-type', type);
+      if (type) {
+        headers.set('content-type', type);
+      }
     }
     if (op.body === 'json') {
       body = JSON.stringify(args.body);
@@ -385,7 +454,9 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   const payload = await read(response, kind);
   const event: ResultEvent = { op, status: response.status, kind, body: payload };
   (own.onResult ?? config.onResult)?.(event);
-  for (const listener of listeners) listener(event);
+  for (const listener of listeners) {
+    listener(event);
+  }
 
   return response.ok
     ? { ok: true, status: response.status, data: payload, response }

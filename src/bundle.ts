@@ -10,7 +10,9 @@ export async function readDocument(location: string): Promise<unknown> {
   let text: string;
   if (isUrl(location)) {
     const response = await fetch(location);
-    if (!response.ok) throw new Error(`Could not fetch ${location}: HTTP ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`Could not fetch ${location}: HTTP ${response.status}`);
+    }
     text = await response.text();
   } else {
     text = await readFile(location, 'utf8');
@@ -55,14 +57,19 @@ const NAME_MAPS = new Set([
 ]);
 
 function join(base: string, relative: string): string {
-  if (isUrl(relative)) return relative;
+  if (isUrl(relative)) {
+    return relative;
+  }
   if (isUrl(base)) {
     const url = new URL(relative, base);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:')
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
       throw new Error(`Refusing non-http $ref from a remote spec: ${relative}`);
+    }
     return url.href;
   }
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(relative)) throw new Error(`Unsupported $ref scheme: ${relative}`);
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(relative)) {
+    throw new Error(`Unsupported $ref scheme: ${relative}`);
+  }
   return resolvePath(dirname(base), relative);
 }
 
@@ -71,7 +78,9 @@ function pointer(doc: Raw, fragment: string, label: string): Raw {
   for (const segment of fragment.split('/').filter(Boolean)) {
     node = node?.[decodeURIComponent(segment).replace(/~1/g, '/').replace(/~0/g, '~')];
   }
-  if (node === undefined) throw new Error(`Unresolved $ref: ${label}`);
+  if (node === undefined) {
+    throw new Error(`Unresolved $ref: ${label}`);
+  }
   return node;
 }
 
@@ -86,7 +95,9 @@ export async function bundle(
   location: string,
   read: (location: string) => Promise<unknown> = readDocument,
 ): Promise<Raw> {
-  if (!root || typeof root !== 'object') return root;
+  if (!root || typeof root !== 'object') {
+    return root;
+  }
   const documents = new Map<string, Raw>([[location, root]]);
   const slots = new Map<string, string>();
   const usedNames = new Set<string>([
@@ -96,7 +107,9 @@ export async function bundle(
   let counter = 0;
 
   const load = async (uri: string): Promise<Raw> => {
-    if (!documents.has(uri)) documents.set(uri, await read(uri));
+    if (!documents.has(uri)) {
+      documents.set(uri, await read(uri));
+    }
     return documents.get(uri);
   };
 
@@ -106,17 +119,23 @@ export async function bundle(
       ? decodeURIComponent(segments[segments.length - 1]!)
       : basename(uri.split(/[?#]/)[0]!, extname(uri.split(/[?#]/)[0]!));
     let name = wanted || 'External';
-    for (let i = 2; usedNames.has(name); i++) name = `${wanted}${i}`;
+    for (let i = 2; usedNames.has(name); i++) {
+      name = `${wanted}${i}`;
+    }
     usedNames.add(name);
     return name;
   };
 
   const visit = async (node: Raw, base: string, inSchema: boolean, isNameMap: boolean): Promise<void> => {
     if (Array.isArray(node)) {
-      for (const item of node) await visit(item, base, inSchema, false);
+      for (const item of node) {
+        await visit(item, base, inSchema, false);
+      }
       return;
     }
-    if (!node || typeof node !== 'object') return;
+    if (!node || typeof node !== 'object') {
+      return;
+    }
 
     if (typeof node.$ref === 'string' && !isNameMap) {
       node.$ref = await relocate(node.$ref, base, inSchema);
@@ -131,8 +150,9 @@ export async function bundle(
     ) {
       const mapping = node.discriminator.mapping;
       for (const [tag, target] of Object.entries(mapping)) {
-        if (typeof target === 'string' && /[#/]|\.(json|ya?ml)$/i.test(target))
+        if (typeof target === 'string' && /[#/]|\.(json|ya?ml)$/i.test(target)) {
           mapping[tag] = await relocate(target, base, true);
+        }
       }
     }
 
@@ -149,9 +169,13 @@ export async function bundle(
     const hash = ref.indexOf('#');
     const file = hash === -1 ? ref : ref.slice(0, hash);
     const fragment = hash === -1 ? '' : ref.slice(hash + 1);
-    if (!file && base === location) return ref;
+    if (!file && base === location) {
+      return ref;
+    }
     const uri = file ? join(base, file) : base;
-    if (uri === location) return `#${fragment}`;
+    if (uri === location) {
+      return `#${fragment}`;
+    }
     const key = `${uri}#${fragment}`;
     let slot = slots.get(key);
     if (!slot) {

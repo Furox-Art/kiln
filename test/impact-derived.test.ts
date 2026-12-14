@@ -31,7 +31,9 @@ test("uses of the pages and query plugins' functions count as uses of their oper
     { input: 'test/fixtures/derived.yaml', output: api, plugins: [types(), client(), query(), pages()] },
     { cwd: root },
   );
-  for (const [name, content] of Object.entries(FILES)) writeFileSync(join(app, name), content);
+  for (const [name, content] of Object.entries(FILES)) {
+    writeFileSync(join(app, name), content);
+  }
 
   const { sites, exact } = await findUsages(app, ['listPets'], api);
   assert.equal(exact, true);

@@ -57,8 +57,12 @@ function el<K extends keyof HTMLElementTagNameMap>(
   text?: string,
 ): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined) {
+    node.textContent = text;
+  }
   return node;
 }
 
@@ -86,19 +90,27 @@ function lineDiff(previous: string[], next: string[]): { changed: Set<number>; r
       i++;
     }
   }
-  for (const index of [...removedBefore]) if (changed.has(index) || changed.has(index - 1)) removedBefore.delete(index);
+  for (const index of [...removedBefore]) {
+    if (changed.has(index) || changed.has(index - 1)) {
+      removedBefore.delete(index);
+    }
+  }
   return { changed, removedBefore };
 }
 
 function findCallSites(code: string, operations: string[]): Map<string, CallSite[]> {
   const found = new Map<string, CallSite[]>();
-  if (!operations.length) return found;
+  if (!operations.length) {
+    return found;
+  }
   const escaped = operations.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const pattern = new RegExp(`(?<![\\w$])(${escaped.join('|')})(${DERIVED.join('|')})?(?![\\w$])`, 'g');
   code.split('\n').forEach((text, index) => {
     for (const match of text.matchAll(pattern)) {
       const list = found.get(match[1]!) ?? [];
-      if (!list.some((site) => site.line === index + 1)) list.push({ line: index + 1, text: text.trim() });
+      if (!list.some((site) => site.line === index + 1)) {
+        list.push({ line: index + 1, text: text.trim() });
+      }
       found.set(match[1]!, list);
     }
   });
@@ -154,8 +166,9 @@ export function mountDemo(root: HTMLElement): void {
   });
 
   function isApplied(preset: Preset, text: string): boolean {
-    if (preset.replace)
+    if (preset.replace) {
       return text.includes(preset.replace) && (preset.replace.includes(preset.find) || !text.includes(preset.find));
+    }
     return !text.includes(preset.find) && text.includes(lineBefore(preset.find));
   }
 
@@ -165,7 +178,9 @@ export function mountDemo(root: HTMLElement): void {
   }
 
   function revert(preset: Preset, text: string): string {
-    if (preset.replace) return text.replace(preset.replace, preset.find);
+    if (preset.replace) {
+      return text.replace(preset.replace, preset.find);
+    }
     const before = lineBefore(preset.find);
     return text.replace(before, before + preset.find);
   }
@@ -179,8 +194,12 @@ export function mountDemo(root: HTMLElement): void {
     const inner = el('div', 'editor-lines');
     lines.forEach((line, index) => {
       const row = el('div', 'editor-line');
-      if (changed.has(index)) row.classList.add('is-changed');
-      if (removedBefore.has(index)) row.classList.add('is-after-removal');
+      if (changed.has(index)) {
+        row.classList.add('is-changed');
+      }
+      if (removedBefore.has(index)) {
+        row.classList.add('is-after-removal');
+      }
       row.innerHTML = highlightLine(line, 'yaml') || ' ';
       inner.append(row);
     });
@@ -209,7 +228,9 @@ export function mountDemo(root: HTMLElement): void {
     ];
     if (!changes.length) {
       out.push(line('is-gap', textChanged ? 'Nothing changed for callers. That edit is safe.' : 'Nothing changed.'));
-      if (!textChanged) out.push(line('is-hint', 'Edit the spec, or pick a change above, to see what kiln reports.'));
+      if (!textChanged) {
+        out.push(line('is-hint', 'Edit the spec, or pick a change above, to see what kiln reports.'));
+      }
       report.replaceChildren(...out);
       return;
     }
@@ -219,7 +240,9 @@ export function mountDemo(root: HTMLElement): void {
     const levels: Level[] = ['breaking', 'warning', 'info'];
     levels.forEach((level, index) => {
       summary.append(el('span', count(level) ? `lvl-${level}` : '', `${count(level)} ${level}`));
-      if (index < levels.length - 1) summary.append(', ');
+      if (index < levels.length - 1) {
+        summary.append(', ');
+      }
     });
     out.push(summary);
 
@@ -237,7 +260,9 @@ export function mountDemo(root: HTMLElement): void {
       ...new Set(changes.filter((change) => change.level === 'breaking').map((change) => change.operation)),
     ];
     const used = broken.filter((name) => sites.get(name)?.length);
-    if (broken.length && !used.length) out.push(line('is-gap', 'No call sites found for the broken operations.'));
+    if (broken.length && !used.length) {
+      out.push(line('is-gap', 'No call sites found for the broken operations.'));
+    }
     for (const name of used) {
       const found = sites.get(name)!;
       out.push(line('is-gap', `Call sites to check for ${name} (${found.length}):`));
@@ -269,7 +294,9 @@ export function mountDemo(root: HTMLElement): void {
 
   function showLine(number: number): void {
     const row = codeRows[number - 1];
-    if (!row) return;
+    if (!row) {
+      return;
+    }
     row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     row.classList.remove('is-shown');
     void row.offsetWidth;

@@ -12,18 +12,26 @@ function dependencyOrder(model: ApiModel): string[] {
   const order: string[] = [];
   const visit = (name: string) => {
     const schema = schemas.get(name);
-    if (!schema || done.has(name) || visiting.has(name)) return;
+    if (!schema || done.has(name) || visiting.has(name)) {
+      return;
+    }
     visiting.add(name);
     const refs: string[] = [];
     walkSchema(schema, (node) => {
-      if (node.kind === 'ref') refs.push(node.name);
+      if (node.kind === 'ref') {
+        refs.push(node.name);
+      }
     });
-    for (const ref of refs) visit(ref);
+    for (const ref of refs) {
+      visit(ref);
+    }
     visiting.delete(name);
     done.add(name);
     order.push(name);
   };
-  for (const { name } of model.schemas) visit(name);
+  for (const { name } of model.schemas) {
+    visit(name);
+  }
   return order;
 }
 
@@ -53,13 +61,18 @@ function core(node: SchemaNode, scope: Scope, indent: string): string {
     case 'literal':
       return `z.literal(${literal(node.value)})`;
     case 'enum':
-      if (node.values.length === 1) return `z.literal(${literal(node.values[0])})`;
-      if (node.values.every((value) => typeof value === 'string'))
+      if (node.values.length === 1) {
+        return `z.literal(${literal(node.values[0])})`;
+      }
+      if (node.values.every((value) => typeof value === 'string')) {
         return `z.enum([${node.values.map(literal).join(', ')}])`;
+      }
       return `z.union([${node.values.map((value) => `z.literal(${literal(value)})`).join(', ')}])`;
     case 'ref': {
       const name = scope.write?.get(node.name) ?? node.name;
-      if (scope.ready.has(name)) return name;
+      if (scope.ready.has(name)) {
+        return name;
+      }
       scope.lazy.add(name);
       return `z.lazy(() => ${name})`;
     }
@@ -82,7 +95,9 @@ function core(node: SchemaNode, scope: Scope, indent: string): string {
         const schema = zodOf(variant, scope, indent);
         const tags =
           variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
-        if (!tags?.length) return schema;
+        if (!tags?.length) {
+          return schema;
+        }
         const tag = tags.length === 1 ? `z.literal(${literal(tags[0])})` : `z.enum([${tags.map(literal).join(', ')}])`;
         return `z.intersection(${schema}, z.object({ ${propKey(node.discriminator!.property)}: ${tag} }))`;
       });
@@ -125,7 +140,9 @@ export function zod(options: ZodOptions = {}): Plugin {
       const order = built.map(([name]) => name);
       for (const name of order) {
         const requestName = writable.get(name);
-        if (!requestName) continue;
+        if (!requestName) {
+          continue;
+        }
         built.push([requestName, zodOf(schemas.get(name)!, { ...scope, write: writable }, '')]);
         scope.ready.add(requestName);
       }
@@ -133,7 +150,9 @@ export function zod(options: ZodOptions = {}): Plugin {
         const annotation = options.strict || scope.lazy.has(name) ? `: z.ZodType<$types.${name}>` : '';
         return `export const ${name}${annotation} = ${source};`;
       });
-      if (!blocks.length) return [{ path: 'zod.ts', content: '// The spec has no named schemas.\nexport {};\n' }];
+      if (!blocks.length) {
+        return [{ path: 'zod.ts', content: '// The spec has no named schemas.\nexport {};\n' }];
+      }
       const typed = blocks.some((block) => block.includes('$types.'));
       const head = `import { z } from 'zod';${typed ? `\nimport type * as $types from '${importPath('types')}';` : ''}`;
       return [{ path: 'zod.ts', content: `${[head, ...blocks].join('\n\n')}\n` }];

@@ -31,9 +31,13 @@ function chunks(parts: Uint8Array[], forever = false) {
   let next = 0;
   const stream = new ReadableStream<Uint8Array>({
     pull(controller) {
-      if (next < parts.length) controller.enqueue(parts[next++]!);
-      else if (forever) controller.enqueue(bytes('data: {"type":"created","petId":0}\n\n'));
-      else controller.close();
+      if (next < parts.length) {
+        controller.enqueue(parts[next++]!);
+      } else if (forever) {
+        controller.enqueue(bytes('data: {"type":"created","petId":0}\n\n'));
+      } else {
+        controller.close();
+      }
     },
     cancel() {
       state.cancelled = true;
@@ -45,7 +49,9 @@ function chunks(parts: Uint8Array[], forever = false) {
 test('an event the stream ends on, without a blank line, is read', async () => {
   const api = await tsClient(chunks([bytes(STREAM)]).stream);
   const seen: unknown[] = [];
-  for await (const event of await api.unwrap(api.streamEvents())) seen.push(event);
+  for await (const event of await api.unwrap(api.streamEvents())) {
+    seen.push(event);
+  }
   assert.deepEqual(seen, [
     { type: 'created', petId: 1 },
     { type: 'deleted', petId: 2 },
@@ -56,14 +62,18 @@ test('the decoder is flushed when the stream ends inside a character', async () 
   const cut = bytes('data: café').slice(0, -1);
   const api = await tsClient(chunks([cut]).stream);
   const seen: unknown[] = [];
-  for await (const event of await api.unwrap(api.streamEvents())) seen.push(event);
+  for await (const event of await api.unwrap(api.streamEvents())) {
+    seen.push(event);
+  }
   assert.deepEqual(seen, ['caf�'], 'the cut character is replaced, not dropped with its event');
 });
 
 test('leaving the loop early cancels the stream', async () => {
   const { stream, state } = chunks([], true);
   const api = await tsClient(stream);
-  for await (const _ of await api.unwrap(api.streamEvents())) break;
+  for await (const _ of await api.unwrap(api.streamEvents())) {
+    break;
+  }
   assert.equal(state.cancelled, true, 'the connection is closed, not left open');
 });
 

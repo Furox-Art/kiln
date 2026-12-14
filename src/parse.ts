@@ -50,9 +50,15 @@ export interface ParseOptions {
  */
 function itemSchema(raw: Raw): unknown {
   const prefix: unknown[] | undefined = Array.isArray(raw.prefixItems) ? raw.prefixItems : undefined;
-  if (!prefix) return raw.items ?? true;
-  if (raw.items === undefined || raw.items === false) return { anyOf: prefix };
-  if (raw.items === true) return true;
+  if (!prefix) {
+    return raw.items ?? true;
+  }
+  if (raw.items === undefined || raw.items === false) {
+    return { anyOf: prefix };
+  }
+  if (raw.items === true) {
+    return true;
+  }
   return { anyOf: [...prefix, raw.items] };
 }
 
@@ -65,15 +71,25 @@ function queryStyle(param: Raw, schema: SchemaNode): ParamStyle | undefined {
     const media = Object.keys(param.content ?? {})[0];
     return media && /json/i.test(media) ? 'json' : undefined;
   }
-  if (param.style === 'deepObject') return 'deep';
-  if (schema.kind === 'array' && param.style === 'pipeDelimited') return 'pipe';
-  if (schema.kind === 'array' && param.style === 'spaceDelimited') return 'space';
-  if (param.explode === false && (param.style === undefined || param.style === 'form')) return 'csv';
+  if (param.style === 'deepObject') {
+    return 'deep';
+  }
+  if (schema.kind === 'array' && param.style === 'pipeDelimited') {
+    return 'pipe';
+  }
+  if (schema.kind === 'array' && param.style === 'spaceDelimited') {
+    return 'space';
+  }
+  if (param.explode === false && (param.style === undefined || param.style === 'form')) {
+    return 'csv';
+  }
   return undefined;
 }
 
 export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
-  if (!doc || typeof doc !== 'object') throw new Error('The spec is not an object.');
+  if (!doc || typeof doc !== 'object') {
+    throw new Error('The spec is not an object.');
+  }
   const root = (doc as Raw).swagger ? convertSwagger2(doc) : (doc as Raw);
   if (typeof root.openapi !== 'string' || !root.openapi.startsWith('3.')) {
     throw new Error('Not an OpenAPI document: expected "openapi: 3.x" or "swagger: 2.0".');
@@ -81,7 +97,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
 
   const warnings: string[] = [];
   const warn = (message: string) => {
-    if (!warnings.includes(message)) warnings.push(message);
+    if (!warnings.includes(message)) {
+      warnings.push(message);
+    }
   };
 
   const rawSchemas: Raw = root.components?.schemas ?? {};
@@ -90,7 +108,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
   const usedNames = new Set<string>();
   for (const key of Object.keys(rawSchemas).sort()) {
     let name = pascal(options.schemaName?.(key) ?? key);
-    if (RESERVED_TYPES.has(name)) name += 'Model';
+    if (RESERVED_TYPES.has(name)) {
+      name += 'Model';
+    }
     name = unique(name, usedNames);
     nameOf.set(key, name);
     originalOf.set(name, key);
@@ -105,14 +125,18 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       const key = decodeURIComponent(segment).replace(/~1/g, '/').replace(/~0/g, '~');
       node = node?.[key];
     }
-    if (node === undefined) throw new Error(`Unresolved $ref: ${ref}`);
+    if (node === undefined) {
+      throw new Error(`Unresolved $ref: ${ref}`);
+    }
     return node;
   };
 
   const resolve = (raw: any): Raw => {
     let node = raw;
     for (let hops = 0; node && typeof node.$ref === 'string'; hops++) {
-      if (hops > 20) throw new Error(`$ref chain is too deep or circular: ${node.$ref}`);
+      if (hops > 20) {
+        throw new Error(`$ref chain is too deep or circular: ${node.$ref}`);
+      }
       node = deref(node.$ref);
     }
     return node && typeof node === 'object' ? node : {};
@@ -120,14 +144,22 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
 
   const refName = (ref: string): string | undefined => {
     const match = /^#\/components\/schemas\/([^/]+)$/.exec(ref);
-    if (!match) return undefined;
+    if (!match) {
+      return undefined;
+    }
     return nameOf.get(decodeURIComponent(match[1]!).replace(/~1/g, '/').replace(/~0/g, '~'));
   };
 
   const withMeta = (node: SchemaNode, raw: Raw, nullable: boolean): SchemaNode => {
-    if (typeof raw.description === 'string' && raw.description.trim()) node.description = raw.description.trim();
-    if (raw.deprecated === true) node.deprecated = true;
-    if (nullable) node.nullable = true;
+    if (typeof raw.description === 'string' && raw.description.trim()) {
+      node.description = raw.description.trim();
+    }
+    if (raw.deprecated === true) {
+      node.deprecated = true;
+    }
+    if (nullable) {
+      node.nullable = true;
+    }
     return node;
   };
 
@@ -139,15 +171,21 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const rawProps: Raw = raw.properties && typeof raw.properties === 'object' ? raw.properties : {};
     const properties: Property[] = Object.entries<any>(rawProps).map(([name, schema]) => {
       const prop: Property = { name, required: required.has(name), schema: toSchema(schema, stack) };
-      if (schema?.readOnly === true) prop.readOnly = true;
-      if (schema?.writeOnly === true) prop.writeOnly = true;
+      if (schema?.readOnly === true) {
+        prop.readOnly = true;
+      }
+      if (schema?.writeOnly === true) {
+        prop.writeOnly = true;
+      }
       return prop;
     });
     const extra = raw.additionalProperties;
     let additional: SchemaNode | null = null;
-    if (extra !== null && typeof extra === 'object') additional = toSchema(extra, stack);
-    else if (extra === true || (extra === undefined && openWhenEmpty && !properties.length))
+    if (extra !== null && typeof extra === 'object') {
+      additional = toSchema(extra, stack);
+    } else if (extra === true || (extra === undefined && openWhenEmpty && !properties.length)) {
       additional = { kind: 'unknown' };
+    }
     return {
       node: { kind: 'object', properties, additional },
       dangling: [...required].filter((name) => !(name in rawProps)),
@@ -169,13 +207,19 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
         (Boolean(raw.properties) || Array.isArray(raw.required) || raw.additionalProperties !== undefined)));
 
   const findProp = (schemas: any[], name: string, depth = 0): any => {
-    if (depth > 20) return undefined;
+    if (depth > 20) {
+      return undefined;
+    }
     for (const schema of schemas) {
       const raw = resolve(schema);
-      if (raw.properties && name in raw.properties) return raw.properties[name];
+      if (raw.properties && name in raw.properties) {
+        return raw.properties[name];
+      }
       if (Array.isArray(raw.allOf)) {
         const found = findProp(raw.allOf, name, depth + 1);
-        if (found !== undefined) return found;
+        if (found !== undefined) {
+          return found;
+        }
       }
     }
     return undefined;
@@ -195,14 +239,21 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
         props.set(prop.name, { ...prop, required: prop.required || Boolean(previous?.required) });
       }
       additional ??= node.additional;
-      for (const name of missing) dangling.add(name);
+      for (const name of missing) {
+        dangling.add(name);
+      }
     };
 
     for (const member of members) {
-      if (isInlineObject(member)) absorb(member);
-      else parts.push(toSchema(member, stack));
+      if (isInlineObject(member)) {
+        absorb(member);
+      } else {
+        parts.push(toSchema(member, stack));
+      }
     }
-    if (hasShape(raw) || Array.isArray(raw.required)) absorb(raw);
+    if (hasShape(raw) || Array.isArray(raw.required)) {
+      absorb(raw);
+    }
 
     for (const name of dangling) {
       const existing = props.get(name);
@@ -218,7 +269,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       });
     }
 
-    if (props.size || additional) parts.push({ kind: 'object', properties: [...props.values()], additional });
+    if (props.size || additional) {
+      parts.push({ kind: 'object', properties: [...props.values()], additional });
+    }
     return parts;
   };
 
@@ -227,21 +280,30 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const variants: SchemaNode[] = [];
     for (const alternative of alternatives) {
       const variant = toSchema(alternative, stack);
-      if (variant.kind === 'null') nullable = true;
-      else variants.push(variant);
+      if (variant.kind === 'null') {
+        nullable = true;
+      } else {
+        variants.push(variant);
+      }
     }
-    if (!variants.length) return { nullable };
+    if (!variants.length) {
+      return { nullable };
+    }
 
     const property = raw.discriminator?.propertyName;
     if (typeof property === 'string') {
       const explicit = Object.entries<unknown>(raw.discriminator.mapping ?? {});
       const mapping: Record<string, string[]> = {};
       for (const variant of variants) {
-        if (variant.kind !== 'ref') continue;
+        if (variant.kind !== 'ref') {
+          continue;
+        }
         const target = resolve(rawSchemas[originalOf.get(variant.name) ?? '']);
         const objectLike =
           target.type === undefined ? target.items === undefined && !('enum' in target) : target.type === 'object';
-        if (!objectLike) continue;
+        if (!objectLike) {
+          continue;
+        }
         const tags = explicit
           .filter(([, target]) => (refName(String(target)) ?? nameOf.get(String(target))) === variant.name)
           .map(([tag]) => tag);
@@ -261,7 +323,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
   const byType = (type: string, raw: Raw, stack: string[]): SchemaNode => {
     switch (type) {
       case 'string': {
-        if (raw.format === 'binary' || raw.contentMediaType === 'application/octet-stream') return { kind: 'binary' };
+        if (raw.format === 'binary' || raw.contentMediaType === 'application/octet-stream') {
+          return { kind: 'binary' };
+        }
         const example = exampleOf(raw, (value): value is string => typeof value === 'string');
         return typeof raw.format === 'string'
           ? { kind: 'string', format: raw.format, ...example }
@@ -293,12 +357,18 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
   };
 
   function toSchema(raw: any, stack: string[] = []): SchemaNode {
-    if (raw === false) return { kind: 'never' };
-    if (raw === null || typeof raw !== 'object') return { kind: 'unknown' };
+    if (raw === false) {
+      return { kind: 'never' };
+    }
+    if (raw === null || typeof raw !== 'object') {
+      return { kind: 'unknown' };
+    }
 
     if (typeof raw.$ref === 'string') {
       const name = refName(raw.$ref);
-      if (name) return withMeta({ kind: 'ref', name }, raw, raw.nullable === true);
+      if (name) {
+        return withMeta({ kind: 'ref', name }, raw, raw.nullable === true);
+      }
       if (stack.includes(raw.$ref)) {
         warn(`Circular $ref outside components.schemas was typed as unknown: ${raw.$ref}`);
         return { kind: 'unknown' };
@@ -319,13 +389,19 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const done = (node: SchemaNode) => withMeta(node, raw, nullable);
 
     if ('const' in raw) {
-      if (raw.const === null) return done({ kind: 'null' });
-      if (typeof raw.const === 'object') return done({ kind: 'unknown' });
+      if (raw.const === null) {
+        return done({ kind: 'null' });
+      }
+      if (typeof raw.const === 'object') {
+        return done({ kind: 'unknown' });
+      }
       return done({ kind: 'literal', value: raw.const });
     }
 
     if (Array.isArray(raw.enum)) {
-      if (raw.enum.includes(null)) nullable = true;
+      if (raw.enum.includes(null)) {
+        nullable = true;
+      }
       const values: Literal[] = [
         ...new Set<Literal>(raw.enum.filter((v: unknown) => v !== null && typeof v !== 'object')),
       ];
@@ -335,22 +411,37 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const alternatives = raw.oneOf ?? raw.anyOf;
     if (Array.isArray(raw.allOf) || Array.isArray(alternatives)) {
       const parts: SchemaNode[] = [];
-      if (Array.isArray(raw.allOf)) parts.push(...mergeAllOf(raw, stack));
-      else if (hasShape(raw)) parts.push(objectOf(raw, stack).node);
+      if (Array.isArray(raw.allOf)) {
+        parts.push(...mergeAllOf(raw, stack));
+      } else if (hasShape(raw)) {
+        parts.push(objectOf(raw, stack).node);
+      }
       if (Array.isArray(alternatives)) {
         const union = unionOf(raw, alternatives, stack);
-        if (union.nullable) nullable = true;
-        if (union.node) parts.push(union.node);
+        if (union.nullable) {
+          nullable = true;
+        }
+        if (union.node) {
+          parts.push(union.node);
+        }
       }
-      if (!parts.length) return done({ kind: nullable ? 'null' : 'unknown' });
+      if (!parts.length) {
+        return done({ kind: nullable ? 'null' : 'unknown' });
+      }
       return done(parts.length === 1 ? { ...parts[0]! } : { kind: 'intersection', parts });
     }
 
     if (!types?.length) {
-      if (types) return done({ kind: 'null' });
-      if (hasShape(raw) || raw.additionalProperties !== undefined) types = ['object'];
-      else if (raw.items !== undefined) types = ['array'];
-      else return done({ kind: 'unknown' });
+      if (types) {
+        return done({ kind: 'null' });
+      }
+      if (hasShape(raw) || raw.additionalProperties !== undefined) {
+        types = ['object'];
+      } else if (raw.items !== undefined) {
+        types = ['array'];
+      } else {
+        return done({ kind: 'unknown' });
+      }
     }
 
     const nodes = types.map((type) => byType(type, raw, stack));
@@ -361,7 +452,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const entries = Object.entries<Raw>(content && typeof content === 'object' ? (content as Raw) : {});
     for (const preference of preferences) {
       const found = entries.find(([type]) => preference.test(type));
-      if (found) return found;
+      if (found) {
+        return found;
+      }
     }
     return entries[0];
   };
@@ -369,10 +462,18 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
   const JSON_TYPE = /[/+]json/i;
 
   const bodyKind = (contentType: string): BodyKind => {
-    if (JSON_TYPE.test(contentType)) return 'json';
-    if (/^multipart\/form-data/i.test(contentType)) return 'multipart';
-    if (/x-www-form-urlencoded/i.test(contentType)) return 'form';
-    if (/^text\//i.test(contentType)) return 'text';
+    if (JSON_TYPE.test(contentType)) {
+      return 'json';
+    }
+    if (/^multipart\/form-data/i.test(contentType)) {
+      return 'multipart';
+    }
+    if (/x-www-form-urlencoded/i.test(contentType)) {
+      return 'form';
+    }
+    if (/^text\//i.test(contentType)) {
+      return 'text';
+    }
     return 'binary';
   };
 
@@ -384,7 +485,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       /x-www-form-urlencoded/i,
       /^text\//i,
     ]);
-    if (!picked) return undefined;
+    if (!picked) {
+      return undefined;
+    }
     const [contentType, media] = picked;
     const kind = bodyKind(contentType);
     const schema: SchemaNode =
@@ -394,7 +497,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       .filter(([, encoding]) => encoding?.style === 'deepObject')
       .map(([name]) => name)
       .sort();
-    if (deep.length) body.deep = deep;
+    if (deep.length) {
+      body.deep = deep;
+    }
     return body;
   };
 
@@ -404,9 +509,13 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       status: /^default$/i.test(code) ? 'default' : String(code).toUpperCase(),
       kind: 'empty',
     };
-    if (typeof response.description === 'string' && response.description) base.description = response.description;
+    if (typeof response.description === 'string' && response.description) {
+      base.description = response.description;
+    }
     const picked = pick(response.content, [JSON_TYPE, /^text\/event-stream/i, /^text\//i]);
-    if (!picked) return base;
+    if (!picked) {
+      return base;
+    }
     const [contentType, media] = picked;
     const kind: ResponseKind = JSON_TYPE.test(contentType)
       ? 'json'
@@ -416,8 +525,12 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
           ? 'text'
           : 'binary';
     const result: ApiResponse = { ...base, contentType, kind };
-    if (kind === 'json') result.schema = toSchema(media?.schema);
-    if (kind === 'sse') result.schema = toSchema(media?.itemSchema ?? media?.schema ?? { type: 'string' });
+    if (kind === 'json') {
+      result.schema = toSchema(media?.schema);
+    }
+    if (kind === 'sse') {
+      result.schema = toSchema(media?.itemSchema ?? media?.schema ?? { type: 'string' });
+    }
     return result;
   };
 
@@ -425,7 +538,9 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const params = new Map<string, Param>();
     for (const rawParam of rawParams) {
       const param = resolve(rawParam);
-      if (typeof param.name !== 'string' || !LOCATIONS.includes(param.in)) continue;
+      if (typeof param.name !== 'string' || !LOCATIONS.includes(param.in)) {
+        continue;
+      }
       const schema: SchemaNode =
         param.schema !== undefined
           ? toSchema(param.schema)
@@ -436,10 +551,14 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
         required: param.in === 'path' || param.required === true,
         schema,
       };
-      if (typeof param.description === 'string' && param.description) entry.description = param.description;
+      if (typeof param.description === 'string' && param.description) {
+        entry.description = param.description;
+      }
       if (param.in === 'query') {
         const style = queryStyle(param, schema);
-        if (style) entry.style = style;
+        if (style) {
+          entry.style = style;
+        }
       }
       params.set(`${param.in}:${param.name}`, entry);
     }
@@ -451,10 +570,16 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     const item = resolve(rawItem);
     for (const method of METHODS) {
       const raw = item[method];
-      if (!raw || typeof raw !== 'object') continue;
+      if (!raw || typeof raw !== 'object') {
+        continue;
+      }
       const info: OperationInfo = { method, path, tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [] };
-      if (typeof raw.operationId === 'string' && raw.operationId) info.operationId = raw.operationId;
-      if (options.filter && !options.filter(info)) continue;
+      if (typeof raw.operationId === 'string' && raw.operationId) {
+        info.operationId = raw.operationId;
+      }
+      if (options.filter && !options.filter(info)) {
+        continue;
+      }
       found.push({ info, item, raw });
     }
   }
@@ -511,13 +636,23 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
         .map(([code, response]) => toResponse(code, response))
         .sort((a, b) => (a.status < b.status ? -1 : a.status > b.status ? 1 : 0)),
     };
-    if (typeof raw.summary === 'string' && raw.summary) operation.summary = raw.summary;
-    if (typeof raw.description === 'string' && raw.description) operation.description = raw.description;
-    if (raw.deprecated === true) operation.deprecated = true;
+    if (typeof raw.summary === 'string' && raw.summary) {
+      operation.summary = raw.summary;
+    }
+    if (typeof raw.description === 'string' && raw.description) {
+      operation.description = raw.description;
+    }
+    if (raw.deprecated === true) {
+      operation.deprecated = true;
+    }
     const body = raw.requestBody ? toBody(raw.requestBody) : undefined;
-    if (body) operation.body = body;
+    if (body) {
+      operation.body = body;
+    }
     const accepted = toSecurity(Array.isArray(raw.security) ? raw.security : root.security);
-    if (accepted.length) operation.security = accepted;
+    if (accepted.length) {
+      operation.security = accepted;
+    }
     return operation;
   });
   operations.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

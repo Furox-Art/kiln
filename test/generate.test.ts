@@ -162,7 +162,9 @@ before(async () => {
 
   server = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
-    for await (const chunk of req) chunks.push(chunk as Buffer);
+    for await (const chunk of req) {
+      chunks.push(chunk as Buffer);
+    }
     const body = Buffer.concat(chunks).toString('latin1');
     seen.push({ method: req.method!, url: req.url!, headers: req.headers, body });
     const json = (status: number, data: unknown) => {
@@ -400,7 +402,9 @@ test('responses: typed errors, empty, text, binary, multipart and unwrap', async
 
 test('server-sent events arrive as a typed async iterator, even when split across chunks', async () => {
   const events = [];
-  for await (const event of await api.unwrap(api.streamEvents())) events.push(event);
+  for await (const event of await api.unwrap(api.streamEvents())) {
+    events.push(event);
+  }
   assert.deepEqual(events, [
     { type: 'created', petId: 1 },
     { type: 'deleted', petId: 2 },
@@ -475,7 +479,9 @@ test('the mock fetch answers every operation with data that matches the spec', a
   assert.equal((await api.deletePetsByPetId({ path: { petId: 7 } }, options)).status, 204);
   assert.equal(await api.unwrap(api.getHealth(options)), 'string');
   assert.equal((await api.createTeam({ body: { name: 'A', members: [] } }, options)).status, 201);
-  for await (const event of await api.unwrap(api.streamEvents(options))) assert.equal(event.type, 'created');
+  for await (const event of await api.unwrap(api.streamEvents(options))) {
+    assert.equal(event.type, 'created');
+  }
   assert.deepEqual((await api.listPets({}, options)).data, [mock.mockData('getPet')]);
   assert.equal(reports.length, 0, `mock data drifted from the spec: ${JSON.stringify(reports)}`);
   stopDrift();
@@ -484,7 +490,9 @@ test('the mock fetch answers every operation with data that matches the spec', a
   let checked = 0;
   for (const route of mock.routes) {
     const node = drift.manifest.operations[route.id][route.status];
-    if (!node) continue;
+    if (!node) {
+      continue;
+    }
     assert.deepEqual(check(mock.mockData(route.id), node, drift.manifest.schemas), [], route.id);
     checked++;
   }

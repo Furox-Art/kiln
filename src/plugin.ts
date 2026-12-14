@@ -41,11 +41,15 @@ export function checkNeeds(plugins: Plugin[]): void {
   const names = new Set(plugins.map((plugin) => plugin.name));
   const problems = plugins.flatMap((plugin) => {
     const missing = (plugin.needs ?? []).filter((name) => !names.has(name));
-    if (!missing.length) return [];
+    if (!missing.length) {
+      return [];
+    }
     const list = missing.map((name) => `"${name}"`).join(', ');
     return [`Plugin "${plugin.name}" needs ${list}. Add ${missing.length === 1 ? 'it' : 'them'} to the plugins.`];
   });
-  if (problems.length) throw new Error(problems.join('\n'));
+  if (problems.length) {
+    throw new Error(problems.join('\n'));
+  }
 }
 
 export function createContext(model: ApiModel, importExtension: string, plugins: string[] = []): PluginContext {

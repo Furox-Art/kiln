@@ -35,10 +35,16 @@ const DERIVED_MODULES = new Set(Object.values(DERIVED));
  * that happens to be called `xItems` is not taken for `x`'s item iterator.
  */
 function operationFor(name: string, module: string, operations: Set<string>): string | undefined {
-  if (operations.has(name) && !DERIVED_MODULES.has(module)) return name;
+  if (operations.has(name) && !DERIVED_MODULES.has(module)) {
+    return name;
+  }
   for (const operation of operations) {
-    if (!name.startsWith(operation)) continue;
-    if (DERIVED[name.slice(operation.length).replace(/\d+$/, '')] === module) return operation;
+    if (!name.startsWith(operation)) {
+      continue;
+    }
+    if (DERIVED[name.slice(operation.length).replace(/\d+$/, '')] === module) {
+      return operation;
+    }
   }
   return undefined;
 }
@@ -56,9 +62,13 @@ async function listFiles(root: string, ignore: string[]): Promise<string[]> {
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of entries) {
       const full = join(dir, entry.name);
-      if (ignored.has(resolve(full))) continue;
+      if (ignored.has(resolve(full))) {
+        continue;
+      }
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) await walk(full);
+        if (!SKIP_DIRS.has(entry.name)) {
+          await walk(full);
+        }
       } else if (entry.isFile() && EXTENSIONS.has(extname(entry.name)) && (await stat(full)).size <= MAX_BYTES) {
         files.push(full);
       }
@@ -70,7 +80,9 @@ async function listFiles(root: string, ignore: string[]): Promise<string[]> {
 
 async function searchText(files: string[], symbols: string[]): Promise<Map<string, CallSite[]>> {
   const found = new Map<string, CallSite[]>();
-  if (!symbols.length || !files.length) return found;
+  if (!symbols.length || !files.length) {
+    return found;
+  }
   const escaped = symbols.map((symbol) => symbol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const pattern = new RegExp(
     `(?<![\\w$])(${escaped.join('|')})(?:(?:${Object.keys(DERIVED).join('|')})\\d*)?(?![\\w$])`,
@@ -79,7 +91,9 @@ async function searchText(files: string[], symbols: string[]): Promise<Map<strin
   for (const file of files) {
     const lines = (await readFile(file, 'utf8')).split('\n');
     lines.forEach((text, index) => {
-      for (const match of text.matchAll(pattern)) add(found, match[1]!, { file, line: index + 1, text: text.trim() });
+      for (const match of text.matchAll(pattern)) {
+        add(found, match[1]!, { file, line: index + 1, text: text.trim() });
+      }
     });
   }
   return found;
@@ -87,7 +101,9 @@ async function searchText(files: string[], symbols: string[]): Promise<Map<strin
 
 function add(found: Map<string, CallSite[]>, symbol: string, site: CallSite): void {
   const list = found.get(symbol) ?? [];
-  if (!list.some((other) => other.file === site.file && other.line === site.line)) list.push(site);
+  if (!list.some((other) => other.file === site.file && other.line === site.line)) {
+    list.push(site);
+  }
   found.set(symbol, list);
 }
 
@@ -139,7 +155,9 @@ export async function findUsages(
 ): Promise<Usages> {
   const files = await listFiles(root, [...ignore, output]);
   const ts = operations.length ? await loadTypeScript(root) : undefined;
-  if (!ts) return { sites: await searchText(files, operations), exact: false };
+  if (!ts) {
+    return { sites: await searchText(files, operations), exact: false };
+  }
 
   const generated = resolve(output) + sep;
   const wantedOperations = new Set(operations);
@@ -148,7 +166,9 @@ export async function findUsages(
   const configPath = ts.findConfigFile(resolve(root), ts.sys.fileExists);
   if (configPath) {
     const read = ts.readConfigFile(configPath, ts.sys.readFile);
-    if (!read.error) options = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath)).options;
+    if (!read.error) {
+      options = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath)).options;
+    }
   }
   if (options.moduleResolution === undefined) {
     options.module = ts.ModuleKind.ESNext;
@@ -170,14 +190,18 @@ export async function findUsages(
   );
   for (const source of program.getSourceFiles()) {
     const file = resolve(source.fileName);
-    if (!wanted.has(file)) continue;
+    if (!wanted.has(file)) {
+      continue;
+    }
     let lines: string[] | undefined;
     const visit = (node: import('typescript').Node): void => {
       if (ts.isIdentifier(node)) {
         let symbol = ts.isShorthandPropertyAssignment(node.parent)
           ? checker.getShorthandAssignmentValueSymbol(node.parent)
           : checker.getSymbolAtLocation(node);
-        if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+        if (symbol && symbol.flags & ts.SymbolFlags.Alias) {
+          symbol = checker.getAliasedSymbol(symbol);
+        }
         const operation = symbol?.declarations
           ?.map((declaration) => resolve(declaration.getSourceFile().fileName))
           .filter((declared) => declared.startsWith(generated))
@@ -193,7 +217,8 @@ export async function findUsages(
     };
     visit(source);
   }
-  for (const list of sites.values())
+  for (const list of sites.values()) {
     list.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
+  }
   return { sites, exact: true };
 }

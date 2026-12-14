@@ -31,7 +31,9 @@ test('usages are found by symbol: through renames, namespaces, re-exports and qu
     { input: 'test/fixtures/petshop.yaml', output: join(app, 'api'), plugins: [types(), client(), query()] },
     { cwd: root },
   );
-  for (const [name, content] of Object.entries(FILES)) writeFileSync(join(app, name), content);
+  for (const [name, content] of Object.entries(FILES)) {
+    writeFileSync(join(app, name), content);
+  }
 
   const { sites, exact } = await findUsages(app, ['getPet', 'deletePetsByPetId'], join(app, 'api'));
   assert.equal(exact, true);

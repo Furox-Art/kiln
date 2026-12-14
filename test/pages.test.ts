@@ -17,10 +17,14 @@ const fetch = async (input: unknown): Promise<Response> => {
   const url = new URL(String(input));
   seen.push(url.pathname + url.search);
   const q = url.searchParams;
-  if (url.pathname === '/owners') return json({ 1: ids(1, 2), 2: ids(3) }[q.get('page')!] ?? []);
+  if (url.pathname === '/owners') {
+    return json({ 1: ids(1, 2), 2: ids(3) }[q.get('page')!] ?? []);
+  }
   if (url.pathname === '/visits') {
     const cursor = q.get('cursor');
-    if (cursor === 'boom') return json({ title: 'no' }, 500);
+    if (cursor === 'boom') {
+      return json({ title: 'no' }, 500);
+    }
     return json(
       cursor === null
         ? { items: ids(1, 2), next_cursor: 'c2' }
@@ -35,7 +39,9 @@ const fetch = async (input: unknown): Promise<Response> => {
 
 const collect = async (iterable: AsyncIterable<any>) => {
   const all = [];
-  for await (const value of iterable) all.push(value);
+  for await (const value of iterable) {
+    all.push(value);
+  }
   return all;
 };
 

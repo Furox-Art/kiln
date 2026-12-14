@@ -16,7 +16,9 @@ const responses: Record<string, [number, unknown]> = {
 
 const fakeFetch = async (url: string, init: RequestInit): Promise<Response> => {
   const key = `${init.method} ${new URL(url).pathname}`;
-  if (key === 'DELETE /pets/1') return new Response(null, { status: 204 });
+  if (key === 'DELETE /pets/1') {
+    return new Response(null, { status: 204 });
+  }
   const [status, body] = responses[key] ?? [404, { title: 'Not found' }];
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 };

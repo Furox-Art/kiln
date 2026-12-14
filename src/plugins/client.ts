@@ -18,8 +18,12 @@ const GROUPS: Array<[key: string, location: ParamLocation]> = [
  * `image/*` names no type, so the body's own (a Blob's `type`) is left to apply.
  */
 function bodyContentType(body: Body): string | undefined {
-  if (body.kind === 'form' || body.kind === 'multipart' || body.contentType.includes('*')) return undefined;
-  if (body.kind === 'json' && /^application\/json$/i.test(body.contentType)) return undefined;
+  if (body.kind === 'form' || body.kind === 'multipart' || body.contentType.includes('*')) {
+    return undefined;
+  }
+  if (body.kind === 'json' && /^application\/json$/i.test(body.contentType)) {
+    return undefined;
+  }
   return body.contentType;
 }
 
@@ -36,7 +40,9 @@ function operation(
   let anyRequired = false;
   for (const [key, location] of GROUPS) {
     const params = inputParams(op, location);
-    if (!params.length) continue;
+    if (!params.length) {
+      continue;
+    }
     const required = params.some((param) => param.required);
     anyRequired ||= required;
     const shape: SchemaNode = {
@@ -81,15 +87,28 @@ function operation(
                 : schema;
     variants.push(`$rt.${ok ? 'Ok' : 'Err'}<${code ?? 'number'}, ${data}>`);
     kinds.push(`${code ?? JSON.stringify(response.status)}: '${kind}'`);
-    if (ok) hasOk = true;
-    else hasErr = true;
+    if (ok) {
+      hasOk = true;
+    } else {
+      hasErr = true;
+    }
   }
-  if (!hasOk) variants.unshift('$rt.Ok<number, unknown>');
-  if (!hasErr) variants.push('$rt.Err<number, unknown>');
+  if (!hasOk) {
+    variants.unshift('$rt.Ok<number, unknown>');
+  }
+  if (!hasErr) {
+    variants.push('$rt.Err<number, unknown>');
+  }
 
   const styles: Record<string, string> = {};
-  for (const name of op.body?.deep ?? []) styles[name] = 'deep';
-  for (const param of op.params) if (param.in === 'query' && param.style) styles[param.name] = param.style;
+  for (const name of op.body?.deep ?? []) {
+    styles[name] = 'deep';
+  }
+  for (const param of op.params) {
+    if (param.in === 'query' && param.style) {
+      styles[param.name] = param.style;
+    }
+  }
   const styleList = Object.keys(styles)
     .sort()
     .map((name) => `${JSON.stringify(name)}: '${styles[name]}'`);
@@ -187,8 +206,11 @@ export function client(): Plugin {
       const ids = model.operations.map((op) => op.id);
       const lines: string[] = [];
       for (const id of ids) {
-        if (lines.length && lines[lines.length - 1]!.length + id.length < 110) lines[lines.length - 1] += ` ${id},`;
-        else lines.push(`    ${id},`);
+        if (lines.length && lines[lines.length - 1]!.length + id.length < 110) {
+          lines[lines.length - 1] += ` ${id},`;
+        } else {
+          lines.push(`    ${id},`);
+        }
       }
       const factory =
         `/**\n * A client with its own configuration, apart from \`configure\` and from every other client:\n` +

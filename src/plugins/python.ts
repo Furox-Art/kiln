@@ -108,7 +108,9 @@ function snake(input: string): string {
     .filter(Boolean)
     .join('_')
     .toLowerCase();
-  if (!name) return 'value';
+  if (!name) {
+    return 'value';
+  }
   return /^[0-9]/.test(name) ? `n${name}` : name;
 }
 
@@ -125,8 +127,12 @@ function docstring(parts: Array<string | undefined | false>, indent: string): st
     .replace(/"""/g, '\\"\\"\\"')
     .split('\n')
     .map((line) => line.trimEnd());
-  if (!lines.join('')) return '';
-  if (lines.length === 1 && !lines[0]!.endsWith('"')) return `${indent}"""${lines[0]}"""\n`;
+  if (!lines.join('')) {
+    return '';
+  }
+  if (lines.length === 1 && !lines[0]!.endsWith('"')) {
+    return `${indent}"""${lines[0]}"""\n`;
+  }
   return `${indent}"""\n${lines.map((line) => (line ? indent + line : '')).join('\n')}\n${indent}"""\n`;
 }
 
@@ -165,17 +171,23 @@ class Models {
       this.schemas.set(name, schema);
       this.names.set(name, unique(CLASS_RESERVED.has(name) ? `${name}Model` : name, this.taken));
     }
-    for (const [name, requestName] of writable) this.writable.set(name, unique(requestName, this.taken));
+    for (const [name, requestName] of writable) {
+      this.writable.set(name, unique(requestName, this.taken));
+    }
     for (const { name, schema } of model.schemas) {
       if ((schema.kind === 'object' || schema.kind === 'intersection') && this.shape(schema)?.properties.length) {
         this.classy.add(name);
-        if (schema.nullable) this.nullable.add(name);
+        if (schema.nullable) {
+          this.nullable.add(name);
+        }
       }
     }
 
     for (const { name, schema } of model.schemas) {
       for (const mode of ['read', 'write'] as const) {
-        if (mode === 'write' && !this.writable.has(name)) continue;
+        if (mode === 'write' && !this.writable.has(name)) {
+          continue;
+        }
         const python = this.nameOf(name, mode);
         const description =
           mode === 'write' ? `${name} as sent in a request: read-only properties are left out.` : schema.description;
@@ -196,17 +208,23 @@ class Models {
   }
 
   private shape(node: SchemaNode, seen: string[] = []): Shape | undefined {
-    if (node.kind === 'object') return node;
+    if (node.kind === 'object') {
+      return node;
+    }
     if (node.kind === 'ref') {
       const target = this.schemas.get(node.name);
       return target && !seen.includes(node.name) ? this.shape(target, [...seen, node.name]) : undefined;
     }
-    if (node.kind !== 'intersection') return undefined;
+    if (node.kind !== 'intersection') {
+      return undefined;
+    }
     const properties = new Map<string, Property>();
     let additional: SchemaNode | null = null;
     for (const part of node.parts) {
       const shape = this.shape(part, seen);
-      if (!shape) return undefined;
+      if (!shape) {
+        return undefined;
+      }
       for (const prop of shape.properties) {
         properties.set(prop.name, { ...prop, required: prop.required || Boolean(properties.get(prop.name)?.required) });
       }
@@ -222,9 +240,13 @@ class Models {
     this.refs = entry.refs;
     const used = new Set<string>();
     const body: string[] = [];
-    if (shape.additional) body.push('    model_config = ConfigDict(extra="allow")\n');
+    if (shape.additional) {
+      body.push('    model_config = ConfigDict(extra="allow")\n');
+    }
     for (const prop of shape.properties) {
-      if (mode === 'write' ? prop.readOnly : prop.writeOnly) continue;
+      if (mode === 'write' ? prop.readOnly : prop.writeOnly) {
+        continue;
+      }
       const field = safeName(prop.name, FIELD_RESERVED, used);
       const type = this.type(prop.schema, { mode, prefix: '', hint: name + pascal(prop.name) });
       const options = [
@@ -251,13 +273,17 @@ class Models {
   }
 
   private objectType(shape: Shape, context: Context, description?: string): string {
-    if (shape.properties.length) return this.hoist(shape, context, description);
+    if (shape.properties.length) {
+      return this.hoist(shape, context, description);
+    }
     const values = shape.additional ? this.type(shape.additional, { ...context, hint: `${context.hint}Value` }) : 'Any';
     return `dict[str, ${values}]`;
   }
 
   private tagged(node: Extract<SchemaNode, { kind: 'union' }>, context: Context): string | undefined {
-    if (!node.discriminator || node.variants.length < 2) return undefined;
+    if (!node.discriminator || node.variants.length < 2) {
+      return undefined;
+    }
     const variants = new Set<string>();
     const mapping: string[] = [];
     for (const variant of node.variants) {
@@ -273,7 +299,9 @@ class Models {
       const name = this.nameOf(variant.name, context.mode);
       this.refs?.add(name);
       variants.add(`Annotated[${context.prefix}${name}, Tag(${str(name)})]`);
-      for (const tag of tags) mapping.push(`${str(tag)}: ${str(name)}`);
+      for (const tag of tags) {
+        mapping.push(`${str(tag)}: ${str(name)}`);
+      }
     }
     return `Annotated[${[...variants].join(' | ')}, discriminator(${str(node.discriminator.property)}, {${mapping.join(', ')}})]`;
   }
@@ -310,7 +338,9 @@ class Models {
         return literalType(node.values);
       case 'ref': {
         const name = this.nameOf(node.name, context.mode);
-        if (name === 'Any') return name;
+        if (name === 'Any') {
+          return name;
+        }
         this.refs?.add(name);
         return `${context.prefix}${name}${this.nullable.has(node.name) ? ' | None' : ''}`;
       }
@@ -324,7 +354,9 @@ class Models {
       }
       case 'union': {
         const tagged = this.tagged(node, context);
-        if (tagged) return tagged;
+        if (tagged) {
+          return tagged;
+        }
         const variants = [...new Set(node.variants.map((variant) => this.type(variant, context)))];
         return variants.includes('Any') ? 'Any' : variants.join(' | ');
       }
@@ -342,9 +374,13 @@ class Models {
     const byName = new Map(this.aliases.map((alias) => [alias.name, alias]));
     const reaches = (from: Alias, target: string, seen = new Set<string>()): boolean =>
       [...from.refs].some((ref) => {
-        if (ref === target) return true;
+        if (ref === target) {
+          return true;
+        }
         const next = byName.get(ref);
-        if (!next || seen.has(ref)) return false;
+        if (!next || seen.has(ref)) {
+          return false;
+        }
         seen.add(ref);
         return reaches(next, target, seen);
       });
@@ -356,7 +392,9 @@ class Models {
     const emit = (alias: Alias, type: string, note = '') => {
       const mentionsClass = [...alias.refs].some((ref) => !plain.has(ref));
       const isPlain = type === 'Any' || !mentionsClass;
-      if (isPlain) plain.add(alias.name);
+      if (isPlain) {
+        plain.add(alias.name);
+      }
       done.add(alias.name);
       (isPlain ? early : late).push(`${comment(alias.description)}${alias.name}: TypeAlias = ${type}${note}\n`);
     };
@@ -364,7 +402,9 @@ class Models {
     while (waiting.length) {
       const ready = waiting.filter((alias) => [...alias.refs].every((ref) => !byName.has(ref) || done.has(ref)));
       if (ready.length) {
-        for (const alias of ready) emit(alias, alias.type);
+        for (const alias of ready) {
+          emit(alias, alias.type);
+        }
       } else {
         const cyclic = waiting.find((alias) => reaches(alias, alias.name)) ?? waiting[0]!;
         ready.push(cyclic);
@@ -449,25 +489,35 @@ function method(op: Operation, name: string, models: Models): Method {
   const argument = (param: Param): string => {
     const python = safeName(param.name, PARAM_RESERVED, used);
     const type = models.type(param.schema, write(base + pascal(param.name)));
-    if (param.required) required.push(`${python}: ${type}`);
-    else optional.push(`${python}: ${orNone(type)} = None`);
+    if (param.required) {
+      required.push(`${python}: ${type}`);
+    } else {
+      optional.push(`${python}: ${orNone(type)} = None`);
+    }
     return `${str(param.name)}: ${python}`;
   };
 
   const path = inputParams(op, 'path').sort((a, b) => op.path.indexOf(`{${a.name}}`) - op.path.indexOf(`{${b.name}}`));
-  if (path.length) groups.push(`path={${path.map(argument).join(', ')}}`);
+  if (path.length) {
+    groups.push(`path={${path.map(argument).join(', ')}}`);
+  }
   const positional = required.splice(0);
   for (const [key, location] of [
     ['query', 'query'],
     ['headers', 'header'],
   ] as const) {
     const params = inputParams(op, location);
-    if (params.length) groups.push(`${key}={${params.map(argument).join(', ')}}`);
+    if (params.length) {
+      groups.push(`${key}={${params.map(argument).join(', ')}}`);
+    }
   }
   if (op.body) {
     const type = models.type(op.body.schema, write(`${base}Body`));
-    if (op.body.required) positional.push(`body: ${type}`);
-    else optional.push(`body: ${orNone(type)} = None`);
+    if (op.body.required) {
+      positional.push(`body: ${type}`);
+    } else {
+      optional.push(`body: ${orNone(type)} = None`);
+    }
     groups.push('body=body');
   }
   const keywords = [...required, ...optional];
@@ -487,19 +537,31 @@ function method(op: Operation, name: string, models: Models): Method {
         prefix: 'models.',
         hint: base + (ok ? 'Response' : 'Error'),
       });
-      if (type === 'Any' || type === 'None') type = undefined;
+      if (type === 'Any' || type === 'None') {
+        type = undefined;
+      }
     }
     responses.push(`${str(response.status)}: (${str(kind)}, ${type ?? 'None'})`);
-    if (!ok) continue;
-    if (kind === 'sse' || kind === 'sse-text') events ??= kind === 'sse' ? (type ?? 'Any') : 'str';
+    if (!ok) {
+      continue;
+    }
+    if (kind === 'sse' || kind === 'sse-text') {
+      events ??= kind === 'sse' ? (type ?? 'Any') : 'str';
+    }
     returns.push(kind === 'empty' ? 'None' : kind === 'text' ? 'str' : kind === 'binary' ? 'bytes' : (type ?? 'Any'));
   }
   const distinct = [...new Set(returns)];
   const result = !distinct.length || distinct.includes('Any') ? 'Any' : distinct.join(' | ');
 
   const styles: Record<string, string> = {};
-  for (const field of op.body?.deep ?? []) styles[field] = 'deep';
-  for (const param of op.params) if (param.in === 'query' && param.style) styles[param.name] = param.style;
+  for (const field of op.body?.deep ?? []) {
+    styles[field] = 'deep';
+  }
+  for (const param of op.params) {
+    if (param.in === 'query' && param.style) {
+      styles[param.name] = param.style;
+    }
+  }
   const styleList = Object.keys(styles)
     .sort()
     .map((key) => `${str(key)}: ${str(styles[key]!)}`);

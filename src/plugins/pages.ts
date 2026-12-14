@@ -8,7 +8,9 @@ import { type OperationNames, operationNames } from './shared.ts';
 
 function block(op: Operation, names: OperationNames, schemas: Schemas, taken: Set<string>): string | undefined {
   const pages = pagination(op, schemas);
-  if (!pages || !names.hasArgs) return undefined;
+  if (!pages || !names.hasArgs) {
+    return undefined;
+  }
   const route = `\`${op.method.toUpperCase()} ${op.path}\``;
   const params = `args: $api.${names.args}${names.required ? '' : ' = {}'}, init?: RequestOptions`;
   const page = `$Data<$api.${names.result}>`;
@@ -58,8 +60,9 @@ export function pages(): Plugin {
       const blocks = model.operations
         .map((op) => block(op, names.get(op.id)!, schemas, taken))
         .filter((text) => text !== undefined);
-      if (!blocks.length)
+      if (!blocks.length) {
         return [{ path: 'pages.ts', content: '// No operation has a pagination style kiln recognises.\nexport {};\n' }];
+      }
       return [{ path: 'pages.ts', content: `${[head, ...blocks].join('\n\n')}\n` }];
     },
   };

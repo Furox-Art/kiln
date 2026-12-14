@@ -48,10 +48,16 @@ function resolve(
   let nullable = false;
   let current = node;
   for (let hops = 0; hops < 50; hops++) {
-    if (current.n) nullable = true;
-    if (current.t !== 'ref') return { node: current, nullable };
+    if (current.n) {
+      nullable = true;
+    }
+    if (current.t !== 'ref') {
+      return { node: current, nullable };
+    }
     const target = schemas[current.name];
-    if (!target) return undefined;
+    if (!target) {
+      return undefined;
+    }
     current = target;
   }
   return undefined;
@@ -75,7 +81,9 @@ export function check(
   out: DriftIssue[] = [],
 ): DriftIssue[] {
   const resolved = resolve(node, schemas);
-  if (!resolved || resolved.node.t === 'any') return out;
+  if (!resolved || resolved.node.t === 'any') {
+    return out;
+  }
   const spec = resolved.node;
   const wrongType = (expected: string) =>
     out.push({ path, kind: 'type', message: `expected ${expected}, got ${typeName(value)}` });
@@ -93,12 +101,16 @@ export function check(
       break;
     case 'boolean':
     case 'string':
-      if (typeof value !== spec.t) wrongType(spec.t);
+      if (typeof value !== spec.t) {
+        wrongType(spec.t);
+      }
       break;
     case 'number':
-      if (typeof value !== 'number') wrongType('number');
-      else if (spec.int && !Number.isInteger(value))
+      if (typeof value !== 'number') {
+        wrongType('number');
+      } else if (spec.int && !Number.isInteger(value)) {
         out.push({ path, kind: 'type', message: `expected integer, got ${value}` });
+      }
       break;
     case 'enum':
       if (!spec.v.includes(value as string)) {
@@ -110,11 +122,13 @@ export function check(
       }
       break;
     case 'array':
-      if (!Array.isArray(value)) wrongType('array');
-      else
+      if (!Array.isArray(value)) {
+        wrongType('array');
+      } else {
         value.slice(0, MAX_ITEMS).forEach((item, i) => {
           check(item, spec.items, schemas, `${path}[${i}]`, out);
         });
+      }
       break;
     case 'object': {
       if (typeof value !== 'object' || Array.isArray(value)) {
@@ -130,7 +144,9 @@ export function check(
       for (const [key, item] of Object.entries(record)) {
         const prop = spec.props[key];
         if (prop) {
-          if (item !== undefined) check(item, prop, schemas, `${path}.${key}`, out);
+          if (item !== undefined) {
+            check(item, prop, schemas, `${path}.${key}`, out);
+          }
         } else if (!spec.extra) {
           out.push({
             path: `${path}.${key}`,
@@ -151,11 +167,16 @@ export function check(
           best = issues;
           bestHard = hard;
         }
-        if (!issues.length) break;
+        if (!issues.length) {
+          break;
+        }
       }
       const wrongShape = best?.some((issue) => issue.path === path && issue.kind === 'type');
-      if (best && (bestHard === 0 || !wrongShape)) out.push(...best);
-      else out.push({ path, kind: 'union', message: `matches none of the ${spec.of.length} variants in the spec` });
+      if (best && (bestHard === 0 || !wrongShape)) {
+        out.push(...best);
+      } else {
+        out.push({ path, kind: 'union', message: `matches none of the ${spec.of.length} variants in the spec` });
+      }
       break;
     }
     case 'all': {
@@ -164,14 +185,18 @@ export function check(
       for (const list of lists) {
         for (const issue of list) {
           if (issue.kind !== 'undocumented') {
-            if (!out.some((seen) => seen.path === issue.path && seen.message === issue.message)) out.push(issue);
+            if (!out.some((seen) => seen.path === issue.path && seen.message === issue.message)) {
+              out.push(issue);
+            }
           } else {
             counts.set(issue.path, (counts.get(issue.path) ?? 0) + 1);
           }
         }
       }
       for (const issue of lists[0] ?? []) {
-        if (issue.kind === 'undocumented' && counts.get(issue.path) === lists.length) out.push(issue);
+        if (issue.kind === 'undocumented' && counts.get(issue.path) === lists.length) {
+          out.push(issue);
+        }
       }
       break;
     }
@@ -191,7 +216,9 @@ function listen(
 ): () => void {
   return addResultListener((event) => {
     const responses = manifest.operations[event.op.id];
-    if (!responses) return;
+    if (!responses) {
+      return;
+    }
     onCall?.(event.op.id, event.status);
     const status = String(event.status);
     const key = [status, `${status[0]}XX`, 'default'].find((candidate) => candidate in responses);
@@ -204,9 +231,13 @@ function listen(
       return;
     }
     const node = responses[key];
-    if (!node || event.kind !== 'json') return;
+    if (!node || event.kind !== 'json') {
+      return;
+    }
     const issues = check(event.body, node, manifest.schemas);
-    if (issues.length) onDrift({ operation: event.op.id, status: event.status, issues });
+    if (issues.length) {
+      onDrift({ operation: event.op.id, status: event.status, issues });
+    }
   });
 }
 
@@ -222,7 +253,9 @@ export function watchDrift(manifest: Manifest, onDrift: (report: DriftReport) =>
   stopWatching = stop;
   return () => {
     stop();
-    if (stopWatching === stop) stopWatching = undefined;
+    if (stopWatching === stop) {
+      stopWatching = undefined;
+    }
   };
 }
 
@@ -278,13 +311,17 @@ export function formatDrift(reports: DriftReport[]): string {
     const key = `${report.operation} (status ${report.status})`;
     const group = groups.get(key) ?? { count: 0, issues: new Set<string>() };
     group.count++;
-    for (const issue of report.issues) group.issues.add(`${issue.path}: ${issue.message}`);
+    for (const issue of report.issues) {
+      group.issues.add(`${issue.path}: ${issue.message}`);
+    }
     groups.set(key, group);
   }
   const lines = [`The API drifted from the spec in ${reports.length} response${reports.length === 1 ? '' : 's'}:`];
   for (const [key, group] of groups) {
     lines.push(`  ${key}${group.count > 1 ? `, ${group.count} responses` : ''}:`);
-    for (const issue of group.issues) lines.push(`    ${issue}`);
+    for (const issue of group.issues) {
+      lines.push(`    ${issue}`);
+    }
   }
   return lines.join('\n');
 }
@@ -330,7 +367,9 @@ export function recordDrift(manifest: Manifest): DriftRecording {
       };
     },
     assertNoDrift() {
-      if (reports.length) throw new DriftError([...reports]);
+      if (reports.length) {
+        throw new DriftError([...reports]);
+      }
     },
     stop,
   };

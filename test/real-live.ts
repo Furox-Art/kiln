@@ -23,8 +23,12 @@ let driftCount = 0;
 drift.enableDriftDetection((report: any) => {
   driftCount++;
   console.log(`  DRIFT ${report.operation} (${report.status})`);
-  for (const issue of report.issues.slice(0, 8)) console.log(`    ${issue.path}: ${issue.message}`);
-  if (report.issues.length > 8) console.log(`    …and ${report.issues.length - 8} more`);
+  for (const issue of report.issues.slice(0, 8)) {
+    console.log(`    ${issue.path}: ${issue.message}`);
+  }
+  if (report.issues.length > 8) {
+    console.log(`    …and ${report.issues.length - 8} more`);
+  }
 });
 
 const calls: Array<[string, () => Promise<any>, (result: any) => unknown]> = [

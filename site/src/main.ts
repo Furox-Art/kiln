@@ -10,8 +10,12 @@ for (const block of document.querySelectorAll<HTMLElement>('pre[data-lang]')) {
   block.innerHTML = highlight(block.textContent ?? '', block.dataset.lang as Lang);
 }
 
-for (const slot of document.querySelectorAll('[data-version]')) slot.textContent = pkg.version;
-for (const slot of document.querySelectorAll('[data-version-v]')) slot.textContent = `v${pkg.version}`;
+for (const slot of document.querySelectorAll('[data-version]')) {
+  slot.textContent = pkg.version;
+}
+for (const slot of document.querySelectorAll('[data-version-v]')) {
+  slot.textContent = `v${pkg.version}`;
+}
 
 async function copy(button: HTMLElement, text: string): Promise<void> {
   const label = button.getAttribute('aria-label') ?? '';
@@ -41,7 +45,9 @@ for (const button of document.querySelectorAll<HTMLElement>('[data-pm]')) {
   button.addEventListener('click', () => {
     const picked = button.dataset.pm!;
     command = commands[picked]!;
-    for (const slot of document.querySelectorAll('[data-cmd]')) slot.textContent = command;
+    for (const slot of document.querySelectorAll('[data-cmd]')) {
+      slot.textContent = command;
+    }
     for (const other of document.querySelectorAll<HTMLElement>('[data-pm]')) {
       other.setAttribute('aria-pressed', String(other.dataset.pm === picked));
     }

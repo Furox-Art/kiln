@@ -37,7 +37,8 @@
       "style": {
         // The code checks an index and then reads it. `!` says so where the compiler cannot see it.
         "noNonNullAssertion": "off",
-        "noDescendingSpecificity": "off"
+        "noDescendingSpecificity": "off",
+        "useBlockStatements": "error"
       },
       "suspicious": {
         // A raw OpenAPI document has no type until it is parsed. `any` is how the parser reads one.

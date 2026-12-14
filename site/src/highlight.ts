@@ -28,10 +28,18 @@ const PY =
 const SH = /(#.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|((?<=^|\s)--?[\w-]+)/g;
 
 export function highlightLine(line: string, lang: Lang): string {
-  if (lang === 'yaml') return paint(line, YAML, ['comment', 'key', 'string', 'literal']);
-  if (lang === 'ts') return paint(line, TS, ['comment', 'string', 'keyword', 'literal']);
-  if (lang === 'py') return paint(line, PY, ['comment', 'string', 'keyword', 'literal']);
-  if (lang === 'sh') return paint(line, SH, ['comment', 'string', 'literal']);
+  if (lang === 'yaml') {
+    return paint(line, YAML, ['comment', 'key', 'string', 'literal']);
+  }
+  if (lang === 'ts') {
+    return paint(line, TS, ['comment', 'string', 'keyword', 'literal']);
+  }
+  if (lang === 'py') {
+    return paint(line, PY, ['comment', 'string', 'keyword', 'literal']);
+  }
+  if (lang === 'sh') {
+    return paint(line, SH, ['comment', 'string', 'literal']);
+  }
   return escapeHtml(line);
 }
 

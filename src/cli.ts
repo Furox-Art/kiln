@@ -45,7 +45,9 @@ Without --input and --output, kiln reads kiln.config.ts (or .mjs, .js).`;
 
 async function callSites(changes: Change[], src: string | false | undefined, cwd: string, output?: string) {
   const broken = brokenOperations(changes);
-  if (src === false || !broken.length) return undefined;
+  if (src === false || !broken.length) {
+    return undefined;
+  }
   const root = resolve(cwd, src ?? '.');
   return output ? (await findUsages(root, broken, output)).sites : findCallSites(root, broken);
 }
@@ -83,7 +85,9 @@ async function main(argv: string[]): Promise<number> {
     if (values.plugins) {
       config.plugins = values.plugins.split(',').map((name) => {
         const create = BUILT_IN[name.trim()];
-        if (!create) throw new Error(`Unknown plugin "${name}". Built in: ${Object.keys(BUILT_IN).join(', ')}.`);
+        if (!create) {
+          throw new Error(`Unknown plugin "${name}". Built in: ${Object.keys(BUILT_IN).join(', ')}.`);
+        }
         return create();
       });
     }
@@ -91,7 +95,9 @@ async function main(argv: string[]): Promise<number> {
       throw new Error('Need a spec and an output directory. Pass --input and --output, or create kiln.config.ts.');
     }
     const result = await generate(config as Config, { cwd, check: values.check });
-    for (const warning of result.warnings) console.warn(`warning: ${warning}`);
+    for (const warning of result.warnings) {
+      console.warn(`warning: ${warning}`);
+    }
 
     const touched = result.written.length + result.removed.length;
     if (values.check) {
@@ -119,14 +125,18 @@ async function main(argv: string[]): Promise<number> {
 
   if (command === 'diff') {
     const [oldSpec, newSpec] = rest;
-    if (!oldSpec || !newSpec) throw new Error('Usage: kiln diff <old-spec> <new-spec>');
+    if (!oldSpec || !newSpec) {
+      throw new Error('Usage: kiln diff <old-spec> <new-spec>');
+    }
     const transform = (await loadConfig(cwd, values.config))?.transform;
     const changes = diffModels(
       parseSpec(await loadSpec(oldSpec, cwd), transform),
       parseSpec(await loadSpec(newSpec, cwd), transform),
     );
     let sites: Map<string, CallSite[]> | undefined;
-    if (values.src) sites = await callSites(changes, values.src, cwd);
+    if (values.src) {
+      sites = await callSites(changes, values.src, cwd);
+    }
     if (values.json) {
       console.log(JSON.stringify({ changes, callSites: sites ? Object.fromEntries(sites) : undefined }, null, 2));
     } else {
