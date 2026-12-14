@@ -125,7 +125,7 @@ for (const file of files) {
 
 if (problems.length > 0) {
   console.error('Only TSDoc comments are allowed: a block of several lines directly above a top-level declaration');
-  console.error('or a member. `node scripts/check-comments.ts --fix` deletes the TypeScript ones. Found:');
+  console.error('or a member. `npm run fix` deletes the TypeScript ones. Found:');
   for (const problem of problems) console.error(`  ${problem}`);
   process.exit(1);
 }
