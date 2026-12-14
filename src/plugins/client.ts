@@ -1,4 +1,4 @@
-import type { Operation, ParamLocation, SchemaNode, SecurityScheme } from '../ir.ts';
+import type { Body, Operation, ParamLocation, SchemaNode, SecurityScheme } from '../ir.ts';
 import { propKey } from '../naming.ts';
 import type { Plugin } from '../plugin.ts';
 import { jsdoc, type PrintOptions, printType } from '../print.ts';
@@ -10,6 +10,18 @@ const GROUPS: Array<[key: string, location: ParamLocation]> = [
   ['query', 'query'],
   ['headers', 'header'],
 ];
+
+/**
+ * The content type to send a body with, when the runtime cannot work it out alone.
+ * Plain JSON is the runtime's default; form bodies get theirs from `fetch`, and a multipart
+ * type must come from `fetch` too, because only it knows the boundary. A wildcard such as
+ * `image/*` names no type, so the body's own (a Blob's `type`) is left to apply.
+ */
+function bodyContentType(body: Body): string | undefined {
+  if (body.kind === 'form' || body.kind === 'multipart' || body.contentType.includes('*')) return undefined;
+  if (body.kind === 'json' && /^application\/json$/i.test(body.contentType)) return undefined;
+  return body.contentType;
+}
 
 function operation(
   op: Operation,
@@ -82,6 +94,7 @@ function operation(
   const styleList = Object.keys(styles)
     .sort()
     .map((name) => `${JSON.stringify(name)}: '${styles[name]}'`);
+  const contentType = op.body && bodyContentType(op.body);
   const hasArgs = fields.length > 0;
   const signature = hasArgs
     ? `args: ${argsName}${anyRequired ? '' : ' = {}'}, init?: $rt.RequestOptions`
@@ -91,6 +104,7 @@ function operation(
     `method: '${op.method.toUpperCase()}'`,
     `path: ${JSON.stringify(op.path)}`,
     op.body && `body: '${op.body.kind}'`,
+    contentType && `contentType: ${JSON.stringify(contentType)}`,
     styleList.length && `styles: { ${styleList.join(', ')} }`,
     op.security &&
       `auth: [${op.security.map((names) => `[${names.map((name) => schemes.get(name)).join(', ')}]`).join(', ')}]`,

@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: { title: Body types, version: "1" }
+paths:
+  /json:
+    post:
+      operationId: sendJson
+      requestBody:
+        content:
+          application/json: { schema: { type: object } }
+      responses: { "204": { description: ok } }
+  /patch:
+    patch:
+      operationId: mergePatch
+      requestBody:
+        content:
+          application/merge-patch+json: { schema: { type: object } }
+      responses: { "204": { description: ok } }
+  /csv:
+    post:
+      operationId: uploadCsv
+      requestBody:
+        content:
+          text/csv: { schema: { type: string } }
+      responses: { "204": { description: ok } }
+  /raw:
+    put:
+      operationId: uploadRaw
+      requestBody:
+        content:
+          application/octet-stream: { schema: { type: string, format: binary } }
+      responses: { "204": { description: ok } }
+  /image:
+    put:
+      operationId: uploadImage
+      requestBody:
+        content:
+          image/*: { schema: { type: string, format: binary } }
+      responses: { "204": { description: ok } }
