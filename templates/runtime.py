@@ -242,7 +242,7 @@ def _parse(op: Operation, response: httpx.Response) -> Any:
 
 
 class _Events:
-    """Reads server-sent events one line at a time."""
+    """Reads server-sent events one line at a time. Feed it an empty line at the end, for an event the stream ends on."""
 
     def __init__(self, op: Operation, response: httpx.Response) -> None:
         self.kind, self.tp = _match(op, response)
@@ -311,6 +311,7 @@ class BaseClient:
             events = _Events(op, response)
             for line in response.iter_lines():
                 yield from events.feed(line)
+            yield from events.feed("")
 
 
 class AsyncBaseClient:
@@ -362,3 +363,5 @@ class AsyncBaseClient:
             async for line in response.aiter_lines():
                 for event in events.feed(line):
                     yield event
+            for event in events.feed(""):
+                yield event
