@@ -1,7 +1,7 @@
 import type { Dirent } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, extname, join, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export interface CallSite {
@@ -15,8 +15,34 @@ const EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs'
 /** The files TypeScript itself can read. The rest (.vue, .svelte, .astro) are always searched as text. */
 const TS_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']);
 const MAX_BYTES = 1_000_000;
-/** What the query plugin derives from an operation called `x`: `xQuery`, `xMutation` and so on. */
-const DERIVED = ['', 'Query', 'InfiniteQuery', 'Mutation', 'QueryKey'];
+/**
+ * What the query and pages plugins derive from an operation called `x` (`xQuery`, `xPages`…),
+ * and the generated module each is declared in. A name already taken there gets a number: `xQuery2`.
+ */
+const DERIVED: Record<string, string> = {
+  Query: 'queries',
+  InfiniteQuery: 'queries',
+  Mutation: 'queries',
+  QueryKey: 'queries',
+  Pages: 'pages',
+  Items: 'pages',
+};
+const DERIVED_MODULES = new Set(Object.values(DERIVED));
+
+/**
+ * The operation in `operations` that a generated name is, or is derived from.
+ * `module` is the generated file that declares it, without its extension.
+ * A derived name only counts where its plugin declares it, so an operation
+ * that happens to be called `xItems` is not taken for `x`'s item iterator.
+ */
+function operationFor(name: string, module: string, operations: Set<string>): string | undefined {
+  if (operations.has(name) && !DERIVED_MODULES.has(module)) return name;
+  for (const operation of operations) {
+    if (!name.startsWith(operation)) continue;
+    if (DERIVED[name.slice(operation.length).replace(/\d+$/, '')] === module) return operation;
+  }
+  return undefined;
+}
 
 async function listFiles(root: string, ignore: string[]): Promise<string[]> {
   const ignored = new Set(ignore.map((path) => resolve(path)));
@@ -47,7 +73,10 @@ async function searchText(files: string[], symbols: string[]): Promise<Map<strin
   const found = new Map<string, CallSite[]>();
   if (!symbols.length || !files.length) return found;
   const escaped = symbols.map((symbol) => symbol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const pattern = new RegExp(`(?<![\\w$])(${escaped.join('|')})(${DERIVED.slice(1).join('|')})?(?![\\w$])`, 'g');
+  const pattern = new RegExp(
+    `(?<![\\w$])(${escaped.join('|')})(?:(?:${Object.keys(DERIVED).join('|')})\\d*)?(?![\\w$])`,
+    'g',
+  );
   for (const file of files) {
     const lines = (await readFile(file, 'utf8')).split('\n');
     lines.forEach((text, index) => {
@@ -101,7 +130,7 @@ export interface Usages {
  * With TypeScript installed this follows the symbols themselves: renamed imports,
  * `import * as api` and re-exports are found, and comments or unrelated symbols
  * with the same name are not. Uses of what the query plugin derives from an
- * operation (`xQuery`, `xMutation`…) count as uses of the operation.
+ * operation (`xQuery`, `xMutation`…) and the pages plugin (`xPages`, `xItems`) count as uses of the operation.
  * `output` is the directory kiln generates into.
  */
 export async function findUsages(
@@ -115,10 +144,7 @@ export async function findUsages(
   if (!ts) return { sites: await searchText(files, operations), exact: false };
 
   const generated = resolve(output) + sep;
-  const operationOf = new Map<string, string>();
-  for (const suffix of DERIVED)
-    for (const operation of operations)
-      if (!operationOf.has(operation + suffix)) operationOf.set(operation + suffix, operation);
+  const wantedOperations = new Set(operations);
 
   let options: import('typescript').CompilerOptions = {};
   const configPath = ts.findConfigFile(resolve(root), ts.sys.fileExists);
@@ -156,13 +182,12 @@ export async function findUsages(
           ? checker.getShorthandAssignmentValueSymbol(node.parent)
           : checker.getSymbolAtLocation(node);
         if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
-        const operation = symbol && operationOf.get(symbol.name);
-        if (
-          operation &&
-          symbol!.declarations?.some((declaration) =>
-            resolve(declaration.getSourceFile().fileName).startsWith(generated),
-          )
-        ) {
+        const operation = symbol?.declarations
+          ?.map((declaration) => resolve(declaration.getSourceFile().fileName))
+          .filter((declared) => declared.startsWith(generated))
+          .map((declared) => operationFor(symbol.name, basename(declared, extname(declared)), wantedOperations))
+          .find(Boolean);
+        if (operation) {
           const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line;
           lines ??= source.text.split('\n');
           add(sites, operation, { file, line: line + 1, text: (lines[line] ?? '').trim() });

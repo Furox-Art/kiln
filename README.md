@@ -95,7 +95,7 @@ Call sites to check for listPets (2):
   src/page.ts:4  export const all = () => listPets({ query: { limit: 10 } });
 ```
 
-With TypeScript installed in your project, call sites are found by symbol, not by text: renamed imports, `import * as api`, re-exports and the generated query options are followed, and comments or unrelated functions with the same name are left out. Without it, or in `.vue`, `.svelte` and `.astro` files, it is a text search.
+With TypeScript installed in your project, call sites are found by symbol, not by text: renamed imports, `import * as api`, re-exports, the generated query options and the page iterators are followed, and comments or unrelated functions with the same name are left out. Without it, or in `.vue`, `.svelte` and `.astro` files, it is a text search.
 
 Changes are judged from the caller's side, so direction matters: a new enum value is safe in a request and a warning in a response; a property becoming optional is safe in a request and breaking in a response.
 
