@@ -210,3 +210,76 @@ test('call sites of broken operations are found and reported', async () => {
   assert.match(report, /^\d+ breaking, 0 warning, 0 info/);
   assert.match(report, /Call sites to check for getPet \(2\):\n {2}page\.ts:1 /);
 });
+
+/** An API whose `Item` is `Base` and one of two shapes, which cannot be merged into one object. */
+const mixed = (): Doc => ({
+  openapi: '3.1.0',
+  info: { title: 'Mixed', version: '1' },
+  paths: {
+    '/item': {
+      get: {
+        operationId: 'getItem',
+        responses: {
+          200: {
+            description: 'ok',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/Item' } } },
+          },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      Base: {
+        type: 'object',
+        required: ['id', 'name'],
+        properties: { id: { type: 'integer' }, name: { type: 'string' } },
+      },
+      Item: {
+        allOf: [
+          { $ref: '#/components/schemas/Base' },
+          {
+            oneOf: [
+              { type: 'object', required: ['size'], properties: { size: { type: 'integer' } } },
+              { type: 'object', required: ['color'], properties: { color: { type: 'string' } } },
+            ],
+          },
+        ],
+      },
+    },
+  },
+});
+const mixedChanges = (edit: (doc: Doc) => void): Change[] => {
+  const doc = mixed();
+  edit(doc);
+  return diffModels(parseSpec(mixed()), parseSpec(doc));
+};
+
+test('changes inside an intersection that cannot be merged are reported part by part', () => {
+  assert.deepEqual(
+    mixedChanges(() => {}),
+    [],
+  );
+  has(
+    mixedChanges((doc) => delete doc.components.schemas.Base.properties.name),
+    'breaking',
+    'getItem',
+    /response 200 → name: property removed/,
+  );
+  has(
+    mixedChanges((doc) => {
+      doc.components.schemas.Item.allOf[1].oneOf[0].properties.size = { type: 'string' };
+    }),
+    'breaking',
+    'getItem',
+    /response 200 → size: type changed: integer → string/,
+  );
+  has(
+    mixedChanges((doc) =>
+      doc.components.schemas.Item.allOf.push({ type: 'object', properties: { tag: { type: 'string' } } }),
+    ),
+    'warning',
+    'getItem',
+    /response 200: part added: object/,
+  );
+});
