@@ -156,7 +156,6 @@ const cat = { id: 1, name: 'Tom', kind: 'cat', status: 'available', tag: null, i
 const seen: Seen[] = [];
 let server: Server;
 let first: GenerateResult;
-/** The generated client is plain TypeScript that Node can import directly. */
 let api: any;
 let drift: any;
 

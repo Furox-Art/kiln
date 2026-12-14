@@ -57,7 +57,6 @@ export interface ResultEvent {
   body: unknown;
 }
 
-/** Optional settings also take `undefined`, so `{ signal }` type-checks under exactOptionalPropertyTypes. */
 export interface ClientConfig {
   baseUrl: string;
   fetch?: typeof fetch | undefined;

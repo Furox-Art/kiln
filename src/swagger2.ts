@@ -1,4 +1,3 @@
-/** Raw Swagger is untyped input. */
 type Raw = any;
 
 const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch'];

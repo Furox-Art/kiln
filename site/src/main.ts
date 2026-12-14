@@ -30,7 +30,6 @@ async function copy(button: HTMLElement, text: string): Promise<void> {
   }, 1600);
 }
 
-/** The install command, in the package manager the visitor picked. Every copy of it on the page follows. */
 const commands: Record<string, string> = {
   npm: 'npm i -D @dan.farr/kiln',
   pnpm: 'pnpm add -D @dan.farr/kiln',

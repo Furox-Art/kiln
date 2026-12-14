@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve as resolvePath } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
-/** Raw OpenAPI is untyped input. */
 type Raw = any;
 
 const isUrl = (value: string) => /^https?:\/\//i.test(value);
