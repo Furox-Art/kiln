@@ -18,4 +18,4 @@
 - Never turn a removed comment into TSDoc to keep it. Delete it.
 - Allowed exceptions are tool directives only: `// @ts-expect-error`, `// @ts-ignore`, `// biome-ignore <rule>: <reason>`, `/// <reference>`, and a `#!` shebang.
 - Strings the generators emit into generated code are output, not comments, and are not covered by this rule.
-- `node scripts/check-comments.ts` checks this. It runs in `npm run lint`, the `pre-commit` hook and CI. `--fix` deletes the TypeScript comments it reports.
+- `node scripts/check-comments.ts` checks this. It runs in `npm run lint`, the `pre-commit` hook and CI. `npm run fix` deletes the TypeScript comments it reports.

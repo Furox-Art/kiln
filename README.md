@@ -384,11 +384,11 @@ npm run lint
 npm run fix
 ```
 
-`npm run lint` reports and changes nothing. `npm run fix` reformats and applies the safe fixes. `npm install` turns on a `pre-commit` hook that checks the staged files, and CI runs `biome ci` on every pull request.
+`npm run lint` reports and changes nothing. `npm run fix` deletes comments that are not TSDoc, then reformats and applies the safe fixes. `npm install` turns on a `pre-commit` hook that checks the staged files, and CI runs `biome ci` on every pull request.
 
 ### Comments
 
-The only comments allowed are [TSDoc](https://tsdoc.org/) blocks of several lines, directly above a top-level declaration or a member of one, saying what it is or does. One-line `/** ... */` blocks, file headers, notes on why the code is written a certain way, line comments, plain block comments, and comments in the Python, shell, CSS and HTML files are not. The exceptions are the directives tools read: `// @ts-expect-error`, `// @ts-ignore`, `// biome-ignore` and `/// <reference>`. `scripts/check-comments.ts` enforces this as part of `npm run lint`, the `pre-commit` hook and CI, and `node scripts/check-comments.ts --fix` deletes what it reports in TypeScript files.
+The only comments allowed are [TSDoc](https://tsdoc.org/) blocks of several lines, directly above a top-level declaration or a member of one, saying what it is or does. One-line `/** ... */` blocks, file headers, notes on why the code is written a certain way, line comments, plain block comments, and comments in the Python, shell, CSS and HTML files are not. The exceptions are the directives tools read: `// @ts-expect-error`, `// @ts-ignore`, `// biome-ignore` and `/// <reference>`. `scripts/check-comments.ts` enforces this as part of `npm run lint`, the `pre-commit` hook and CI, and `npm run fix` deletes what it reports in TypeScript files.
 
 ### Commit messages
 
