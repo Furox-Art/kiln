@@ -16,7 +16,6 @@ import type {
 import { camel, pascal, RESERVED_TYPES, RUNTIME_EXPORTS, unique } from './naming.ts';
 import { convertSwagger2 } from './swagger2.ts';
 
-/** Raw OpenAPI is untyped input, so `any` is contained to this file. */
 type Raw = Record<string, any>;
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'head', 'options'];

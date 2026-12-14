@@ -8,7 +8,6 @@ const out = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'result-listen
 let api: any;
 let watch: any;
 
-/** Every answer drifts from the spec: `id` should be an integer and `name` is missing. */
 const fetch = async () =>
   new Response(JSON.stringify({ id: 'x', kind: 'cat' }), { headers: { 'content-type': 'application/json' } });
 const call = (target = api) => target.getPet({ path: { petId: 1 } });

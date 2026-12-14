@@ -20,7 +20,6 @@ await generate(
   { cwd: root },
 );
 
-/** The generated client is plain TypeScript that Node imports directly. */
 const api: any = await import(pathToFileURL(join(out, 'index.ts')).href);
 const drift: any = await import(pathToFileURL(join(out, 'drift.ts')).href);
 
@@ -69,7 +68,6 @@ for (const [name, call, pick] of calls) {
 }
 console.log(`\n${calls.length} live calls, ${driftCount} with drift reported.`);
 
-/** Zod schemas against live data. */
 const schemas: any = await import(pathToFileURL(join(out, 'zod.ts')).href);
 const live: Array<[string, any]> = [
   ['FullRepository', (await api.reposGet({ path: { owner: 'octocat', repo: 'Hello-World' } })).data],
@@ -87,7 +85,6 @@ for (const [name, value] of live) {
   );
 }
 
-/** Generated infinite query options driving a real TanStack QueryClient against live pages. */
 const queries: any = await import(pathToFileURL(join(out, 'queries.ts')).href);
 const queryClient = new QueryClient();
 const pages = await queryClient.fetchInfiniteQuery({

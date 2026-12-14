@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { type Change, diffModels, findCallSites, formatChanges, loadSpec, parseSpec } from '../src/index.ts';
 
-/** Raw OpenAPI is untyped, and the tests edit it freely. */
 type Doc = any;
 
 const raw = await loadSpec('test/fixtures/petshop.yaml');
@@ -90,10 +89,6 @@ test('restructuring a schema without changing its shape is not a change', () => 
   assert.deepEqual(changes, []);
 });
 
-/**
- * Reduced from GitHub's `agentAutomationsListAvailableRepoAutomationTriggers`: a union whose variants are all
- * inline objects, so they cannot be told apart by name.
- */
 const triggers = (): Doc => {
   const text = {
     type: 'object',

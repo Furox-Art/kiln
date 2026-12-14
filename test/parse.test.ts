@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type ApiModel, bundle, loadSpec, parseSpec, printType } from '../src/index.ts';
 
-/** Raw OpenAPI is untyped, and one test reorders it. */
 const rawPetshop: any = await loadSpec('test/fixtures/petshop.yaml');
 const petshop = parseSpec(rawPetshop);
 const typeOf = (model: ApiModel, name: string) => {
