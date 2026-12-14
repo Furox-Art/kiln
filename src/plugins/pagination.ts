@@ -34,7 +34,9 @@ export const access = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? `.${n
 export function pagination(op: Operation, schemas: Schemas): Pagination | undefined {
   const successes = op.responses.filter((response) => /^2/.test(response.status));
   const success = successes.length === 1 && successes[0]!.kind === 'json' ? successes[0] : undefined;
-  if (!success?.schema) return undefined;
+  if (!success?.schema) {
+    return undefined;
+  }
   const body = resolve(success.schema, schemas).node;
   const kindOf = (prop: Property | undefined) => (prop ? resolve(prop.schema, schemas).node.kind : undefined);
   const query = (name: string, kind: string) => {
@@ -45,8 +47,9 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
 
   let list: string | undefined;
   let listProp: Property | undefined;
-  if (body.kind === 'array') list = 'lastPage';
-  else {
+  if (body.kind === 'array') {
+    list = 'lastPage';
+  } else {
     listProp = LIST_PROPS.map((name) => props.get(name)).find((prop) => kindOf(prop) === 'array');
     if (listProp) {
       const safe = listProp.required && !resolve(listProp.schema, schemas).nullable;
@@ -73,9 +76,11 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
 
   for (const param of CURSOR_PARAMS) {
     const kind = query(param, 'string') ? 'string' : query(param, 'number') ? 'number' : undefined;
-    if (!kind) continue;
+    if (!kind) {
+      continue;
+    }
     const next = NEXT_PROPS.map((name) => props.get(name)).find((prop) => kindOf(prop) === kind);
-    if (next)
+    if (next) {
       return {
         param,
         type: `${kind} | undefined`,
@@ -83,6 +88,7 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
         next: `lastPage${access(next.name)} ?? undefined`,
         ...found,
       };
+    }
   }
 
   if (list && query('page', 'number')) {

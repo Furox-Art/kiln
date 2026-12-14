@@ -21,7 +21,9 @@ export function brokenOperations(changes: Change[]): string[] {
 }
 
 export function formatChanges(changes: Change[], sites?: Map<string, CallSite[]>, cwd = process.cwd()): string {
-  if (!changes.length) return 'No API changes.';
+  if (!changes.length) {
+    return 'No API changes.';
+  }
   const lines = [summarize(changes), ''];
   for (const change of changes) {
     lines.push(`  ${LABEL[change.level]}  ${change.operation}  ${change.where}: ${change.message}`);
@@ -29,15 +31,21 @@ export function formatChanges(changes: Change[], sites?: Map<string, CallSite[]>
   if (sites) {
     const broken = brokenOperations(changes);
     const used = broken.filter((name) => sites.get(name)?.length);
-    if (broken.length) lines.push('');
-    if (broken.length && !used.length) lines.push('No call sites found for the broken operations.');
+    if (broken.length) {
+      lines.push('');
+    }
+    if (broken.length && !used.length) {
+      lines.push('No call sites found for the broken operations.');
+    }
     for (const name of used) {
       const list = sites.get(name)!;
       lines.push(`Call sites to check for ${name} (${list.length}):`);
       for (const site of list.slice(0, MAX_SITES)) {
         lines.push(`  ${relative(cwd, site.file)}:${site.line}  ${site.text.slice(0, 100)}`);
       }
-      if (list.length > MAX_SITES) lines.push(`  …and ${list.length - MAX_SITES} more`);
+      if (list.length > MAX_SITES) {
+        lines.push(`  …and ${list.length - MAX_SITES} more`);
+      }
     }
   }
   return lines.join('\n');

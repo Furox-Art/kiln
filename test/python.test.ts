@@ -213,7 +213,9 @@ before(async () => {
 
   server = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
-    for await (const chunk of req) chunks.push(chunk as Buffer);
+    for await (const chunk of req) {
+      chunks.push(chunk as Buffer);
+    }
     const body = Buffer.concat(chunks).toString('latin1');
     seen.push({ method: req.method!, url: req.url!, headers: req.headers, body });
     const json = (status: number, data: unknown) => {

@@ -47,12 +47,16 @@ export async function loadConfig(cwd: string, file?: string): Promise<Partial<Co
   for (const candidate of file ? [file] : DEFAULT_FILES) {
     const full = resolve(cwd, candidate);
     if (!existsSync(full)) {
-      if (file) throw new Error(`Config file not found: ${full}`);
+      if (file) {
+        throw new Error(`Config file not found: ${full}`);
+      }
       continue;
     }
     const loaded = await import(pathToFileURL(full).href);
     const config = loaded.default ?? loaded;
-    if (!config || typeof config !== 'object') throw new Error(`${candidate} must export a config object by default.`);
+    if (!config || typeof config !== 'object') {
+      throw new Error(`${candidate} must export a config object by default.`);
+    }
     return config as Partial<Config>;
   }
   return undefined;

@@ -8,14 +8,22 @@ export function walkSchema(node: SchemaNode, visit: (node: SchemaNode) => void):
       walkSchema(node.items, visit);
       break;
     case 'object':
-      for (const prop of node.properties) walkSchema(prop.schema, visit);
-      if (node.additional) walkSchema(node.additional, visit);
+      for (const prop of node.properties) {
+        walkSchema(prop.schema, visit);
+      }
+      if (node.additional) {
+        walkSchema(node.additional, visit);
+      }
       break;
     case 'union':
-      for (const variant of node.variants) walkSchema(variant, visit);
+      for (const variant of node.variants) {
+        walkSchema(variant, visit);
+      }
       break;
     case 'intersection':
-      for (const part of node.parts) walkSchema(part, visit);
+      for (const part of node.parts) {
+        walkSchema(part, visit);
+      }
       break;
     default:
       break;
@@ -32,8 +40,12 @@ export function writableNames(model: ApiModel): Map<string, string> {
     const refs = new Set<string>();
     let own = false;
     walkSchema(schema, (node) => {
-      if (node.kind === 'ref') refs.add(node.name);
-      if (node.kind === 'object' && node.properties.some((prop) => prop.readOnly || prop.writeOnly)) own = true;
+      if (node.kind === 'ref') {
+        refs.add(node.name);
+      }
+      if (node.kind === 'object' && node.properties.some((prop) => prop.readOnly || prop.writeOnly)) {
+        own = true;
+      }
     });
     return { name, refs, own };
   });
@@ -42,7 +54,9 @@ export function writableNames(model: ApiModel): Map<string, string> {
   for (let changed = marked.size > 0; changed; ) {
     changed = false;
     for (const entry of info) {
-      if (marked.has(entry.name) || ![...entry.refs].some((ref) => marked.has(ref))) continue;
+      if (marked.has(entry.name) || ![...entry.refs].some((ref) => marked.has(ref))) {
+        continue;
+      }
       marked.add(entry.name);
       changed = true;
     }
@@ -50,6 +64,8 @@ export function writableNames(model: ApiModel): Map<string, string> {
 
   const used = new Set(model.schemas.map((entry) => entry.name));
   const names = new Map<string, string>();
-  for (const name of [...marked].sort()) names.set(name, unique(`${name}Writable`, used));
+  for (const name of [...marked].sort()) {
+    names.set(name, unique(`${name}Writable`, used));
+  }
   return names;
 }

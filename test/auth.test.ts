@@ -117,8 +117,9 @@ test('Swagger 2.0 security definitions work the same way', async () => {
 test('the scheme names are typed, and a spec with no schemes generates nothing for auth', async () => {
   const text = await readFile(join(out, 'client.ts'), 'utf8');
   assert.match(text, /export type Auth = \{/);
-  for (const name of ['bearer', 'basic', 'key', 'queryKey', 'session', 'oauth'])
+  for (const name of ['bearer', 'basic', 'key', 'queryKey', 'session', 'oauth']) {
     assert.match(text, new RegExp(`\\n  ${name}\\?: `));
+  }
   assert.doesNotMatch(text, /\n {2}mtls\?: /);
 
   const plain = join(here, '.tmp', 'auth-none');

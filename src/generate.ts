@@ -96,7 +96,9 @@ export async function generate(config: Config, options: GenerateOptions = {}): P
   let previous: Snapshot | undefined;
   try {
     const parsed = JSON.parse((await readText(join(output, SNAPSHOT))) ?? 'null');
-    if (parsed?.version === 1 && Array.isArray(parsed.files) && parsed.model) previous = parsed;
+    if (parsed?.version === 1 && Array.isArray(parsed.files) && parsed.model) {
+      previous = parsed;
+    }
   } catch {}
 
   const snapshot: Snapshot = { version: 1, files: [...files.keys()].sort(), model };
@@ -119,17 +121,25 @@ export async function generate(config: Config, options: GenerateOptions = {}): P
       continue;
     }
     result.written.push(path);
-    if (options.check) continue;
+    if (options.check) {
+      continue;
+    }
     await mkdir(dirname(full), { recursive: true });
     await writeFile(full, content);
   }
 
   for (const path of previous?.files ?? []) {
     const safe = normalize(path).replace(/\\/g, '/');
-    if (files.has(safe) || isAbsolute(safe) || safe.startsWith('..')) continue;
-    if ((await readText(join(output, safe))) === undefined) continue;
+    if (files.has(safe) || isAbsolute(safe) || safe.startsWith('..')) {
+      continue;
+    }
+    if ((await readText(join(output, safe))) === undefined) {
+      continue;
+    }
     result.removed.push(safe);
-    if (!options.check) await rm(join(output, safe), { force: true });
+    if (!options.check) {
+      await rm(join(output, safe), { force: true });
+    }
   }
 
   return result;

@@ -67,7 +67,9 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
         of: node.variants.map((variant) => {
           const tags =
             variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
-          if (!tags?.length) return inner(variant);
+          if (!tags?.length) {
+            return inner(variant);
+          }
           const property = node.discriminator!.property;
           const tag = { t: 'object', props: { [property]: { t: 'enum', v: tags } }, req: [property], extra: false };
           return { t: 'all', of: [inner(variant), tag] };

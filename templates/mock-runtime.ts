@@ -90,7 +90,9 @@ const named = new Map<string, string>();
 
 function byName(hint: string): string {
   const cached = named.get(hint);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    return cached;
+  }
   const key = hint
     .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
     .toLowerCase()
@@ -119,8 +121,12 @@ export function example(node: DriftNode, schemas: Record<string, DriftNode>): un
     switch (current.t) {
       case 'ref': {
         const target = schemas[current.name];
-        if (!target) return {};
-        if (stack.includes(current.name)) return CUT;
+        if (!target) {
+          return {};
+        }
+        if (stack.includes(current.name)) {
+          return CUT;
+        }
         return build(target, [...stack, current.name], hint);
       }
       case 'any':
@@ -136,7 +142,9 @@ export function example(node: DriftNode, schemas: Record<string, DriftNode>): un
       case 'enum':
         return current.v[0] ?? null;
       case 'array': {
-        if (spent > BUDGET) return [];
+        if (spent > BUDGET) {
+          return [];
+        }
         const item = build(current.items, stack, hint);
         return item === CUT ? [] : [item];
       }
@@ -144,23 +152,32 @@ export function example(node: DriftNode, schemas: Record<string, DriftNode>): un
         const out: Record<string, unknown> = {};
         for (const [key, prop] of Object.entries(current.props)) {
           const required = current.req.includes(key);
-          if (!required && spent > BUDGET) continue;
+          if (!required && spent > BUDGET) {
+            continue;
+          }
           const value = build(prop, stack, key);
-          if (value !== CUT) out[key] = value;
-          else if (required) return CUT;
+          if (value !== CUT) {
+            out[key] = value;
+          } else if (required) {
+            return CUT;
+          }
         }
         return out;
       }
       case 'union': {
         for (const variant of current.of) {
           const value = build(variant, stack, hint);
-          if (value !== CUT) return value;
+          if (value !== CUT) {
+            return value;
+          }
         }
         return CUT;
       }
       case 'all': {
         const parts = current.of.map((part) => build(part, stack, hint));
-        if (parts.includes(CUT)) return CUT;
+        if (parts.includes(CUT)) {
+          return CUT;
+        }
         const isRecord = (value: unknown) => typeof value === 'object' && value !== null && !Array.isArray(value);
         return parts.every(isRecord) ? Object.assign({}, ...parts) : parts[0];
       }
@@ -178,13 +195,16 @@ function readBody(body: unknown): unknown {
       return body;
     }
   }
-  if (body instanceof URLSearchParams || body instanceof FormData) return Object.fromEntries(body.entries());
+  if (body instanceof URLSearchParams || body instanceof FormData) {
+    return Object.fromEntries(body.entries());
+  }
   return body;
 }
 
 function respond(kind: string, status: number, body: unknown, headers: Record<string, string> = {}): Response {
-  if (kind === 'empty' || status === 204 || status === 205 || status === 304)
+  if (kind === 'empty' || status === 204 || status === 205 || status === 304) {
     return new Response(null, { status, headers });
+  }
   if (kind === 'json') {
     return new Response(JSON.stringify(body ?? null), {
       status,
@@ -228,13 +248,17 @@ export function createMockFetch(
       const pattern = route.path
         .split(/(\{[^}]+\})/)
         .map((part) => {
-          if (!part.startsWith('{')) return escapeRegExp(part);
+          if (!part.startsWith('{')) {
+            return escapeRegExp(part);
+          }
           names.push(part.slice(1, -1));
           return '([^/]+)';
         })
         .join('');
       const isRoot = route.path === '/';
-      if (base !== undefined) return { route, names, isRoot, regex: new RegExp(`^${base}${isRoot ? '' : pattern}/?$`) };
+      if (base !== undefined) {
+        return { route, names, isRoot, regex: new RegExp(`^${base}${isRoot ? '' : pattern}/?$`) };
+      }
       return { route, names, isRoot, regex: isRoot ? /^/ : new RegExp(`${pattern}/?$`) };
     })
     .sort(
@@ -250,9 +274,13 @@ export function createMockFetch(
     const url = new URL(raw, 'http://mock.local');
     const method = (init?.method ?? (input as { method?: string }).method ?? 'GET').toUpperCase();
     for (const { route, names, regex } of table) {
-      if (route.method !== method) continue;
+      if (route.method !== method) {
+        continue;
+      }
       const match = regex.exec(url.pathname);
-      if (!match) continue;
+      if (!match) {
+        continue;
+      }
       const params = Object.fromEntries(names.map((name, i) => [name, decodeURIComponent(match[i + 1]!)]));
       const reply = await overrides[route.id]?.({ id: route.id, method, url, params, body: readBody(init?.body) });
       if (reply) {

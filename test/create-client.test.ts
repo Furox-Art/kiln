@@ -77,7 +77,9 @@ test('a client reports results to its own onResult, and its configuration reache
     onResult: (event: any) => results.push(`${event.op.id} ${event.status}`),
   };
   await api.createClient(config).getNamed({ path: { id: 1 } });
-  for await (const _ of walk.listPeopleItems({}, { client: config })) void _;
+  for await (const _ of walk.listPeopleItems({}, { client: config })) {
+    void _;
+  }
   assert.deepEqual(results, ['getNamed 200', 'listPeople 200']);
   assert.deepEqual(a.seen, ['a http://a.test/named/1 -', 'a http://a.test/people -']);
 });

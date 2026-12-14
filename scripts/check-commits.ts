@@ -10,7 +10,9 @@ function git(...args: string[]): string {
 
 function report(label: string, message: string, problems: string[]): void {
   console.error(`${label}\n  ${message.split('\n')[0]}`);
-  for (const problem of problems) console.error(`  - ${problem}`);
+  for (const problem of problems) {
+    console.error(`  - ${problem}`);
+  }
 }
 
 const args = process.argv.slice(2);
@@ -21,7 +23,9 @@ if (args[0] === '--range' && args[1] && args.length === 2) {
   for (const commit of commits) {
     const message = git('show', '--no-patch', '--format=%B', commit);
     const problems = checkCommitMessage(message);
-    if (problems.length === 0) continue;
+    if (problems.length === 0) {
+      continue;
+    }
     failed++;
     report(`Commit ${commit.slice(0, 7)} does not follow Conventional Commits:`, message, problems);
   }

@@ -21,8 +21,12 @@ export function jsdoc(lines: Array<string | undefined | false>, indent = ''): st
     .filter((line): line is string => Boolean(line))
     .flatMap((line) => line.split('\n'))
     .map((line) => line.replace(/\*\//g, '*\\/').trimEnd());
-  if (!text.length) return '';
-  if (text.length === 1) return `${indent}/** ${text[0]} */\n`;
+  if (!text.length) {
+    return '';
+  }
+  if (text.length === 1) {
+    return `${indent}/** ${text[0]} */\n`;
+  }
   return `${indent}/**\n${text.map((line) => `${indent} *${line ? ` ${line}` : ''}`).join('\n')}\n${indent} */\n`;
 }
 
@@ -38,7 +42,9 @@ const literal = (value: unknown): string => JSON.stringify(value);
  */
 export function printType(node: SchemaNode, indent = '', options: PrintOptions = {}): string {
   const type = core(node, indent, options);
-  if (!node.nullable || type === 'null' || type === 'unknown') return type;
+  if (!node.nullable || type === 'null' || type === 'unknown') {
+    return type;
+  }
   return type === 'never' ? 'null' : `${type} | null`;
 }
 
@@ -74,7 +80,9 @@ function core(node: SchemaNode, indent: string, options: PrintOptions): string {
         const doc = jsdoc([prop.schema.description, prop.schema.deprecated && '@deprecated'], inner);
         return `${doc}${inner}${propKey(prop.name)}${prop.required ? '' : '?'}: ${printType(prop.schema, inner, options)};`;
       });
-      if (node.additional) lines.push(`${inner}[key: string]: unknown;`);
+      if (node.additional) {
+        lines.push(`${inner}[key: string]: unknown;`);
+      }
       return `{\n${lines.join('\n')}\n${indent}}`;
     }
     case 'union': {
@@ -82,7 +90,9 @@ function core(node: SchemaNode, indent: string, options: PrintOptions): string {
         const type = printType(variant, indent, options);
         const tags =
           variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
-        if (!tags?.length) return type;
+        if (!tags?.length) {
+          return type;
+        }
         return `(${type} & { ${propKey(node.discriminator!.property)}: ${tags.map(literal).join(' | ')} })`;
       });
       return [...new Set(parts)].join(' | ');

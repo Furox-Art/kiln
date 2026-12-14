@@ -18,7 +18,9 @@ test('a plugin run without the plugins it needs fails before anything is written
     [[types(), drift()], /Plugin "drift" needs "client"/],
     [[mocks()], /Plugin "mocks" needs "client", "drift"/],
   ];
-  for (const [plugins, message] of cases) await assert.rejects(run(plugins), message);
+  for (const [plugins, message] of cases) {
+    await assert.rejects(run(plugins), message);
+  }
 });
 
 test('plugins with what they need, in any order, generate as before', async () => {

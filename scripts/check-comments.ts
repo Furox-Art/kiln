@@ -26,7 +26,9 @@ type Comment = { pos: number; end: number; body: string };
 
 function isNested(node: ts.Node): boolean {
   for (let parent = node.parent; parent; parent = parent.parent) {
-    if (ts.isBlock(parent) || ts.isObjectLiteralExpression(parent) || ts.isFunctionLike(parent)) return true;
+    if (ts.isBlock(parent) || ts.isObjectLiteralExpression(parent) || ts.isFunctionLike(parent)) {
+      return true;
+    }
   }
   return false;
 }
@@ -48,17 +50,23 @@ function scriptViolations(file: string, text: string): Comment[] {
     }
   };
   const visit = (node: ts.Node) => {
-    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) {
+      return;
+    }
     const docs = (node as { jsDoc?: ts.JSDoc[] }).jsDoc;
     const last = docs?.[docs.length - 1];
     if (last && DOCUMENTED.has(node.kind) && !isNested(node)) {
       const block = text.slice(last.pos, last.end);
       const gap = text.slice(last.end, node.getStart(source));
-      if (block.includes('\n') && !/\n[ \t]*\n/.test(gap)) tsdoc.add(last.pos);
+      if (block.includes('\n') && !/\n[ \t]*\n/.test(gap)) {
+        tsdoc.add(last.pos);
+      }
     }
     add(ts.getLeadingCommentRanges(text, node.getFullStart()));
     add(ts.getTrailingCommentRanges(text, node.getEnd()));
-    for (const child of node.getChildren(source)) visit(child);
+    for (const child of node.getChildren(source)) {
+      visit(child);
+    }
   };
   visit(source);
   return [...comments.values()].filter((comment) => !tsdoc.has(comment.pos) && !DIRECTIVE.test(comment.body));
@@ -78,9 +86,13 @@ function strip(text: string, comments: Comment[]): string {
     const lineEnd = newline === -1 ? out.length : newline;
     const before = out.slice(lineStart, pos);
     const after = out.slice(end, lineEnd);
-    if (before.trim() === '' && after.trim() === '') out = out.slice(0, lineStart) + out.slice(lineEnd + 1);
-    else if (after.trim() === '') out = out.slice(0, pos).trimEnd() + out.slice(lineEnd);
-    else out = out.slice(0, pos) + out.slice(end).replace(/^[ \t]+/, '');
+    if (before.trim() === '' && after.trim() === '') {
+      out = out.slice(0, lineStart) + out.slice(lineEnd + 1);
+    } else if (after.trim() === '') {
+      out = out.slice(0, pos).trimEnd() + out.slice(lineEnd);
+    } else {
+      out = out.slice(0, pos) + out.slice(end).replace(/^[ \t]+/, '');
+    }
   }
   return out;
 }
@@ -94,9 +106,15 @@ function otherViolations(file: string, text: string): number[] {
   const lines = text.split('\n');
   const at = (pattern: RegExp) =>
     lines.flatMap((line, index) => (pattern.test(line) && !(index === 0 && line.startsWith('#!')) ? [index + 1] : []));
-  if (/\.(py|sh)$/.test(file) || file.startsWith('.githooks/')) return at(/^\s*#/);
-  if (file.endsWith('.css')) return at(/\/\*/);
-  if (file.endsWith('.html')) return at(/<!--/);
+  if (/\.(py|sh)$/.test(file) || file.startsWith('.githooks/')) {
+    return at(/^\s*#/);
+  }
+  if (file.endsWith('.css')) {
+    return at(/\/\*/);
+  }
+  if (file.endsWith('.html')) {
+    return at(/<!--/);
+  }
   return [];
 }
 
@@ -113,20 +131,26 @@ for (const file of files) {
   }
   if (/\.(ts|tsx|mts|cts|js|mjs|cjs)$/.test(file)) {
     const violations = scriptViolations(file, text);
-    if (fix && violations.length > 0) writeFileSync(file, strip(text, violations));
-    else
+    if (fix && violations.length > 0) {
+      writeFileSync(file, strip(text, violations));
+    } else {
       for (const { pos, body } of violations) {
         problems.push(`${file}:${text.slice(0, pos).split('\n').length}  ${body.split('\n')[0]!.slice(0, 80)}`);
       }
+    }
   } else {
-    for (const line of otherViolations(file, text)) problems.push(`${file}:${line}`);
+    for (const line of otherViolations(file, text)) {
+      problems.push(`${file}:${line}`);
+    }
   }
 }
 
 if (problems.length > 0) {
   console.error('Only TSDoc comments are allowed: a block of several lines directly above a top-level declaration');
   console.error('or a member. `npm run fix` deletes the TypeScript ones. Found:');
-  for (const problem of problems) console.error(`  ${problem}`);
+  for (const problem of problems) {
+    console.error(`  ${problem}`);
+  }
   process.exit(1);
 }
 console.log(`${files.length} files hold no comments but TSDoc.`);
