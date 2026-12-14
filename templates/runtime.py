@@ -95,10 +95,16 @@ def _text(value: Any) -> str:
     return str(value)
 
 
-def _pairs(values: Any, styles: Mapping[str, str]) -> list[tuple[str, str]]:
+def _flat(value: Mapping[str, Any]) -> str:
+    """An object as the OpenAPI `simple` and unexploded `form` styles write it: `b,1,c,2`."""
+    return ",".join(part for name, item in value.items() if item is not None for part in (name, _text(item)))
+
+
+def _pairs(values: Any, styles: Mapping[str, str], spread: bool = False) -> list[tuple[str, str]]:
     """
-    Flattens query parameters or form fields. Nested objects always use brackets (`a[b]=1`).
-    Lists repeat the key (`a=1&a=2`) unless the spec asks for another style.
+    Flattens query parameters or form fields. Lists repeat the key (`a=1&a=2`) unless the spec asks for
+    another style. With `spread`, as for query parameters, an object's properties become parameters of
+    their own (`b=1&c=2`). Objects inside them, and in form fields, use brackets (`a[b]=1`).
     """
     out: list[tuple[str, str]] = []
 
@@ -115,11 +121,21 @@ def _pairs(values: Any, styles: Mapping[str, str]) -> list[tuple[str, str]]:
             out.append((key, _text(value)))
 
     for key, value in (_plain(values) or {}).items():
-        separator = _SEPARATORS.get(styles.get(key, ""))
-        if separator and isinstance(value, list):
+        style = styles.get(key, "")
+        separator = _SEPARATORS.get(style)
+        if value is None:
+            continue
+        if style == "json":
+            out.append((key, json.dumps(value, separators=(",", ":"))))
+        elif separator and isinstance(value, list):
             out.append((key, separator.join(_text(item) for item in value)))
+        elif style == "csv" and isinstance(value, dict):
+            out.append((key, _flat(value)))
+        elif spread and not style and isinstance(value, dict):
+            for name, item in value.items():
+                walk(name, item, False)
         else:
-            walk(key, value, styles.get(key) == "deep")
+            walk(key, value, style == "deep")
     return out
 
 
@@ -151,14 +167,15 @@ def _build(
     filled = re.sub(r"\{([^}]+)\}", lambda match: quote(_text((path or {}).get(match.group(1))), safe=""), op.path)
     base = base_url.rstrip("/")
     url = base + ("" if filled == "/" and base else filled)
-    search = urlencode(_pairs(query, op.styles))
+    search = urlencode(_pairs(query, op.styles, spread=True))
     if search:
         url += "?" + search
 
     merged = httpx.Headers(dict(defaults or {}))
     for key, value in (headers or {}).items():
         if value is not None:
-            merged[key] = _text(value)
+            plain = _plain(value)
+            merged[key] = _flat(plain) if isinstance(plain, dict) else _text(plain)
 
     request: dict[str, Any] = {"method": op.method, "url": url, "headers": merged}
     if body is None or op.body is None:

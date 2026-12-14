@@ -307,7 +307,7 @@ Output is deterministic: no timestamps, sorted, and reordering the spec changes 
 - `readOnly` and `writeOnly`: left out of request and response types respectively, through references too.
 - Recursive schemas, `additionalProperties`, odd schema names.
 - JSON, multipart, form, text and binary bodies; server-sent events as a typed async iterator.
-- Query styles: repeated keys, comma, pipe and space separated, and brackets (`filter[status]=x`, `expand[0]=a`), for form bodies too.
+- Parameter styles, as OpenAPI defines them. Query: repeated keys, comma, pipe and space separated; objects as their own properties (`status=x`), comma separated when `explode: false` (`filter=status,x`), or brackets for `deepObject` (`filter[status]=x`); JSON `content` as one JSON value. Headers: objects as `status,x`. Form bodies use brackets for objects (`address[city]=x`).
 
 ## Plugins
 

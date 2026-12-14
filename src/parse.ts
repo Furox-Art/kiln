@@ -7,6 +7,7 @@ import type {
   ObjectNode,
   Operation,
   Param,
+  ParamStyle,
   Property,
   ResponseKind,
   SchemaNode,
@@ -48,6 +49,22 @@ function itemSchema(raw: Raw): unknown {
   if (raw.items === undefined || raw.items === false) return { anyOf: prefix };
   if (raw.items === true) return true;
   return { anyOf: [...prefix, raw.items] };
+}
+
+/**
+ * How a query parameter is written when it is not the OpenAPI default (`form`, exploded). A parameter
+ * given as `content` with a JSON media type is sent as one JSON value.
+ */
+function queryStyle(param: Raw, schema: SchemaNode): ParamStyle | undefined {
+  if (param.schema === undefined) {
+    const media = Object.keys(param.content ?? {})[0];
+    return media && /json/i.test(media) ? 'json' : undefined;
+  }
+  if (param.style === 'deepObject') return 'deep';
+  if (schema.kind === 'array' && param.style === 'pipeDelimited') return 'pipe';
+  if (schema.kind === 'array' && param.style === 'spaceDelimited') return 'space';
+  if (param.explode === false && (param.style === undefined || param.style === 'form')) return 'csv';
+  return undefined;
 }
 
 export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
@@ -423,12 +440,8 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       };
       if (typeof param.description === 'string' && param.description) entry.description = param.description;
       if (param.in === 'query') {
-        if (param.style === 'deepObject') entry.style = 'deep';
-        else if (schema.kind === 'array') {
-          if (param.style === 'pipeDelimited') entry.style = 'pipe';
-          else if (param.style === 'spaceDelimited') entry.style = 'space';
-          else if (param.explode === false) entry.style = 'csv';
-        }
+        const style = queryStyle(param, schema);
+        if (style) entry.style = style;
       }
       params.set(`${param.in}:${param.name}`, entry);
     }

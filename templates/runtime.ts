@@ -4,8 +4,11 @@ export type Ok<S extends number, D> = { ok: true; status: S; data: D; response: 
 export type Err<S extends number, E> = { ok: false; status: S; error: E; response: Response };
 export type Result = Ok<number, unknown> | Err<number, unknown>;
 
-/** deep: `a[b]=1`, `a[0]=1`. csv: `a=1,2`. pipe: `a=1|2`. space: `a=1 2`. */
-export type ParamStyle = 'deep' | 'csv' | 'pipe' | 'space';
+/**
+ * deep: `a[b]=1`, `a[0]=1`. csv: `a=1,2`, or `a=b,1,c,2` for an object. pipe: `a=1|2`. space: `a=1 2`.
+ * json: `a={"b":1}`.
+ */
+export type ParamStyle = 'deep' | 'csv' | 'pipe' | 'space' | 'json';
 export type BodyKind = 'json' | 'multipart' | 'form' | 'text' | 'binary';
 export type ResponseKind = 'json' | 'text' | 'binary' | 'sse' | 'sse-text' | 'empty';
 
@@ -147,11 +150,27 @@ const text = (value: unknown): string =>
       ? JSON.stringify(value)
       : String(value);
 
+/** A plain object: not an array, a date or a file. */
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null &&
+  typeof value === 'object' &&
+  !Array.isArray(value) &&
+  !(value instanceof Date) &&
+  !(value instanceof Blob);
+
+/** An object as the OpenAPI `simple` and unexploded `form` styles write it: `b,1,c,2`. */
+const flat = (value: Record<string, unknown>): string =>
+  Object.entries(value)
+    .filter(([, item]) => item !== undefined && item !== null)
+    .flatMap(([name, item]) => [name, text(item)])
+    .join(',');
+
 /**
- * Flattens query parameters or form fields. Nested objects always use brackets (`a[b]=1`).
- * Arrays repeat the key (`a=1&a=2`) unless the spec asks for another style.
+ * Flattens query parameters or form fields. Arrays repeat the key (`a=1&a=2`) unless the spec asks for
+ * another style. With `spread`, as for query parameters, an object's properties become parameters of their
+ * own (`b=1&c=2`). Objects inside them, and in form fields, use brackets (`a[b]=1`).
  */
-function pairs(input: unknown, styles: Record<string, ParamStyle> = {}): Array<[string, string]> {
+function pairs(input: unknown, styles: Record<string, ParamStyle> = {}, spread = false): Array<[string, string]> {
   const out: Array<[string, string]> = [];
   const walk = (key: string, value: unknown, indexed: boolean): void => {
     if (value === undefined || value === null) return;
@@ -168,9 +187,15 @@ function pairs(input: unknown, styles: Record<string, ParamStyle> = {}): Array<[
     }
   };
   for (const [key, value] of Object.entries((input ?? {}) as Record<string, unknown>)) {
-    const separator = SEPARATORS[styles[key] ?? ''];
-    if (separator && Array.isArray(value)) out.push([key, value.map(String).join(separator)]);
-    else walk(key, value, styles[key] === 'deep');
+    const style = styles[key];
+    const separator = SEPARATORS[style ?? ''];
+    if (value === undefined || value === null) continue;
+    if (style === 'json') out.push([key, JSON.stringify(value)]);
+    else if (separator && Array.isArray(value)) out.push([key, value.map(String).join(separator)]);
+    else if (style === 'csv' && isRecord(value)) out.push([key, flat(value)]);
+    else if (spread && !style && isRecord(value)) {
+      for (const [name, item] of Object.entries(value)) walk(name, item, false);
+    } else walk(key, value, style === 'deep');
   }
   return out;
 }
@@ -286,7 +311,7 @@ async function authorize(
 
 export async function request(op: OperationSpec, args: RequestArgs = {}, init: RequestOptions = {}): Promise<any> {
   const path = op.path.replace(/\{([^}]+)\}/g, (_, name: string) => encodeURIComponent(text(args.path?.[name])));
-  const query = new URLSearchParams(pairs(args.query, op.styles));
+  const query = new URLSearchParams(pairs(args.query, op.styles, true));
   const own = init.client ?? bound ?? config;
   const base = (init.baseUrl ?? own.baseUrl ?? '').replace(/\/$/, '');
 
@@ -295,7 +320,7 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   const search = query.toString();
   const url = base + (path === '/' && base ? '' : path) + (search ? `?${search}` : '');
   for (const [key, value] of Object.entries(args.headers ?? {})) {
-    if (value !== undefined && value !== null) headers.set(key, text(value));
+    if (value !== undefined && value !== null) headers.set(key, isRecord(value) ? flat(value) : text(value));
   }
   for (const [key, value] of Object.entries(init.headers ?? {})) headers.set(key, value);
 
