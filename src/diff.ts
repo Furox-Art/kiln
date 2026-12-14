@@ -93,9 +93,9 @@ function groupByLabel(variants: SchemaNode[]): Map<string, SchemaNode[]> {
 }
 
 /**
- * Decides which variant of a union to compare with which. Variants are matched by their label. Several can share
- * one, because every unnamed object reads `object`: among those, identical variants are paired first and each of
- * the rest goes to the variant it differs least from.
+ * Decides which variant of a union, or part of an intersection, to compare with which. Variants are matched
+ * by their label. Several can share one, because every unnamed object reads `object`: among those, identical
+ * variants are paired first and each of the rest goes to the variant it differs least from.
  */
 function pairVariants(
   before: SchemaNode[],
@@ -188,6 +188,12 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
     return;
   }
 
+  const distance = (before: SchemaNode, after: SchemaNode) => {
+    let count = 0;
+    compare(before, after, dir, loc, path, { ...ctx, seen: new Set(), add: () => void count++ });
+    return count;
+  };
+
   switch (x.kind) {
     case 'number': {
       const next = y as typeof x;
@@ -243,11 +249,6 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
       break;
     }
     case 'union': {
-      const distance = (before: SchemaNode, after: SchemaNode) => {
-        let count = 0;
-        compare(before, after, dir, loc, path, { ...ctx, seen: new Set(), add: () => void count++ });
-        return count;
-      };
       const { pairs, removed, added } = pairVariants(x.variants, (y as typeof x).variants, distance);
       for (const [before, after] of pairs) compare(before, after, dir, loc, path, ctx);
       for (const variant of removed)
@@ -256,9 +257,13 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
         ctx.add(dir === 'response' ? 'warning' : 'info', where, `variant added: ${describe(variant)}`);
       break;
     }
-    case 'intersection':
-      if (describe(x) !== describe(y)) ctx.add('warning', where, `shape changed: ${describe(a)} → ${describe(b)}`);
+    case 'intersection': {
+      const { pairs, removed, added } = pairVariants(x.parts, (y as typeof x).parts, distance);
+      for (const [before, after] of pairs) compare(before, after, dir, loc, path, ctx);
+      for (const part of removed) ctx.add('warning', where, `part removed: ${describe(part)}`);
+      for (const part of added) ctx.add('warning', where, `part added: ${describe(part)}`);
       break;
+    }
     default:
       break;
   }
