@@ -221,40 +221,48 @@ function sniff(response: Response): ResponseKind {
   return 'binary';
 }
 
+/** The data of one server-sent event block, parsed as JSON when `json` is set, or undefined if it has none. */
+function eventData(block: string, json: boolean): { value: unknown } | undefined {
+  const data = block
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('data:'))
+    .map((line) => line.slice(5).replace(/^ /, ''))
+    .join('\n');
+  if (!data) return undefined;
+  if (!json) return { value: data };
+  try {
+    return { value: JSON.parse(data) };
+  } catch {
+    return { value: data };
+  }
+}
+
+/** Reads a server-sent event stream. Leaving the loop early cancels it, which closes the connection. */
 async function* events(response: Response, json: boolean): AsyncGenerator<unknown> {
   if (!response.body) return;
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  let finished = false;
   try {
     for (;;) {
       const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
       for (;;) {
         const boundary = /\r?\n\r?\n/.exec(buffer);
         if (!boundary) break;
-        const block = buffer.slice(0, boundary.index);
+        const event = eventData(buffer.slice(0, boundary.index), json);
         buffer = buffer.slice(boundary.index + boundary[0].length);
-        const data = block
-          .split(/\r?\n/)
-          .filter((line) => line.startsWith('data:'))
-          .map((line) => line.slice(5).replace(/^ /, ''))
-          .join('\n');
-        if (!data) continue;
-        if (!json) {
-          yield data;
-          continue;
-        }
-        let parsed: unknown = data;
-        try {
-          parsed = JSON.parse(data);
-        } catch {}
-        yield parsed;
+        if (event) yield event.value;
       }
+      if (done) break;
     }
+    finished = true;
+    const last = eventData(buffer, json);
+    if (last) yield last.value;
   } finally {
-    reader.releaseLock();
+    if (finished) reader.releaseLock();
+    else await reader.cancel().catch(() => {});
   }
 }
 
