@@ -115,6 +115,8 @@ if (import.meta.env.DEV) enableDriftDetection();
 //   $.secret: returned by the API but not in the spec
 ```
 
+It checks responses from every client, `createClient` ones included, and it works alongside your own `onResult`. It returns a function that turns it off again. To hear every result yourself the same way, use `addResultListener(event => …)` from the generated client, which also returns a remover.
+
 ### query: TanStack Query v5
 
 Plain option objects with no import from TanStack, so one file serves the React, Vue, Svelte and Solid adapters.

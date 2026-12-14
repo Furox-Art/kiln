@@ -112,9 +112,10 @@ export function drift(): Plugin {
         `import { watchDrift, type DriftReport, type Manifest } from '${importPath('drift-runtime')}';\n\n` +
         `export type { DriftIssue, DriftReport } from '${importPath('drift-runtime')}';\n\n` +
         `export const manifest: Manifest = JSON.parse(\n  ${JSON.stringify(JSON.stringify(manifest))},\n);\n\n` +
-        `/** Development only. Reports every response that does not match the spec. */\n` +
-        `export function enableDriftDetection(onDrift?: (report: DriftReport) => void): void {\n` +
-        `  watchDrift(manifest, onDrift);\n}\n`;
+        `/**\n * Development only. Reports every response, from every client, that does not match the spec.\n` +
+        ` * Works alongside \`onResult\`. Returns a function that turns it off again.\n */\n` +
+        `export function enableDriftDetection(onDrift?: (report: DriftReport) => void): () => void {\n` +
+        `  return watchDrift(manifest, onDrift);\n}\n`;
       return [
         { path: 'drift-runtime.ts', content: template('drift-runtime.ts') },
         { path: 'drift.ts', content },

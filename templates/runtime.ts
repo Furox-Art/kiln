@@ -60,7 +60,7 @@ export interface ClientConfig {
   headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>) | undefined;
   /** Credentials by security scheme name. Each operation sends the ones its spec asks for. */
   auth?: Record<string, AuthValue | undefined> | undefined;
-  /** Called after every response is read. Drift detection plugs in here. */
+  /** Called after every response is read. Setting it again replaces it; for more than one, use `addResultListener`. */
   onResult?: ((event: ResultEvent) => void) | undefined;
 }
 
@@ -77,6 +77,21 @@ const config: ClientConfig = { baseUrl: '' };
 
 export function configure(next: Partial<ClientConfig>): void {
   Object.assign(config, next);
+}
+
+const listeners = new Set<(event: ResultEvent) => void>();
+
+/**
+ * Calls `listener` after every response from every client, as well as any `onResult`.
+ * Returns a function that removes it. Drift detection listens this way.
+ */
+export function addResultListener(listener: (event: ResultEvent) => void): () => void {
+  // Wrapped, so the same function added twice is two listeners and each remover takes away its own.
+  const entry = (event: ResultEvent) => listener(event);
+  listeners.add(entry);
+  return () => {
+    listeners.delete(entry);
+  };
 }
 
 /** The configuration of the client whose method is being called right now. See `bind`. */
@@ -315,8 +330,10 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   const status = String(response.status);
   const kind = op.responses[status] ?? op.responses[`${status[0]}XX`] ?? op.responses['default'] ?? sniff(response);
   const payload = await read(response, kind);
-  // Drift detection listens on the shared configuration, so a client without its own listener still reports there.
-  (own.onResult ?? config.onResult)?.({ op, status: response.status, kind, body: payload });
+  const event: ResultEvent = { op, status: response.status, kind, body: payload };
+  // A client without its own onResult reports to the shared one. Listeners hear every client.
+  (own.onResult ?? config.onResult)?.(event);
+  for (const listener of listeners) listener(event);
 
   return response.ok
     ? { ok: true, status: response.status, data: payload, response }
