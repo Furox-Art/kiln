@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { type Config, loadConfig } from './config.ts';
@@ -24,6 +25,7 @@ const HELP = `kiln: OpenAPI to TypeScript, with a changelog of what each spec ch
 Usage
   kiln generate [--input <spec> --output <dir>] [--config <file>] [--check]
   kiln diff <old-spec> <new-spec> [--config <file>] [--src <dir>] [--json]
+  kiln --version
 
 generate
   Writes types, a fetch client and a drift detector into the output directory.
@@ -65,8 +67,18 @@ async function main(argv: string[]): Promise<number> {
       check: { type: 'boolean' },
       json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
     },
   });
+
+  if (values.version) {
+    const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      version: string;
+    };
+    console.log(version);
+    return 0;
+  }
+
   const [command, ...rest] = positionals;
   const cwd = process.cwd();
 
@@ -83,8 +95,15 @@ async function main(argv: string[]): Promise<number> {
       ...(values.output && { output: values.output }),
     };
     if (values.plugins) {
-      config.plugins = values.plugins.split(',').map((name) => {
-        const create = BUILT_IN[name.trim()];
+      const names = values.plugins
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean);
+      if (!names.length) {
+        throw new Error('--plugins named no plugins. Pass at least one generator, e.g. --plugins types,client,drift.');
+      }
+      config.plugins = names.map((name) => {
+        const create = BUILT_IN[name];
         if (!create) {
           throw new Error(`Unknown plugin "${name}". Built in: ${Object.keys(BUILT_IN).join(', ')}.`);
         }
