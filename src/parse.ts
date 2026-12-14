@@ -37,6 +37,19 @@ export interface ParseOptions {
   filter?: (operation: OperationInfo) => boolean;
 }
 
+/**
+ * The raw schema of an array's items. A 3.1 tuple, where `prefixItems` types the first items and
+ * `items` the rest, is typed as an array of any of them: `items: false` (no more) and no `items`
+ * give the prefix alone, and `items: true` gives unknown.
+ */
+function itemSchema(raw: Raw): unknown {
+  const prefix: unknown[] | undefined = Array.isArray(raw.prefixItems) ? raw.prefixItems : undefined;
+  if (!prefix) return raw.items ?? true;
+  if (raw.items === undefined || raw.items === false) return { anyOf: prefix };
+  if (raw.items === true) return true;
+  return { anyOf: [...prefix, raw.items] };
+}
+
 export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
   if (!doc || typeof doc !== 'object') throw new Error('The spec is not an object.');
   const root = (doc as Raw).swagger ? convertSwagger2(doc) : (doc as Raw);
@@ -254,17 +267,7 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       case 'boolean':
         return { kind: 'boolean', ...exampleOf(raw, (value): value is boolean => typeof value === 'boolean') };
       case 'array': {
-        // A 3.1 tuple: `prefixItems` types the first items and `items` the rest. It is typed as an array of any
-        // of them. `items: false` (no more) and no `items` give the prefix alone; `items: true` gives unknown.
-        const prefix: unknown[] | undefined = Array.isArray(raw.prefixItems) ? raw.prefixItems : undefined;
-        const items = !prefix
-          ? (raw.items ?? true)
-          : raw.items === undefined || raw.items === false
-            ? { anyOf: prefix }
-            : raw.items === true
-              ? true
-              : { anyOf: [...prefix, raw.items] };
-        return { kind: 'array', items: toSchema(items, stack) };
+        return { kind: 'array', items: toSchema(itemSchema(raw), stack) };
       }
       case 'object':
         return objectOf(raw, stack).node;
