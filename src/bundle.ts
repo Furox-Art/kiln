@@ -6,7 +6,6 @@ type Raw = any;
 
 const isUrl = (value: string) => /^https?:\/\//i.test(value);
 
-/** Reads and parses one JSON or YAML document from an absolute path or an http(s) URL. */
 export async function readDocument(location: string): Promise<unknown> {
   let text: string;
   if (isUrl(location)) {
@@ -19,7 +18,6 @@ export async function readDocument(location: string): Promise<unknown> {
   return text.trimStart().startsWith('{') ? JSON.parse(text) : parseYaml(text);
 }
 
-/** Keys whose value is a schema, or a container of schemas. */
 const SCHEMA_KEYS = new Set([
   'schema',
   'schemas',
@@ -36,7 +34,6 @@ const SCHEMA_KEYS = new Set([
   '$defs',
   'definitions',
 ]);
-/** Keys whose value is a map from names to things, so the keys inside are names, not keywords. */
 const NAME_MAPS = new Set([
   'properties',
   'patternProperties',
@@ -148,7 +145,6 @@ export async function bundle(
     }
   };
 
-  /** Brings the target of a reference into the root document if it lives elsewhere, and returns the reference to use. */
   const relocate = async (ref: string, base: string, inSchema: boolean): Promise<string> => {
     const hash = ref.indexOf('#');
     const file = hash === -1 ? ref : ref.slice(0, hash);

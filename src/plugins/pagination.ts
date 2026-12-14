@@ -2,17 +2,11 @@ import { resolve, type Schemas } from '../diff.ts';
 import type { Operation, Property } from '../ir.ts';
 
 export interface Pagination {
-  /** The query parameter that selects the page. */
   param: string;
-  /** TypeScript type of the page parameter. */
   type: string;
-  /** Source of the first page parameter. */
   initial: string;
-  /** Source of an expression for the next page parameter, in terms of `lastPage` and `lastParam`. */
   next: string;
-  /** Source of an expression for the page's items, in terms of `lastPage`. Absent when the list was not found. */
   list?: string;
-  /** The property of the page that holds the items. Absent when the page itself is the list. */
   listProp?: string;
 }
 

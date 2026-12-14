@@ -13,7 +13,6 @@ for (const block of document.querySelectorAll<HTMLElement>('pre[data-lang]')) {
 for (const slot of document.querySelectorAll('[data-version]')) slot.textContent = pkg.version;
 for (const slot of document.querySelectorAll('[data-version-v]')) slot.textContent = `v${pkg.version}`;
 
-/** Copies text, then shows the tick on the button for a moment. */
 async function copy(button: HTMLElement, text: string): Promise<void> {
   const label = button.getAttribute('aria-label') ?? '';
   let done = true;

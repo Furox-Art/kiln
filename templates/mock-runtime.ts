@@ -1,7 +1,3 @@
-/**
- * A mock `fetch` that answers every operation with example data built from the spec.
- * No service worker and no dependencies, so it works the same in tests, Node and the browser.
- */
 import type { DriftNode, Manifest } from './drift-runtime.ts';
 
 export interface MockRoute {
@@ -13,13 +9,19 @@ export interface MockRoute {
 }
 
 export interface MockRequest {
-  /** The operation that matched. */
+  /**
+   * The operation that matched.
+   */
   id: string;
   method: string;
   url: URL;
-  /** Path parameters, for example `{ petId: '1' }`. */
+  /**
+   * Path parameters, for example `{ petId: '1' }`.
+   */
   params: Record<string, string>;
-  /** The request body: parsed JSON, form fields as an object, or the raw value. */
+  /**
+   * The request body: parsed JSON, form fields as an object, or the raw value.
+   */
   body: unknown;
 }
 
@@ -55,7 +57,6 @@ const FORMATS: Record<string, string> = {
   byte: 'c3RyaW5n',
 };
 
-/** What a string property is likely to hold, judged by the last word of its name. First match wins. */
 const NAMES: Array<[words: string, value: string]> = [
   ['email', 'user@example.com'],
   ['(?:avatar|image|photo|picture|logo|icon|thumbnail)(?:_url|_uri|_link)?', 'https://example.com/image.png'],
@@ -87,7 +88,6 @@ const NAMES: Array<[words: string, value: string]> = [
 const NAME_RULES = NAMES.map(([words, value]) => [new RegExp(`(^|_)(${words})s?$`), value] as const);
 const named = new Map<string, string>();
 
-/** A value for a string with no example and no known format: a guess from the property name, or the name itself. */
 function byName(hint: string): string {
   const cached = named.get(hint);
   if (cached !== undefined) return cached;
@@ -99,10 +99,15 @@ function byName(hint: string): string {
   named.set(hint, value);
   return value;
 }
-/** Past this many values, optional properties and array items are left out, to keep huge schemas usable. */
 const BUDGET = 5000;
 
-/** Builds a deterministic example value for a schema. The result always satisfies the drift checker. */
+/**
+ * Builds a deterministic example value for a schema.
+ *
+ * @param node - The schema.
+ * @param schemas - Named schemas, by name, for `node` to refer to.
+ * @returns A value that always satisfies the drift checker.
+ */
 export function example(node: DriftNode, schemas: Record<string, DriftNode>): unknown {
   let spent = 0;
   const build = (current: DriftNode, stack: string[], hint: string): unknown => {

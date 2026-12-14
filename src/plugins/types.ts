@@ -2,7 +2,11 @@ import type { Plugin } from '../plugin.ts';
 import { jsdoc, printType } from '../print.ts';
 import { writableNames } from '../variants.ts';
 
-/** Emits `types.ts`: one exported type per schema, in one file. */
+/**
+ * Emits `types.ts`: one exported type per schema, in one file.
+ *
+ * @returns The plugin.
+ */
 export function types(): Plugin {
   return {
     name: 'types',

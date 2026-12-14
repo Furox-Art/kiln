@@ -1,8 +1,3 @@
-/**
- * Manual check, not part of `npm test`: generates a client from the downloaded GitHub spec,
- * calls the live public API without credentials, and prints any drift from the spec.
- * Run: node test/real-live.ts   (needs test/.tmp/real/specs/github.json)
- */
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { QueryClient } from '@tanstack/query-core';

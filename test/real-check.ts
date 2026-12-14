@@ -1,10 +1,3 @@
-/**
- * Manual check, not part of `npm test`: for every real spec in test/.tmp/real/specs, generates all
- * outputs and cross-checks three independent generators against each other:
- *   1. every operation's mock response passes the drift checker;
- *   2. every schema's mock value is accepted by its Zod schema.
- * Run: node test/real-check.ts
- */
 import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';

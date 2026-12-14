@@ -50,7 +50,6 @@ const RESERVED_WORDS = new Set([
   'public',
 ]);
 
-/** Global types the generated code itself relies on. A schema must not shadow them. */
 export const RESERVED_TYPES = new Set([
   'Array',
   'Record',
@@ -62,7 +61,6 @@ export const RESERVED_TYPES = new Set([
   'Error',
 ]);
 
-/** Names exported by the emitted runtime. Operations and helper types must not collide with them. */
 export const RUNTIME_EXPORTS = [
   'ApiError',
   'addResultListener',
@@ -109,7 +107,6 @@ export function camel(input: string): string {
   return RESERVED_WORDS.has(lowered) ? `${lowered}_` : lowered;
 }
 
-/** Returns `name`, or `name2`, `name3`... if it is already taken, and records the result. */
 export function unique(name: string, used: Set<string>): string {
   let candidate = name;
   for (let i = 2; used.has(candidate); i++) candidate = `${name}${i}`;

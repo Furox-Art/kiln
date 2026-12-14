@@ -13,7 +13,6 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const ids = (...list: number[]) => list.map((id) => ({ id }));
 
-/** Answers each list three pages long, in the style its spec describes. */
 const fetch = async (input: unknown): Promise<Response> => {
   const url = new URL(String(input));
   seen.push(url.pathname + url.search);

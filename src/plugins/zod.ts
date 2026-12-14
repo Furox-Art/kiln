@@ -5,7 +5,6 @@ import { walkSchema, writableNames } from '../variants.ts';
 
 const literal = (value: unknown) => JSON.stringify(value);
 
-/** Dependencies first, so a schema can use the ones it references directly. Cycles fall back to z.lazy. */
 function dependencyOrder(model: ApiModel): string[] {
   const schemas = new Map(model.schemas.map((entry) => [entry.name, entry.schema]));
   const done = new Set<string>();
@@ -28,11 +27,9 @@ function dependencyOrder(model: ApiModel): string[] {
   return order;
 }
 
-/** `ready` holds the schemas already declared. `lazy` collects the ones that had to be referenced before that. */
 interface Scope {
   ready: Set<string>;
   lazy: Set<string>;
-  /** Set while printing request forms: maps a schema to the name of its request form. */
   write?: Map<string, string>;
 }
 

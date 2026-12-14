@@ -10,14 +10,11 @@ import { type Config, type GenerateResult, generate, python } from '../src/index
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
-/** The scripts live here; the generated package is the `petshop` directory inside it. */
 const work = join(here, '.tmp', 'python');
 const out = join(work, 'petshop');
 const config: Config = { input: 'test/fixtures/petshop.yaml', output: out, plugins: [python()] };
-/** The same API with the models split into parts, as a very large spec's are. */
 const split: Config = { ...config, output: join(work, 'petshop_parts'), plugins: [python({ partSize: 40 })] };
 
-/** A Python that can run the generated code, or undefined. Set KILN_PYTHON to choose one. */
 const PYTHON = [process.env.KILN_PYTHON, 'python3', 'python'].find(
   (candidate) =>
     candidate &&
@@ -34,7 +31,6 @@ if (process.env.KILN_PYTHON && PYTHON !== process.env.KILN_PYTHON) {
 const needsPython = PYTHON ? {} : { skip: 'needs Python 3.10+ with pydantic 2 and httpx installed' };
 const pyright = join(root, 'node_modules', '.bin', 'pyright');
 
-/** Run against the test server. Every assertion about what comes back lives here; what was sent is checked in Node. */
 const USAGE = `import asyncio
 import datetime
 import sys
@@ -140,7 +136,6 @@ asyncio.run(main())
 print("ok")
 `;
 
-/** Type-checked by pyright. Each ignore comment must be needed, so it is the proof that the line is an error. */
 const TYPED = `import datetime
 
 from petshop import ApiError, AsyncClient, Client, models

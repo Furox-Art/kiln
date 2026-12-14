@@ -1,9 +1,3 @@
-/**
- * The intermediate model. Generators only ever see this, never raw OpenAPI,
- * so 3.0 and 3.1 differences, $refs and allOf merging are solved in one place.
- * Everything here is plain JSON so a model can be saved and diffed later.
- */
-
 export type Literal = string | number | boolean | null;
 
 export interface Meta {
@@ -15,16 +9,22 @@ export interface Meta {
 export interface Property {
   name: string;
   required: boolean;
-  /** Only ever sent by the server: left out of request types. */
+  /**
+   * Only ever sent by the server: left out of request types.
+   */
   readOnly?: boolean;
-  /** Only ever sent by the client: left out of response types. */
+  /**
+   * Only ever sent by the client: left out of response types.
+   */
   writeOnly?: boolean;
   schema: SchemaNode;
 }
 
 export interface Discriminator {
   property: string;
-  /** Schema name of a variant to the tag values that select it. */
+  /**
+   * Schema name of a variant to the tag values that select it.
+   */
   mapping: Record<string, string[]>;
 }
 
@@ -58,7 +58,9 @@ export interface Param {
   in: ParamLocation;
   required: boolean;
   description?: string;
-  /** How a non-default query parameter is written. Absent means `a=1&a=2`, and an object's properties `b=1&c=2`. */
+  /**
+   * How a non-default query parameter is written. Absent means `a=1&a=2`, and an object's properties `b=1&c=2`.
+   */
   style?: ParamStyle;
   schema: SchemaNode;
 }
@@ -70,13 +72,17 @@ export interface Body {
   required: boolean;
   contentType: string;
   kind: BodyKind;
-  /** Form fields that use bracket encoding. */
+  /**
+   * Form fields that use bracket encoding.
+   */
   deep?: string[];
   schema: SchemaNode;
 }
 
 export interface ApiResponse {
-  /** "200", "4XX" or "default". */
+  /**
+   * `"200"`, `"4XX"` or `"default"`.
+   */
   status: string;
   description?: string;
   contentType?: string;
@@ -85,7 +91,9 @@ export interface ApiResponse {
 }
 
 export interface Operation {
-  /** Unique, valid identifier. This is the generated function name. */
+  /**
+   * Unique, valid identifier. This is the generated function name.
+   */
   id: string;
   method: string;
   path: string;
@@ -122,7 +130,9 @@ export interface ApiModel {
   version: string;
   schemas: NamedSchema[];
   operations: Operation[];
-  /** The security schemes kiln can send. Absent in models saved by older versions. */
+  /**
+   * The security schemes kiln can send. Absent in models saved by older versions.
+   */
   security?: SecurityScheme[];
   warnings: string[];
 }

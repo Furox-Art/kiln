@@ -128,7 +128,6 @@ function operation(
     .join('\n\n');
 }
 
-/** How each kind of scheme is sent, and what its credential is, for the generated `Auth` type. */
 function scheme(entry: SecurityScheme): { spec: string; type: string; doc: string } {
   const key = `key: ${JSON.stringify(entry.name)}`;
   if (entry.kind === 'apiKey') {

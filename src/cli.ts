@@ -43,7 +43,6 @@ diff
 
 Without --input and --output, kiln reads kiln.config.ts (or .mjs, .js).`;
 
-/** With `output` (the generated directory) the search follows symbols; without it, it is a text search. */
 async function callSites(changes: Change[], src: string | false | undefined, cwd: string, output?: string) {
   const broken = brokenOperations(changes);
   if (src === false || !broken.length) return undefined;

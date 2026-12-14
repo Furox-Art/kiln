@@ -9,7 +9,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const cli = join(here, '..', 'src', 'cli.ts');
 const work = join(here, '.tmp', 'cli-diff');
 
-/** A spec with these operations, each a GET that returns a string. */
 const spec = (...ids: string[]) =>
   JSON.stringify({
     openapi: '3.1.0',
@@ -28,7 +27,6 @@ const spec = (...ids: string[]) =>
     ),
   });
 
-/** Runs `kiln diff` in `work` and returns the operations it reports and its exit code. */
 function diff(...args: string[]) {
   const run = spawnSync(process.execPath, [cli, 'diff', 'old.json', 'new.json', '--json', ...args], {
     cwd: work,

@@ -12,7 +12,6 @@ export interface CallSite {
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'coverage', '.next', '.turbo', '.cache']);
 const EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.svelte', '.astro']);
-/** The files TypeScript itself can read. The rest (.vue, .svelte, .astro) are always searched as text. */
 const TS_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']);
 const MAX_BYTES = 1_000_000;
 /**
@@ -118,7 +117,9 @@ async function loadTypeScript(root: string): Promise<typeof import('typescript')
 
 export interface Usages {
   sites: Map<string, CallSite[]>;
-  /** True when TypeScript resolved the symbols. False when it is not installed and a text search was used. */
+  /**
+   * True when TypeScript resolved the symbols. False when it is not installed and a text search was used.
+   */
   exact: boolean;
 }
 

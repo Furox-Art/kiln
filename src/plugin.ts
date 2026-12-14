@@ -2,30 +2,41 @@ import { readFileSync } from 'node:fs';
 import type { ApiModel } from './ir.ts';
 
 export interface GeneratedFile {
-  /** Path relative to the output directory. */
+  /**
+   * Path relative to the output directory.
+   */
   path: string;
   content: string;
 }
 
 export interface PluginContext {
   model: ApiModel;
-  /** Names of every plugin in this run, so one generator can tell whether another will use its output. */
+  /**
+   * Names of every plugin in this run, so one generator can tell whether another will use its output.
+   */
   plugins: string[];
-  /** Import specifier for a sibling generated file, for example `importPath('types')`. */
+  /**
+   * Import specifier for a sibling generated file, for example `importPath('types')`.
+   */
   importPath: (name: string) => string;
-  /** Reads one of kiln's runtime templates, with its imports rewritten for the output. */
+  /**
+   * Reads one of kiln's runtime templates, with its imports rewritten for the output.
+   */
   template: (name: string) => string;
 }
 
-/** A generator is a function from the model to files. It never touches the disk. */
+/**
+ * A generator: a function from the model to files. It never touches the disk.
+ */
 export interface Plugin {
   name: string;
-  /** Names of the plugins whose output this one imports. A run without them fails before anything is written. */
+  /**
+   * Names of the plugins whose output this one imports. A run without them fails before anything is written.
+   */
   needs?: string[];
   generate: (context: PluginContext) => GeneratedFile[] | Promise<GeneratedFile[]>;
 }
 
-/** Throws when a plugin's `needs` are not all in the run, naming every one that is missing. */
 export function checkNeeds(plugins: Plugin[]): void {
   const names = new Set(plugins.map((plugin) => plugin.name));
   const problems = plugins.flatMap((plugin) => {

@@ -1,7 +1,6 @@
 import type { ApiModel, SchemaNode } from './ir.ts';
 import { unique } from './naming.ts';
 
-/** Calls `visit` for a schema and everything nested inside it. Does not follow references. */
 export function walkSchema(node: SchemaNode, visit: (node: SchemaNode) => void): void {
   visit(node);
   switch (node.kind) {

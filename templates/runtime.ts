@@ -1,5 +1,3 @@
-/** The whole client runtime. No dependencies: it only needs a global `fetch`. */
-
 export type Ok<S extends number, D> = { ok: true; status: S; data: D; response: Response };
 export type Err<S extends number, E> = { ok: false; status: S; error: E; response: Response };
 export type Result = Ok<number, unknown> | Err<number, unknown>;
@@ -12,20 +10,32 @@ export type ParamStyle = 'deep' | 'csv' | 'pipe' | 'space' | 'json';
 export type BodyKind = 'json' | 'multipart' | 'form' | 'text' | 'binary';
 export type ResponseKind = 'json' | 'text' | 'binary' | 'sse' | 'sse-text' | 'empty';
 
-/** What a security scheme takes: a token or key, or a name and password for HTTP basic. */
+/**
+ * What a security scheme takes: a token or key, or a name and password for HTTP basic.
+ */
 export type Credential = string | { username: string; password: string };
-/** A credential, or a function that is asked for it before every request that needs it. */
+/**
+ * A credential, or a function that is asked for it before every request that needs it.
+ */
 export type AuthValue<T extends Credential = Credential> = T | (() => T | undefined | Promise<T | undefined>);
 
-/** How one security scheme's credential is sent. */
+/**
+ * How one security scheme's credential is sent.
+ */
 export interface AuthScheme {
-  /** The scheme's name in the spec, and so the key of its credential in `auth`. */
+  /**
+   * The scheme's name in the spec, and so the key of its credential in `auth`.
+   */
   key: string;
   in: 'header' | 'query' | 'cookie';
   name: string;
-  /** Written before the credential, as in `Bearer <token>`. */
+  /**
+   * Written before the credential, as in `Bearer <token>`.
+   */
   prefix?: string;
-  /** HTTP basic: the credential is a name and password, sent base64-encoded. */
+  /**
+   * HTTP basic: the credential is a name and password, sent base64-encoded.
+   */
   basic?: true;
 }
 
@@ -34,11 +44,17 @@ export interface OperationSpec {
   method: string;
   path: string;
   body?: BodyKind;
-  /** The body's content type, when the spec declares one other than what `body` implies (plain JSON, or what `fetch` picks). */
+  /**
+   * The body's content type, when the spec declares one other than what `body` implies (plain JSON, or what `fetch` picks).
+   */
   contentType?: string;
-  /** Any one of these sets of schemes proves who the request is from. The first with every credential is sent. */
+  /**
+   * Any one of these sets of schemes proves who the request is from. The first with every credential is sent.
+   */
   auth?: AuthScheme[][];
-  /** Query parameters and form fields that are not written the default way (`key=a&key=b`). */
+  /**
+   * Query parameters and form fields that are not written the default way (`key=a&key=b`).
+   */
   styles?: Record<string, ParamStyle>;
   responses: Record<string, ResponseKind>;
 }
@@ -60,11 +76,17 @@ export interface ResultEvent {
 export interface ClientConfig {
   baseUrl: string;
   fetch?: typeof fetch | undefined;
-  /** Static headers, or a function called before every request (for auth tokens). */
+  /**
+   * Static headers, or a function called before every request (for auth tokens).
+   */
   headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>) | undefined;
-  /** Credentials by security scheme name. Each operation sends the ones its spec asks for. */
+  /**
+   * Credentials by security scheme name. Each operation sends the ones its spec asks for.
+   */
   auth?: Record<string, AuthValue | undefined> | undefined;
-  /** Called after every response is read. Setting it again replaces it; for more than one, use `addResultListener`. */
+  /**
+   * Called after every response is read. Setting it again replaces it; for more than one, use `addResultListener`.
+   */
   onResult?: ((event: ResultEvent) => void) | undefined;
 }
 
@@ -73,7 +95,9 @@ export interface RequestOptions {
   headers?: Record<string, string> | undefined;
   baseUrl?: string | undefined;
   fetch?: typeof fetch | undefined;
-  /** Use this configuration for the call, not the one set with `configure`. `createClient` sets it for you. */
+  /**
+   * Use this configuration for the call, not the one set with `configure`. `createClient` sets it for you.
+   */
   client?: Partial<ClientConfig> | undefined;
 }
 
@@ -97,7 +121,6 @@ export function addResultListener(listener: (event: ResultEvent) => void): () =>
   };
 }
 
-/** The configuration of the client whose method is being called right now. See `bind`. */
 let bound: Partial<ClientConfig> | undefined;
 
 /**
@@ -133,7 +156,13 @@ export class ApiError<S extends number = number, E = unknown> extends Error {
   }
 }
 
-/** Turns a result into its success data, throwing `ApiError` for any error response. */
+/**
+ * Turns a result into its success data.
+ *
+ * @param promise - The result of calling an operation.
+ * @returns The success response's data.
+ * @throws `ApiError` for any error response.
+ */
 export async function unwrap<R extends Result>(promise: Promise<R>): Promise<Extract<R, { ok: true }>['data']> {
   const result: Result = await promise;
   if (result.ok) return result.data as never;
@@ -149,7 +178,6 @@ const text = (value: unknown): string =>
       ? JSON.stringify(value)
       : String(value);
 
-/** A plain object: not an array, a date or a file. */
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null &&
   typeof value === 'object' &&
@@ -157,7 +185,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   !(value instanceof Date) &&
   !(value instanceof Blob);
 
-/** An object as the OpenAPI `simple` and unexploded `form` styles write it: `b,1,c,2`. */
 const flat = (value: Record<string, unknown>): string =>
   Object.entries(value)
     .filter(([, item]) => item !== undefined && item !== null)
@@ -220,7 +247,6 @@ function sniff(response: Response): ResponseKind {
   return 'binary';
 }
 
-/** The data of one server-sent event block, parsed as JSON when `json` is set, or undefined if it has none. */
 function eventData(block: string, json: boolean): { value: unknown } | undefined {
   const data = block
     .split(/\r?\n/)
@@ -236,7 +262,6 @@ function eventData(block: string, json: boolean): { value: unknown } | undefined
   }
 }
 
-/** Reads a server-sent event stream. Leaving the loop early cancels it, which closes the connection. */
 async function* events(response: Response, json: boolean): AsyncGenerator<unknown> {
   if (!response.body) return;
   const reader = response.body.getReader();
@@ -279,7 +304,6 @@ async function read(response: Response, kind: ResponseKind): Promise<unknown> {
   }
 }
 
-/** `name:password` as base64, for any characters. */
 function basic(value: Credential): string {
   const text = typeof value === 'string' ? value : `${value.username}:${value.password}`;
   return btoa(String.fromCharCode(...new TextEncoder().encode(text)));

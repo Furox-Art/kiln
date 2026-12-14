@@ -11,7 +11,6 @@ const out2 = join(here, '.tmp', 'auth2');
 let api: any;
 let api2: any;
 
-/** A fetch that records each request as its path and the headers that carry credentials. */
 function recorder() {
   const seen: string[] = [];
   const fetch = async (input: unknown, init?: { headers?: Headers }) => {

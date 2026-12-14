@@ -9,9 +9,13 @@ export type Level = 'breaking' | 'warning' | 'info';
 
 export interface Change {
   level: Level;
-  /** The generated function this affects. */
+  /**
+   * The generated function this affects.
+   */
   operation: string;
-  /** Where in the operation, for example `response 200 → owner.name`. */
+  /**
+   * Where in the operation, for example `response 200 → owner.name`.
+   */
   where: string;
   message: string;
 }
@@ -53,7 +57,6 @@ function describe(node: SchemaNode): string {
   }
 }
 
-/** Follows refs, merges intersections of objects into one object, and treats a literal as a one-value enum. */
 export function resolve(node: SchemaNode, schemas: Schemas, depth = 0): { node: SchemaNode; nullable: boolean } {
   let nullable = false;
   let current = node;
@@ -336,7 +339,13 @@ function diffOperation(a: Operation, b: Operation, before: Schemas, after: Schem
   }
 }
 
-/** Lists what changed between two versions of an API, from the point of view of code calling the generated client. */
+/**
+ * Lists what changed between two versions of an API, from the point of view of code calling the generated client.
+ *
+ * @param previous - The model the client was generated from last time.
+ * @param next - The model it is generated from now.
+ * @returns Every change, each with its level, operation and place.
+ */
 export function diffModels(previous: ApiModel, next: ApiModel): Change[] {
   const out: Change[] = [];
   const before: Schemas = new Map(previous.schemas.map((entry) => [entry.name, entry.schema]));

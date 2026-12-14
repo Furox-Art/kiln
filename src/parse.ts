@@ -29,11 +29,17 @@ export interface OperationInfo {
 }
 
 export interface ParseOptions {
-  /** Rename one or all operations. Return undefined to keep the default name. */
+  /**
+   * Rename one or all operations. Return undefined to keep the default name.
+   */
   operationName?: (operation: OperationInfo) => string | undefined;
-  /** Rename one or all schemas. Return undefined to keep the default name. */
+  /**
+   * Rename one or all schemas. Return undefined to keep the default name.
+   */
   schemaName?: (name: string) => string | undefined;
-  /** Return false to leave an operation out. */
+  /**
+   * Return false to leave an operation out.
+   */
   filter?: (operation: OperationInfo) => boolean;
 }
 
@@ -162,7 +168,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       (raw.type === undefined &&
         (Boolean(raw.properties) || Array.isArray(raw.required) || raw.additionalProperties !== undefined)));
 
-  /** Finds a property's raw schema anywhere in a list of schemas, following refs and nested allOf. */
   const findProp = (schemas: any[], name: string, depth = 0): any => {
     if (depth > 20) return undefined;
     for (const schema of schemas) {
@@ -176,11 +181,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     return undefined;
   };
 
-  /**
-   * allOf members that are plain inline objects are merged into one object.
-   * Refs stay as named parts. A member that only says `required: [x]` makes
-   * the inherited property required, which most generators get wrong.
-   */
   const mergeAllOf = (raw: Raw, stack: string[]): SchemaNode[] => {
     const members: any[] = raw.allOf;
     const parts: SchemaNode[] = [];
@@ -252,7 +252,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     return { nullable, node: variants.length === 1 ? variants[0] : { kind: 'union', variants } };
   };
 
-  /** The spec's example for a value (`example`, the first of `examples`, or `default`), if it passes `valid`. */
   const exampleOf = <T>(raw: Raw, valid: (value: unknown) => value is T): { example?: T } => {
     const candidates = [raw.example, ...(Array.isArray(raw.examples) ? raw.examples.slice(0, 1) : []), raw.default];
     const found = candidates.find(valid);
@@ -490,7 +489,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     }
   }
   const sendable = new Set(security.map((scheme) => scheme.name));
-  /** The alternatives an operation accepts, without those that need a scheme kiln cannot send. */
   const toSecurity = (raw: unknown): string[][] =>
     (Array.isArray(raw) ? raw : [])
       .filter((entry) => entry && typeof entry === 'object')
