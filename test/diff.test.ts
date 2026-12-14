@@ -282,3 +282,48 @@ test('changes inside an intersection that cannot be merged are reported part by 
     /response 200: part added: object/,
   );
 });
+
+const accountChanges = (edit: (account: Doc) => void) =>
+  changed((doc) => edit(doc.components.schemas.Account)).filter((change) => change.operation === 'createTeam');
+const lines = (changes: Change[]) => changes.map((change) => `${change.level} ${change.where}: ${change.message}`);
+
+test('readOnly and writeOnly are compared from the side that sees the property', () => {
+  assert.deepEqual(lines(accountChanges((account) => (account.properties.email.readOnly = true))), [
+    'breaking body → members[].email: now read-only, so it can no longer be sent',
+  ]);
+  assert.deepEqual(lines(accountChanges((account) => (account.properties.email.writeOnly = true))), [
+    'breaking response 201 → members[].email: now write-only, so it is no longer returned',
+  ]);
+  assert.deepEqual(lines(accountChanges((account) => delete account.properties.id.readOnly)), [
+    'breaking body → members[].id: no longer read-only, and required',
+  ]);
+  assert.deepEqual(lines(accountChanges((account) => delete account.properties.createdAt.readOnly)), [
+    'info body → members[].createdAt: no longer read-only',
+  ]);
+  assert.deepEqual(lines(accountChanges((account) => delete account.properties.password.writeOnly)), [
+    'info response 201 → members[].password: no longer write-only',
+  ]);
+});
+
+test('a property one side never sees is not compared on that side', () => {
+  assert.deepEqual(
+    lines(accountChanges((account) => (account.properties.password.type = 'integer'))),
+    ['breaking body → members[].password: type changed: string → integer'],
+    'password is never returned',
+  );
+  assert.deepEqual(
+    lines(accountChanges((account) => delete account.properties.id)),
+    ['breaking response 201 → members[].id: property removed'],
+    'id is never sent',
+  );
+  assert.deepEqual(
+    lines(
+      accountChanges((account) => {
+        account.properties.etag = { type: 'string', readOnly: true };
+        account.required.push('etag');
+      }),
+    ),
+    ['info response 201 → members[].etag: property added'],
+    'a required read-only property is not one callers must send',
+  );
+});
