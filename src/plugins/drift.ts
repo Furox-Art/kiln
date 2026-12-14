@@ -20,7 +20,8 @@ const MOCK_FORMATS = new Set([
 ]);
 
 /**
- * Shrinks a schema to the few facts the runtime checker needs. Mirrors `DriftNode` in the template.
+ * Shrinks a schema, as a response sees it, to the few facts the runtime checker needs.
+ * Mirrors `DriftNode` in the template.
  * With `forMocks`, formats and examples are kept too: only the mock generator reads them.
  */
 export function compact(node: SchemaNode, forMocks = false): Compact {
@@ -51,14 +52,17 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
       return { t: 'enum', v: node.values, ...nullable };
     case 'array':
       return { t: 'array', items: inner(node.items), ...nullable };
-    case 'object':
+    case 'object': {
+      // The manifest only ever describes responses, which never carry write-only properties.
+      const visible = node.properties.filter((prop) => !prop.writeOnly);
       return {
         t: 'object',
-        props: Object.fromEntries(node.properties.map((prop) => [prop.name, inner(prop.schema)])),
-        req: node.properties.filter((prop) => prop.required).map((prop) => prop.name),
+        props: Object.fromEntries(visible.map((prop) => [prop.name, inner(prop.schema)])),
+        req: visible.filter((prop) => prop.required).map((prop) => prop.name),
         extra: node.additional !== null,
         ...nullable,
       };
+    }
     case 'union':
       return {
         t: 'union',
