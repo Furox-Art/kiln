@@ -1,0 +1,45 @@
+openapi: 3.1.0
+info: { title: Parameter styles, version: "1" }
+paths:
+  /search:
+    get:
+      operationId: search
+      parameters:
+        - name: filter
+          in: query
+          schema: { $ref: "#/components/schemas/Filter" }
+        - name: fields
+          in: query
+          explode: false
+          schema: { $ref: "#/components/schemas/Fields" }
+        - name: where
+          in: query
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        - name: deep
+          in: query
+          style: deepObject
+          explode: true
+          schema: { type: object, properties: { a: { type: string } } }
+        - name: ids
+          in: query
+          explode: false
+          schema: { type: array, items: { type: integer } }
+        - name: X-Window
+          in: header
+          schema: { type: object, properties: { from: { type: integer }, to: { type: integer } } }
+      responses:
+        "204": { description: ok }
+components:
+  schemas:
+    Filter:
+      type: object
+      properties:
+        status: { type: string }
+        age: { type: object, properties: { gte: { type: integer } } }
+    Fields:
+      type: object
+      properties:
+        a: { type: integer }
+        b: { type: integer }

@@ -45,8 +45,11 @@ export type SchemaNode = Meta &
 
 export type ObjectNode = Extract<SchemaNode, { kind: 'object' }>;
 
-/** deep: `a[b]=1`, `a[0]=1`. csv: `a=1,2`. pipe: `a=1|2`. space: `a=1 2`. */
-export type ParamStyle = 'deep' | 'csv' | 'pipe' | 'space';
+/**
+ * deep: `a[b]=1`, `a[0]=1`. csv: `a=1,2`, or `a=b,1,c,2` for an object. pipe: `a=1|2`. space: `a=1 2`.
+ * json: `a={"b":1}`, for a parameter given as JSON `content`.
+ */
+export type ParamStyle = 'deep' | 'csv' | 'pipe' | 'space' | 'json';
 
 export type ParamLocation = 'path' | 'query' | 'header' | 'cookie';
 
@@ -55,7 +58,7 @@ export interface Param {
   in: ParamLocation;
   required: boolean;
   description?: string;
-  /** How a non-default query parameter is written. Absent means `a=1&a=2`. */
+  /** How a non-default query parameter is written. Absent means `a=1&a=2`, and an object's properties `b=1&c=2`. */
   style?: ParamStyle;
   schema: SchemaNode;
 }
