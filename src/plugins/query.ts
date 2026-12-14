@@ -62,6 +62,7 @@ function block(op: Operation, names: OperationNames, schemas: Schemas, taken: Se
 export function query(): Plugin {
   return {
     name: 'query',
+    needs: ['client'],
     generate({ model, importPath }) {
       const names = operationNames(model);
       const schemas: Schemas = new Map(model.schemas.map((entry) => [entry.name, entry.schema]));

@@ -160,6 +160,7 @@ function scheme(entry: SecurityScheme): { spec: string; type: string; doc: strin
 export function client(): Plugin {
   return {
     name: 'client',
+    needs: ['types'],
     generate({ model, importPath, template }) {
       const writable = writableNames(model);
       const options: PrintOptions = { ref: (name) => `$types.${name}` };

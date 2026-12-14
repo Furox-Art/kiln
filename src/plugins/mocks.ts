@@ -22,6 +22,7 @@ function route(op: Operation) {
 export function mocks(): Plugin {
   return {
     name: 'mocks',
+    needs: ['client', 'drift'],
     generate({ model, importPath, template }) {
       const routes = model.operations.map(route);
       const ids = model.operations.map((op) => `'${op.id}'`);

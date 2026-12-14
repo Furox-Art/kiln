@@ -290,6 +290,8 @@ export const routes = (): Plugin => ({
 });
 ```
 
+A plugin that imports another's output says so with `needs: ['client']`. A run without them then fails with a clear error before anything is written. The built-in generators do this too: `client` and `zod` need `types`; `drift`, `query` and `pages` need `client`; `mocks` needs `client` and `drift`.
+
 ## Performance
 
 Measured on two large public specs with all six generators on:

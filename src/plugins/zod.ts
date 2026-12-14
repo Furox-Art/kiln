@@ -116,6 +116,7 @@ export interface ZodOptions {
 export function zod(options: ZodOptions = {}): Plugin {
   return {
     name: 'zod',
+    needs: ['types'],
     generate({ model, importPath }) {
       const schemas = new Map(model.schemas.map((entry) => [entry.name, entry.schema]));
       const scope: Scope = { ready: new Set(), lazy: new Set() };
