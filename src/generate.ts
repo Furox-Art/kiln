@@ -22,6 +22,9 @@ interface Snapshot {
 
 export interface GenerateOptions {
   cwd?: string;
+  /**
+   * Write nothing. Report which files would change. For CI.
+   */
   check?: boolean;
 }
 
@@ -30,11 +33,21 @@ export interface GenerateResult {
   written: string[];
   removed: string[];
   unchanged: string[];
+  /**
+   * What changed in the API since the last generation. Empty on the first run.
+   */
   changes: Change[];
   warnings: string[];
   model: ApiModel;
 }
 
+/**
+ * Loads a spec from a path or URL, pulling in any other files or URLs it references.
+ *
+ * @param input - Path or http(s) URL of the spec.
+ * @param cwd - Directory a relative path is resolved against.
+ * @returns The spec as one document, with every external reference brought inside it.
+ */
 export async function loadSpec(input: string, cwd = process.cwd()): Promise<unknown> {
   const location = /^https?:\/\//i.test(input) ? input : resolve(cwd, input);
   return bundle(await readDocument(location), location);

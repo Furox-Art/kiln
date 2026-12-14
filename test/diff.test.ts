@@ -211,7 +211,6 @@ test('call sites of broken operations are found and reported', async () => {
   assert.match(report, /Call sites to check for getPet \(2\):\n {2}page\.ts:1 /);
 });
 
-/** An API whose `Item` is `Base` and one of two shapes, which cannot be merged into one object. */
 const mixed = (): Doc => ({
   openapi: '3.1.0',
   info: { title: 'Mixed', version: '1' },

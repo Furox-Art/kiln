@@ -29,8 +29,17 @@ export interface OperationInfo {
 }
 
 export interface ParseOptions {
+  /**
+   * Rename one or all operations. Return undefined to keep the default name.
+   */
   operationName?: (operation: OperationInfo) => string | undefined;
+  /**
+   * Rename one or all schemas. Return undefined to keep the default name.
+   */
   schemaName?: (name: string) => string | undefined;
+  /**
+   * Return false to leave an operation out.
+   */
   filter?: (operation: OperationInfo) => boolean;
 }
 

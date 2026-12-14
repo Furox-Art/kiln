@@ -10,12 +10,27 @@ export function inputParams(op: Operation, location: ParamLocation): Param[] {
 }
 
 export interface OperationNames {
+  /**
+   * Name of the exported `…Args` type. Only exported when `hasArgs`.
+   */
   args: string;
+  /**
+   * Name of the exported `…Result` type.
+   */
   result: string;
   hasArgs: boolean;
+  /**
+   * False when every argument is optional, so the function can be called with none.
+   */
   required: boolean;
 }
 
+/**
+ * The names the client plugin gives each operation's types. Other plugins use this to refer to them.
+ *
+ * @param model - The API model being generated.
+ * @returns Operation id to the names of its function and types.
+ */
 export function operationNames(model: ApiModel): Map<string, OperationNames> {
   const taken = new Set<string>(RUNTIME_EXPORTS);
   const names = new Map<string, OperationNames>();

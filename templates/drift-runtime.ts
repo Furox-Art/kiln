@@ -14,10 +14,16 @@ export type DriftNode = { n?: 1 } & (
 
 export interface Manifest {
   schemas: Record<string, DriftNode>;
+  /**
+   * Operation id, then status (`"200"`, `"4XX"`, `"default"`), to the shape of the JSON body or of each stream event. Null means neither.
+   */
   operations: Record<string, Record<string, DriftNode | null>>;
 }
 
 export interface DriftIssue {
+  /**
+   * Where in the response body, for example `$.owner.name` or `$[3].id`.
+   */
   path: string;
   kind: 'type' | 'missing' | 'enum' | 'null' | 'union' | 'undocumented' | 'status';
   message: string;
@@ -51,6 +57,16 @@ function resolve(
   return undefined;
 }
 
+/**
+ * Finds every place where `value` does not match `node`.
+ *
+ * @param value - The value to check.
+ * @param node - The shape it should have.
+ * @param schemas - Named shapes, by name, for `node` to refer to.
+ * @param path - Where `value` is in the response body.
+ * @param out - The list to add issues to.
+ * @returns The issues. An empty list means it matches.
+ */
 export function check(
   value: unknown,
   node: DriftNode,
@@ -211,19 +227,51 @@ export function watchDrift(manifest: Manifest, onDrift: (report: DriftReport) =>
 }
 
 export interface DriftCoverage {
+  /**
+   * How many operations the spec has.
+   */
   total: number;
+  /**
+   * The operations that answered at least once, sorted.
+   */
   called: string[];
+  /**
+   * The operations that never did, sorted.
+   */
   missing: string[];
 }
 
 export interface DriftRecording {
+  /**
+   * Every response so far that did not match the spec.
+   */
   readonly reports: DriftReport[];
+  /**
+   * Operation id to the statuses it answered with, sorted.
+   */
   readonly calls: Record<string, number[]>;
+  /**
+   * Which operations the run called, and which it never did.
+   */
   coverage(): DriftCoverage;
+  /**
+   * Checks that no response drifted.
+   *
+   * @throws `DriftError` listing every issue once, if any response drifted.
+   */
   assertNoDrift(): void;
+  /**
+   * Stops recording. What was recorded stays readable.
+   */
   stop(): void;
 }
 
+/**
+ * Describes drifted responses for a person to read.
+ *
+ * @param reports - The drifted responses.
+ * @returns Every drifted response, grouped by operation and status, each distinct issue once.
+ */
 export function formatDrift(reports: DriftReport[]): string {
   const groups = new Map<string, { count: number; issues: Set<string> }>();
   for (const report of reports) {

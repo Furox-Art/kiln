@@ -117,6 +117,9 @@ async function loadTypeScript(root: string): Promise<typeof import('typescript')
 
 export interface Usages {
   sites: Map<string, CallSite[]>;
+  /**
+   * True when TypeScript resolved the symbols. False when it is not installed and a text search was used.
+   */
   exact: boolean;
 }
 

@@ -5,11 +5,35 @@ import type { ParseOptions } from './parse.ts';
 import type { Plugin } from './plugin.ts';
 
 export interface Config {
+  /**
+   * Path or http(s) URL of an OpenAPI 3.0 or 3.1 document, JSON or YAML.
+   */
   input: string;
+  /**
+   * Directory to write into. Kiln owns every file it writes there.
+   */
   output: string;
+  /**
+   * The generators to run.
+   *
+   * @defaultValue `[types(), client(), drift()]`
+   */
   plugins?: Plugin[];
+  /**
+   * Extension used in imports between generated files. Use `'.js'` for Node ESM.
+   *
+   * @defaultValue `''`, which suits bundlers
+   */
   importExtension?: '' | '.js' | '.ts';
+  /**
+   * Directory to search for call sites when a spec change is breaking, or `false` to skip the search.
+   *
+   * @defaultValue `'.'`
+   */
   src?: string | false;
+  /**
+   * Rename or filter operations and schemas without writing a plugin.
+   */
   transform?: ParseOptions;
 }
 

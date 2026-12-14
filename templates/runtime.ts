@@ -10,14 +10,32 @@ export type ParamStyle = 'deep' | 'csv' | 'pipe' | 'space' | 'json';
 export type BodyKind = 'json' | 'multipart' | 'form' | 'text' | 'binary';
 export type ResponseKind = 'json' | 'text' | 'binary' | 'sse' | 'sse-text' | 'empty';
 
+/**
+ * What a security scheme takes: a token or key, or a name and password for HTTP basic.
+ */
 export type Credential = string | { username: string; password: string };
+/**
+ * A credential, or a function that is asked for it before every request that needs it.
+ */
 export type AuthValue<T extends Credential = Credential> = T | (() => T | undefined | Promise<T | undefined>);
 
+/**
+ * How one security scheme's credential is sent.
+ */
 export interface AuthScheme {
+  /**
+   * The scheme's name in the spec, and so the key of its credential in `auth`.
+   */
   key: string;
   in: 'header' | 'query' | 'cookie';
   name: string;
+  /**
+   * Written before the credential, as in `Bearer <token>`.
+   */
   prefix?: string;
+  /**
+   * HTTP basic: the credential is a name and password, sent base64-encoded.
+   */
   basic?: true;
 }
 
@@ -26,8 +44,17 @@ export interface OperationSpec {
   method: string;
   path: string;
   body?: BodyKind;
+  /**
+   * The body's content type, when the spec declares one other than what `body` implies (plain JSON, or what `fetch` picks).
+   */
   contentType?: string;
+  /**
+   * Any one of these sets of schemes proves who the request is from. The first with every credential is sent.
+   */
   auth?: AuthScheme[][];
+  /**
+   * Query parameters and form fields that are not written the default way (`key=a&key=b`).
+   */
   styles?: Record<string, ParamStyle>;
   responses: Record<string, ResponseKind>;
 }
@@ -49,8 +76,17 @@ export interface ResultEvent {
 export interface ClientConfig {
   baseUrl: string;
   fetch?: typeof fetch | undefined;
+  /**
+   * Static headers, or a function called before every request (for auth tokens).
+   */
   headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>) | undefined;
+  /**
+   * Credentials by security scheme name. Each operation sends the ones its spec asks for.
+   */
   auth?: Record<string, AuthValue | undefined> | undefined;
+  /**
+   * Called after every response is read. Setting it again replaces it; for more than one, use `addResultListener`.
+   */
   onResult?: ((event: ResultEvent) => void) | undefined;
 }
 
@@ -59,6 +95,9 @@ export interface RequestOptions {
   headers?: Record<string, string> | undefined;
   baseUrl?: string | undefined;
   fetch?: typeof fetch | undefined;
+  /**
+   * Use this configuration for the call, not the one set with `configure`. `createClient` sets it for you.
+   */
   client?: Partial<ClientConfig> | undefined;
 }
 
@@ -117,6 +156,13 @@ export class ApiError<S extends number = number, E = unknown> extends Error {
   }
 }
 
+/**
+ * Turns a result into its success data.
+ *
+ * @param promise - The result of calling an operation.
+ * @returns The success response's data.
+ * @throws `ApiError` for any error response.
+ */
 export async function unwrap<R extends Result>(promise: Promise<R>): Promise<Extract<R, { ok: true }>['data']> {
   const result: Result = await promise;
   if (result.ok) return result.data as never;

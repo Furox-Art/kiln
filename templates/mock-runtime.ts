@@ -9,10 +9,19 @@ export interface MockRoute {
 }
 
 export interface MockRequest {
+  /**
+   * The operation that matched.
+   */
   id: string;
   method: string;
   url: URL;
+  /**
+   * Path parameters, for example `{ petId: '1' }`.
+   */
   params: Record<string, string>;
+  /**
+   * The request body: parsed JSON, form fields as an object, or the raw value.
+   */
   body: unknown;
 }
 
@@ -92,6 +101,13 @@ function byName(hint: string): string {
 }
 const BUDGET = 5000;
 
+/**
+ * Builds a deterministic example value for a schema.
+ *
+ * @param node - The schema.
+ * @param schemas - Named schemas, by name, for `node` to refer to.
+ * @returns A value that always satisfies the drift checker.
+ */
 export function example(node: DriftNode, schemas: Record<string, DriftNode>): unknown {
   let spent = 0;
   const build = (current: DriftNode, stack: string[], hint: string): unknown => {
