@@ -23,7 +23,7 @@ const HELP = `kiln: OpenAPI to TypeScript, with a changelog of what each spec ch
 
 Usage
   kiln generate [--input <spec> --output <dir>] [--config <file>] [--check]
-  kiln diff <old-spec> <new-spec> [--src <dir>] [--json]
+  kiln diff <old-spec> <new-spec> [--config <file>] [--src <dir>] [--json]
 
 generate
   Writes types, a fetch client and a drift detector into the output directory.
@@ -38,6 +38,7 @@ generate
 
 diff
   Compares two specs and exits 1 if the change is breaking for client code.
+  Names and filters operations with the config's transform, as generate does.
   --json       Print the changes as JSON.
 
 Without --input and --output, kiln reads kiln.config.ts (or .mjs, .js).`;
@@ -120,7 +121,11 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'diff') {
     const [oldSpec, newSpec] = rest;
     if (!oldSpec || !newSpec) throw new Error('Usage: kiln diff <old-spec> <new-spec>');
-    const changes = diffModels(parseSpec(await loadSpec(oldSpec, cwd)), parseSpec(await loadSpec(newSpec, cwd)));
+    const transform = (await loadConfig(cwd, values.config))?.transform;
+    const changes = diffModels(
+      parseSpec(await loadSpec(oldSpec, cwd), transform),
+      parseSpec(await loadSpec(newSpec, cwd), transform),
+    );
     let sites: Map<string, CallSite[]> | undefined;
     if (values.src) sites = await callSites(changes, values.src, cwd);
     if (values.json) {
