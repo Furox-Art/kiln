@@ -1,9 +1,3 @@
-/**
- * Checks commit messages against the rule in commit-message.ts.
- *
- *   node scripts/check-commits.ts <file>           one message, in a file (the commit-msg hook)
- *   node scripts/check-commits.ts --range a..b     every commit in a range, merges aside (CI)
- */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { checkCommitMessage } from './commit-message.ts';

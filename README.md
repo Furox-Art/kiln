@@ -388,7 +388,7 @@ npm run fix
 
 ### Comments
 
-The only comments allowed are TSDoc (`/** ... */`) on a declaration, saying what it is or does. A note on why the code is written a certain way is not TSDoc, even inside `/** */`. Line comments, plain block comments, and comments in the Python, shell, CSS and HTML files are not. The exceptions are the directives tools read: `// @ts-expect-error`, `// @ts-ignore`, `// biome-ignore` and `/// <reference>`. `scripts/check-comments.ts` enforces this as part of `npm run lint`, the `pre-commit` hook and CI.
+The only comments allowed are [TSDoc](https://tsdoc.org/) blocks of several lines, directly above a top-level declaration or a member of one, saying what it is or does. One-line `/** ... */` blocks, file headers, notes on why the code is written a certain way, line comments, plain block comments, and comments in the Python, shell, CSS and HTML files are not. The exceptions are the directives tools read: `// @ts-expect-error`, `// @ts-ignore`, `// biome-ignore` and `/// <reference>`. `scripts/check-comments.ts` enforces this as part of `npm run lint`, the `pre-commit` hook and CI, and `node scripts/check-comments.ts --fix` deletes what it reports in TypeScript files.
 
 ### Commit messages
 

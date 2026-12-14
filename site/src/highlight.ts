@@ -3,7 +3,6 @@ export type Lang = 'yaml' | 'ts' | 'py' | 'sh' | 'text';
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const span = (kind: string, text: string) => `<span class="t-${kind}">${escapeHtml(text)}</span>`;
 
-/** Replaces each match with a span named after the first group that matched; the rest is escaped. */
 function paint(line: string, pattern: RegExp, kinds: string[]): string {
   let out = '';
   let last = 0;

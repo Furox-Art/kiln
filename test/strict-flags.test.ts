@@ -8,7 +8,6 @@ import { client, drift, generate, mocks, pages, query, types, zod } from '../src
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Every strictness flag TypeScript has beyond `strict`. */
 const FLAGS = {
   strict: true,
   noUnusedLocals: true,
@@ -21,7 +20,6 @@ const FLAGS = {
   exactOptionalPropertyTypes: true,
 };
 
-/** Compiles a generated folder and returns the compiler's complaints, one per line. */
 function errors(out: string, exclude: string[] = []): string[] {
   const compilerOptions = {
     target: 'ES2022',

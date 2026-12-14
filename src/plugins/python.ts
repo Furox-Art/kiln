@@ -38,9 +38,7 @@ const KEYWORDS = [
   'with',
   'yield',
 ];
-/** Builtins the generated annotations use. A field or method with one of these names would hide it. */
 const BUILTINS = ['bool', 'bytes', 'dict', 'float', 'int', 'list', 'str'];
-/** Attributes every Pydantic model already has. The rest of them start with `model_`. */
 const MODEL_ATTRIBUTES = [
   'construct',
   'copy',
@@ -57,7 +55,6 @@ const MODEL_ATTRIBUTES = [
 const FIELD_RESERVED = new Set([...KEYWORDS, ...BUILTINS, ...MODEL_ATTRIBUTES]);
 const PARAM_RESERVED = new Set([...KEYWORDS, 'self']);
 const METHOD_RESERVED = new Set([...KEYWORDS, ...BUILTINS, 'aclose', 'base_url', 'close', 'discriminator', 'models']);
-/** Names `models.py` imports or defines itself. A schema must not replace them. */
 const CLASS_RESERVED = new Set([
   'Annotated',
   'Any',
@@ -75,11 +72,8 @@ const CLASS_RESERVED = new Set([
 type Mode = 'read' | 'write';
 
 interface Context {
-  /** 'write' leaves out readOnly properties (requests). 'read' leaves out writeOnly ones. */
   mode: Mode;
-  /** Written before a model's name: `models.` in the client, nothing in the models file. */
   prefix: string;
-  /** The name an inline object found here would be given. */
   hint: string;
 }
 
@@ -91,23 +85,19 @@ interface Shape {
 interface ClassDef {
   name: string;
   text: string;
-  /** The models and aliases its fields mention. */
   refs: Set<string>;
-  /** Roughly how many steps a type checker takes through it. See `PythonOptions.partSize`. */
   cost: number;
 }
 
 interface Alias {
   name: string;
   type: string;
-  /** The models and aliases the type mentions. */
   refs: Set<string>;
   description?: string;
 }
 
 const str = (value: string): string => JSON.stringify(value);
 
-/** `petId`, `X-Trace-Id` and `HTTPCode` to `pet_id`, `x_trace_id` and `http_code`. */
 function snake(input: string): string {
   const name = input
     .replace(/^\+/, 'plus ')
@@ -158,20 +148,15 @@ function literalType(values: Literal[]): string {
   return values.every((value) => typeof value === 'number') ? 'float' : 'Any';
 }
 
-/** Turns schemas into Python types, collecting the classes and aliases that `models.py` is made of. */
 class Models {
   readonly classes: ClassDef[] = [];
   readonly aliases: Alias[] = [];
   private readonly schemas = new Map<string, SchemaNode>();
-  /** Schema name to Python name, for the response form and the request form. */
   private readonly names = new Map<string, string>();
   private readonly writable = new Map<string, string>();
   private readonly taken = new Set(CLASS_RESERVED);
-  /** Schemas written as a class. The rest are type aliases. */
   private readonly classy = new Set<string>();
-  /** Classes whose schema is nullable. A class cannot say so itself, so each reference does. */
   private readonly nullable = new Set<string>();
-  /** The names mentioned by the class or alias being written. */
   private refs: Set<string> | undefined;
 
   constructor(model: ApiModel) {
@@ -210,7 +195,6 @@ class Models {
     return (mode === 'write' && this.writable.get(schema)) || this.names.get(schema) || 'Any';
   }
 
-  /** The properties of an object, or of an allOf whose members are all objects, with references followed. */
   private shape(node: SchemaNode, seen: string[] = []): Shape | undefined {
     if (node.kind === 'object') return node;
     if (node.kind === 'ref') {
@@ -259,7 +243,6 @@ class Models {
     this.refs = outer;
   }
 
-  /** An inline object becomes a class of its own, named after where it was found. */
   private hoist(shape: Shape, context: Context, description?: string): string {
     const name = unique(context.hint, this.taken);
     this.addClass(name, shape, context.mode, description);
@@ -273,7 +256,6 @@ class Models {
     return `dict[str, ${values}]`;
   }
 
-  /** A union whose variants are all classes with tags is told apart by its discriminator, not by trial. */
   private tagged(node: Extract<SchemaNode, { kind: 'union' }>, context: Context): string | undefined {
     if (!node.discriminator || node.variants.length < 2) return undefined;
     const variants = new Set<string>();
@@ -451,7 +433,6 @@ class Models {
 }
 
 interface Method {
-  /** The module-level description of the operation that both clients share. */
   constant: string;
   sync: string;
   async: string;

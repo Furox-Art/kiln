@@ -14,7 +14,6 @@ const responses: Record<string, [number, unknown]> = {
   'GET /pets/4': [500, { oops: true }],
 };
 
-/** Answers like a real API would, with no server. */
 const fakeFetch = async (url: string, init: RequestInit): Promise<Response> => {
   const key = `${init.method} ${new URL(url).pathname}`;
   if (key === 'DELETE /pets/1') return new Response(null, { status: 204 });

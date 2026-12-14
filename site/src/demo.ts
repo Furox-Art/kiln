@@ -44,7 +44,6 @@ const START_WITH = ['limit', 'pending'];
 
 const SAMPLE_FILE = 'src/pets.ts';
 const LABEL: Record<Level, string> = { breaking: 'BREAKING', warning: 'WARNING', info: 'info' };
-/** What kiln's query generator derives from an operation called `x`, so those names count as call sites too. */
 const DERIVED = ['Query', 'InfiniteQuery', 'Mutation', 'QueryKey'];
 
 interface CallSite {
@@ -63,7 +62,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-/** Which lines of `next` are new or changed, and before which lines something was removed. */
 function lineDiff(previous: string[], next: string[]): { changed: Set<number>; removedBefore: Set<number> } {
   const rows = previous.length;
   const cols = next.length;
@@ -161,7 +159,6 @@ export function mountDemo(root: HTMLElement): void {
     return !text.includes(preset.find) && text.includes(lineBefore(preset.find));
   }
 
-  /** The line that precedes `find` in the original spec: where a removed line goes back. */
   function lineBefore(find: string): string {
     const at = baseSpec.indexOf(find);
     return baseSpec.slice(baseSpec.lastIndexOf('\n', at - 2) + 1, at);

@@ -7,7 +7,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { client, generate, python, types } from '../src/index.ts';
 
 const work = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'param-styles');
-/** In name order, as the Python client sends them. */
 const args = {
   deep: { a: 'x' },
   fields: { a: 1, b: 2 },
@@ -15,7 +14,6 @@ const args = {
   ids: [1, 2],
   where: { name: 'Rex', tags: ['a'] },
 };
-/** What both clients must send for `args`, decoded. Object parameters follow the OpenAPI defaults. */
 const QUERY = '/search?deep[a]=x&fields=a,1,b,2&status=open&age[gte]=3&ids=1,2&where={"name":"Rex","tags":["a"]}';
 const WINDOW = 'from,1,to,5';
 
@@ -41,7 +39,6 @@ test('query, header and content-encoded parameters are written the OpenAPI way',
   assert.deepEqual(seen, [{ url: QUERY, window: WINDOW }]);
 });
 
-/** A Python with pydantic 2 and httpx, or undefined. */
 const PYTHON = [process.env.KILN_PYTHON, 'python3', 'python'].find(
   (candidate) =>
     candidate &&

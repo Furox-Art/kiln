@@ -8,10 +8,8 @@ import { client, generate, python, types } from '../src/index.ts';
 
 const work = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'event-stream');
 const bytes = (text: string) => new TextEncoder().encode(text);
-/** Two events; the server closes straight after the second, with no blank line. */
 const STREAM = 'data: {"type":"created","petId":1}\n\ndata: {"type":"deleted","petId":2}\n';
 
-/** The generated TypeScript client, with `fetch` answering every request with `body`. */
 async function tsClient(body: ReadableStream<Uint8Array>) {
   const out = join(work, 'ts');
   await generate({
@@ -28,7 +26,6 @@ async function tsClient(body: ReadableStream<Uint8Array>) {
   return api;
 }
 
-/** A stream of these chunks, which records whether it was cancelled. */
 function chunks(parts: Uint8Array[], forever = false) {
   const state = { cancelled: false };
   let next = 0;
@@ -70,7 +67,6 @@ test('leaving the loop early cancels the stream', async () => {
   assert.equal(state.cancelled, true, 'the connection is closed, not left open');
 });
 
-/** A Python with pydantic 2 and httpx, or undefined. */
 const PYTHON = [process.env.KILN_PYTHON, 'python3', 'python'].find(
   (candidate) =>
     candidate &&

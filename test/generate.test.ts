@@ -28,7 +28,6 @@ const config: Config = {
   plugins: [types(), client(), driftPlugin(), query(), zod(), mocks()],
 };
 
-/** Compiled against the real Zod types. Each schema is annotated with its generated type, so this file compiling is the proof they agree. */
 const USAGE_ZOD = `import type { Schemas } from './index.ts';
 import { mockData, mockFetch } from './mocks.ts';
 import { AccountWritable, Pet, Status, TreeNode } from './zod.ts';
@@ -47,7 +46,6 @@ export function demo(input: unknown): void {
 }
 `;
 
-/** Compiled against the real TanStack Query types: proves the plain option objects fit its API. */
 const USAGE_QUERY = `import { MutationObserver, QueryClient } from '@tanstack/query-core';
 import type { Schemas } from './index.ts';
 import { createPetMutation, getPetQuery, getPetQueryKey, getTreeQuery, listOwnersInfiniteQuery, listVisitsInfiniteQuery } from './queries.ts';
@@ -72,7 +70,6 @@ export async function demo(): Promise<void> {
 }
 `;
 
-/** Compiled by tsc as part of the generated output: proves the types are usable, not just valid. */
 const USAGE = `import { createPet, createTeam, deletePetsByPetId, getPet, listPets, streamEvents, unwrap, type Schemas } from './index.ts';
 
 export async function demo(): Promise<void> {

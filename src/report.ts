@@ -10,7 +10,6 @@ export function summarize(changes: Change[]): string {
   return `${count('breaking')} breaking, ${count('warning')} warning, ${count('info')} info`;
 }
 
-/** Operations whose generated function has a breaking change: the names worth searching the codebase for. */
 export function brokenOperations(changes: Change[]): string[] {
   return [...new Set(changes.filter((change) => change.level === 'breaking').map((change) => change.operation))];
 }

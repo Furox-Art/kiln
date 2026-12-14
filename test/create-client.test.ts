@@ -8,7 +8,6 @@ const out = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'create-client
 let api: any;
 let walk: any;
 
-/** A fetch that records what it was asked and answers with one named item. */
 function recorder(name: string) {
   const seen: string[] = [];
   const fetch = async (input: unknown, init?: { headers?: Headers }) => {

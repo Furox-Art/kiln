@@ -6,7 +6,6 @@ const REF_PREFIXES: Array<[from: string, to: string]> = [
   ['#/parameters/', '#/components/parameters/'],
   ['#/responses/', '#/components/responses/'],
 ];
-/** Keys of a Swagger 2 parameter or header that describe its value, and so belong in `schema` in OpenAPI 3. */
 const VALUE_KEYS = [
   'type',
   'format',
@@ -31,7 +30,6 @@ const FORM_TYPES = ['multipart/form-data', 'application/x-www-form-urlencoded'];
 const isObject = (value: unknown): value is Record<string, Raw> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
-/** Rewrites one schema (and everything inside it) from Swagger 2 to OpenAPI 3.0 conventions. Returns a copy. */
 function schemaOf(node: Raw): Raw {
   if (Array.isArray(node)) return node.map(schemaOf);
   if (!isObject(node)) return node;

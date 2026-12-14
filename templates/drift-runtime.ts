@@ -1,7 +1,3 @@
-/**
- * Drift detection: compares what the API really returns with what the spec says.
- * Import this only in development; production bundles never need to include it.
- */
 import { addResultListener } from './runtime.ts';
 
 export type DriftNode = { n?: 1 } & (
@@ -18,12 +14,10 @@ export type DriftNode = { n?: 1 } & (
 
 export interface Manifest {
   schemas: Record<string, DriftNode>;
-  /** Operation id, then status ("200", "4XX", "default"), to the shape of the JSON body or of each stream event. Null means neither. */
   operations: Record<string, Record<string, DriftNode | null>>;
 }
 
 export interface DriftIssue {
-  /** Where in the response body, for example `$.owner.name` or `$[3].id`. */
   path: string;
   kind: 'type' | 'missing' | 'enum' | 'null' | 'union' | 'undocumented' | 'status';
   message: string;
@@ -57,7 +51,6 @@ function resolve(
   return undefined;
 }
 
-/** Returns every place where `value` does not match `node`. An empty list means it matches. */
 export function check(
   value: unknown,
   node: DriftNode,
@@ -175,7 +168,6 @@ export function logDrift(report: DriftReport): void {
   console.warn(`[kiln] API drift in ${report.operation} (status ${report.status}):\n${lines.join('\n')}`);
 }
 
-/** Calls `onDrift` for every response that does not match the spec and `onCall` for every response it knows. */
 function listen(
   manifest: Manifest,
   onDrift: (report: DriftReport) => void,
@@ -219,28 +211,19 @@ export function watchDrift(manifest: Manifest, onDrift: (report: DriftReport) =>
 }
 
 export interface DriftCoverage {
-  /** How many operations the spec has. */
   total: number;
-  /** The operations that answered at least once, sorted. */
   called: string[];
-  /** The operations that never did, sorted. */
   missing: string[];
 }
 
 export interface DriftRecording {
-  /** Every response so far that did not match the spec. */
   readonly reports: DriftReport[];
-  /** Operation id to the statuses it answered with, sorted. */
   readonly calls: Record<string, number[]>;
-  /** Which operations the run called, and which it never did. */
   coverage(): DriftCoverage;
-  /** Throws a `DriftError` listing every issue once, if any response drifted. */
   assertNoDrift(): void;
-  /** Stops recording. What was recorded stays readable. */
   stop(): void;
 }
 
-/** Every drifted response, grouped by operation and status, each distinct issue once. */
 export function formatDrift(reports: DriftReport[]): string {
   const groups = new Map<string, { count: number; issues: Set<string> }>();
   for (const report of reports) {

@@ -1,26 +1,13 @@
-/**
- * The commit message rule for this repository: Conventional Commits 1.0.0,
- * https://www.conventionalcommits.org/en/v1.0.0/
- *
- *   type(scope)!: subject
- *
- *   body
- *
- * The scope and the "!" (a breaking change) are optional.
- */
-
 export const types = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'style', 'test'];
 
 export const maxHeaderLength = 100;
 
 const header = /^([^\s():!]+)(\([^\s()]+\))?!?: \S.*$/;
 
-/** Messages git writes itself, which are let through as they are. */
 const generated = /^(Merge |Revert "|(fixup|squash|amend)! )/;
 
 const scissors = /^# -+ >8 -+$/;
 
-/** The message as git will record it: no comment lines, and nothing from the scissors line down. */
 function strip(message: string): string[] {
   const lines = message.split(/\r?\n/);
   const cut = lines.findIndex((line) => scissors.test(line));
@@ -31,7 +18,6 @@ function strip(message: string): string[] {
   return kept;
 }
 
-/** The problems with a commit message, one sentence each. An empty list means it passes. */
 export function checkCommitMessage(message: string): string[] {
   const lines = strip(message);
   const first = lines[0];

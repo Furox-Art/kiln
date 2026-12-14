@@ -2,9 +2,7 @@ import type { SchemaNode } from './ir.ts';
 import { propKey } from './naming.ts';
 
 export interface PrintOptions {
-  /** How to write a reference to a named schema. Defaults to the bare name. */
   ref?: (name: string) => string;
-  /** 'write' leaves out readOnly properties (request types). The default, 'read', leaves out writeOnly ones. */
   mode?: 'read' | 'write';
 }
 
@@ -20,7 +18,6 @@ export function jsdoc(lines: Array<string | undefined | false>, indent = ''): st
 
 const literal = (value: unknown): string => JSON.stringify(value);
 
-/** Prints a schema as a TypeScript type. `indent` is the indentation of the line it starts on. */
 export function printType(node: SchemaNode, indent = '', options: PrintOptions = {}): string {
   const type = core(node, indent, options);
   if (!node.nullable || type === 'null' || type === 'unknown') return type;

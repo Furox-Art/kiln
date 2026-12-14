@@ -9,7 +9,6 @@ const out = join(here, '.tmp', 'root');
 let api: any;
 let mock: any;
 
-/** A fetch that records the URL it was asked for and answers with JSON. */
 function recorder(body: unknown): { urls: string[]; fetch: (input: unknown) => Promise<Response> } {
   const urls: string[] = [];
   return {

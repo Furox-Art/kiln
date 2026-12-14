@@ -3,7 +3,6 @@ import type { Plugin } from '../plugin.ts';
 
 type Compact = Record<string, unknown>;
 
-/** The only formats the mock generator has realistic values for. Others are not worth the bytes. */
 const MOCK_FORMATS = new Set([
   'date-time',
   'date',
