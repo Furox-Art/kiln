@@ -54,7 +54,7 @@ export interface ResultEvent {
   body: unknown;
 }
 
-// Optional settings also take `undefined`, so `{ signal }` type-checks under exactOptionalPropertyTypes.
+/** Optional settings also take `undefined`, so `{ signal }` type-checks under exactOptionalPropertyTypes. */
 export interface ClientConfig {
   baseUrl: string;
   fetch?: typeof fetch | undefined;
@@ -88,7 +88,6 @@ const listeners = new Set<(event: ResultEvent) => void>();
  * Returns a function that removes it. Drift detection listens this way.
  */
 export function addResultListener(listener: (event: ResultEvent) => void): () => void {
-  // Wrapped, so the same function added twice is two listeners and each remover takes away its own.
   const entry = (event: ResultEvent) => listener(event);
   listeners.add(entry);
   return () => {
@@ -107,7 +106,6 @@ export function bind<T extends Record<string, (...args: any[]) => unknown>>(clie
   const out: Record<string, unknown> = {};
   for (const [name, op] of Object.entries(ops)) {
     out[name] = (...args: unknown[]) => {
-      // `request` reads `bound` before its first await, so this reaches exactly the one call made here.
       bound = client;
       try {
         return op(...args);
@@ -137,7 +135,6 @@ export class ApiError<S extends number = number, E = unknown> extends Error {
 export async function unwrap<R extends Result>(promise: Promise<R>): Promise<Extract<R, { ok: true }>['data']> {
   const result: Result = await promise;
   if (result.ok) return result.data as never;
-  // The cast keeps this compiling in projects with strict mode off, where the check above does not narrow.
   throw new ApiError(result as Err<number, unknown>);
 }
 
@@ -227,9 +224,7 @@ async function* events(response: Response, json: boolean): AsyncGenerator<unknow
         let parsed: unknown = data;
         try {
           parsed = JSON.parse(data);
-        } catch {
-          // Not JSON after all: hand over the raw text.
-        }
+        } catch {}
         yield parsed;
       }
     }
@@ -298,8 +293,6 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   const headers = new Headers(typeof own.headers === 'function' ? await own.headers() : own.headers);
   if (op.auth) await authorize(op, own.auth, headers, query);
   const search = query.toString();
-  // An operation at "/" is the base URL itself. Adding the slash would ask for
-  // ".../v1/", which many servers redirect to ".../v1" at the cost of a round trip.
   const url = base + (path === '/' && base ? '' : path) + (search ? `?${search}` : '');
   for (const [key, value] of Object.entries(args.headers ?? {})) {
     if (value !== undefined && value !== null) headers.set(key, text(value));
@@ -308,7 +301,6 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
 
   let body: RequestInit['body'];
   if (args.body !== undefined) {
-    // A content type the caller set wins. Multipart and form bodies are left to `fetch`, which adds the boundary.
     if (!headers.has('content-type')) {
       const type = op.contentType ?? (op.body === 'json' ? 'application/json' : undefined);
       if (type) headers.set('content-type', type);
@@ -325,7 +317,6 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   }
 
   const send = init.fetch ?? own.fetch ?? fetch;
-  // Left out when absent: under exactOptionalPropertyTypes, fetch's own types take no `undefined` here.
   const response = await send(url, {
     method: op.method,
     headers,
@@ -337,7 +328,6 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   const kind = op.responses[status] ?? op.responses[`${status[0]}XX`] ?? op.responses['default'] ?? sniff(response);
   const payload = await read(response, kind);
   const event: ResultEvent = { op, status: response.status, kind, body: payload };
-  // A client without its own onResult reports to the shared one. Listeners hear every client.
   (own.onResult ?? config.onResult)?.(event);
   for (const listener of listeners) listener(event);
 

@@ -16,7 +16,6 @@ test('a request body goes out with the content type the spec declares for it', a
   const api = await import(pathToFileURL(join(out, 'index.ts')).href);
 
   const seen: Array<{ type: string | null; body: string }> = [];
-  // A real Request applies the same content-type rules as fetch, so this sees what would be sent.
   const fetch = async (url: string, init: RequestInit) => {
     const request = new Request(url, init);
     seen.push({ type: request.headers.get('content-type'), body: await request.text() });
@@ -28,9 +27,7 @@ test('a request body goes out with the content type the spec declares for it', a
   await api.mergePatch({ body: { name: null } });
   await api.uploadCsv({ body: 'a,b\n1,2' });
   await api.uploadRaw({ body: new Blob(['bytes'], { type: 'text/plain' }) });
-  // A wildcard is not a content type: the blob's own type is sent.
   await api.uploadImage({ body: new Blob(['png'], { type: 'image/png' }) });
-  // A content type the caller sets wins.
   await api.mergePatch({ body: { name: 'x' } }, { headers: { 'content-type': 'application/json' } });
 
   assert.deepEqual(seen, [

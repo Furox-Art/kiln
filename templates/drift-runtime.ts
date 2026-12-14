@@ -6,7 +6,6 @@ import { addResultListener } from './runtime.ts';
 
 export type DriftNode = { n?: 1 } & (
   | { t: 'any' | 'null' }
-  // `f` (format) and `e` (the spec's example) are only present when mocks are generated.
   | { t: 'boolean'; e?: boolean }
   | { t: 'string'; f?: string; e?: string }
   | { t: 'number'; int?: 1; e?: number }
@@ -145,14 +144,12 @@ export function check(
         }
         if (!issues.length) break;
       }
-      // If the closest variant has the right basic type, its detailed issues are more useful than "no match".
       const wrongShape = best?.some((issue) => issue.path === path && issue.kind === 'type');
       if (best && (bestHard === 0 || !wrongShape)) out.push(...best);
       else out.push({ path, kind: 'union', message: `matches none of the ${spec.of.length} variants in the spec` });
       break;
     }
     case 'all': {
-      // A field is only undocumented if every part of the intersection says so.
       const lists = spec.of.map((part) => check(value, part, schemas, path, []));
       const counts = new Map<string, number>();
       for (const list of lists) {

@@ -1,6 +1,3 @@
-// Small line-based highlighters for the four kinds of text on the page.
-// They return HTML for one line at a time, which is what the demo's line marks need.
-
 export type Lang = 'yaml' | 'ts' | 'py' | 'sh' | 'text';
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

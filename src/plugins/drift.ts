@@ -53,7 +53,6 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
     case 'array':
       return { t: 'array', items: inner(node.items), ...nullable };
     case 'object': {
-      // The manifest only ever describes responses, which never carry write-only properties.
       const visible = node.properties.filter((prop) => !prop.writeOnly);
       return {
         t: 'object',
@@ -70,7 +69,6 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
           const tags =
             variant.kind === 'ref' && !variant.nullable ? node.discriminator?.mapping[variant.name] : undefined;
           if (!tags?.length) return inner(variant);
-          // The discriminator tag is part of the contract even when the variant's own schema does not declare it.
           const property = node.discriminator!.property;
           const tag = { t: 'object', props: { [property]: { t: 'enum', v: tags } }, req: [property], extra: false };
           return { t: 'all', of: [inner(variant), tag] };
@@ -103,7 +101,6 @@ export function drift(): Plugin {
             Object.fromEntries(
               op.responses.map((response) => [
                 response.status,
-                // Event streams are kept too: the mock plugin builds its example events from them.
                 (response.kind === 'json' || response.kind === 'sse') && response.schema
                   ? compact(response.schema, forMocks)
                   : null,
@@ -112,7 +109,6 @@ export function drift(): Plugin {
           ]),
         ),
       };
-      // JSON.parse of one string is far cheaper for both tsc and the JS engine than a huge object literal.
       const runtime = importPath('drift-runtime');
       const content =
         `import {\n  recordDrift as record,\n  watchDrift,\n  type DriftRecording,\n  type DriftReport,\n  type Manifest,\n} from '${runtime}';\n\n` +

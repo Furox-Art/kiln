@@ -107,14 +107,11 @@ export async function findCallSites(
 }
 
 async function loadTypeScript(root: string): Promise<typeof import('typescript') | undefined> {
-  // The project's own TypeScript first, so its tsconfig is read by the version it was written for.
   for (const from of [join(resolve(root), 'kiln.js'), import.meta.url]) {
     try {
       const loaded = await import(pathToFileURL(createRequire(from).resolve('typescript')).href);
       return loaded.default ?? loaded;
-    } catch {
-      // Not installed there: try the next place.
-    }
+    } catch {}
   }
   return undefined;
 }
@@ -160,8 +157,6 @@ export async function findUsages(
     files.filter((file) => TS_EXTENSIONS.has(extname(file))),
     { ...options, allowJs: true, noEmit: true, skipLibCheck: true },
   );
-  // If no import reached the generated code, the project's settings do not resolve it and
-  // symbols would silently find nothing. A text search is the better answer then.
   if (!program.getSourceFiles().some((source) => resolve(source.fileName).startsWith(generated))) {
     return { sites: await searchText(files, operations), exact: false };
   }

@@ -87,9 +87,7 @@ export async function generate(config: Config, options: GenerateOptions = {}): P
   try {
     const parsed = JSON.parse((await readText(join(output, SNAPSHOT))) ?? 'null');
     if (parsed?.version === 1 && Array.isArray(parsed.files) && parsed.model) previous = parsed;
-  } catch {
-    // An unreadable snapshot is treated as no snapshot.
-  }
+  } catch {}
 
   const snapshot: Snapshot = { version: 1, files: [...files.keys()].sort(), model };
   files.set(SNAPSHOT, `${JSON.stringify(snapshot)}\n`);
@@ -116,7 +114,6 @@ export async function generate(config: Config, options: GenerateOptions = {}): P
     await writeFile(full, content);
   }
 
-  // Files kiln wrote last time and no longer produces are removed. Nothing else in the directory is touched.
   for (const path of previous?.files ?? []) {
     const safe = normalize(path).replace(/\\/g, '/');
     if (files.has(safe) || isAbsolute(safe) || safe.startsWith('..')) continue;

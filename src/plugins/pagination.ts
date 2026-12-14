@@ -38,7 +38,6 @@ export const access = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? `.${n
  * undefined when unsure: a wrong guess would silently skip or repeat pages.
  */
 export function pagination(op: Operation, schemas: Schemas): Pagination | undefined {
-  // With several success responses the page could have any of their shapes, so there is nothing safe to read.
   const successes = op.responses.filter((response) => /^2/.test(response.status));
   const success = successes.length === 1 && successes[0]!.kind === 'json' ? successes[0] : undefined;
   if (!success?.schema) return undefined;
@@ -50,7 +49,6 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
   };
   const props = new Map(body.kind === 'object' ? body.properties.map((prop) => [prop.name, prop]) : []);
 
-  // Where the list of items is: the body itself, or a well-known property of it.
   let list: string | undefined;
   let listProp: Property | undefined;
   if (body.kind === 'array') list = 'lastPage';
@@ -64,7 +62,6 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
 
   const found = { ...(list ? { list } : {}), ...(listProp ? { listProp: listProp.name } : {}) };
 
-  // Stripe style: `starting_after` takes the id of the last item while `has_more` is true.
   if (query('starting_after', 'string') && kindOf(props.get('has_more')) === 'boolean' && list && listProp) {
     const listNode = resolve(listProp.schema, schemas).node;
     const item = listNode.kind === 'array' ? resolve(listNode.items, schemas).node : undefined;
@@ -80,7 +77,6 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
     }
   }
 
-  // Cursor style: the response carries the cursor for the next page. The cursor is a string or a number.
   for (const param of CURSOR_PARAMS) {
     const kind = query(param, 'string') ? 'string' : query(param, 'number') ? 'number' : undefined;
     if (!kind) continue;
@@ -95,7 +91,6 @@ export function pagination(op: Operation, schemas: Schemas): Pagination | undefi
       };
   }
 
-  // Page-number and offset styles: stop at the first empty page.
   if (list && query('page', 'number')) {
     return {
       param: 'page',

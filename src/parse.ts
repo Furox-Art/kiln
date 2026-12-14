@@ -15,7 +15,7 @@ import type {
 import { camel, pascal, RESERVED_TYPES, RUNTIME_EXPORTS, unique } from './naming.ts';
 import { convertSwagger2 } from './swagger2.ts';
 
-// Raw OpenAPI is untyped input, so `any` is contained to this file.
+/** Raw OpenAPI is untyped input, so `any` is contained to this file. */
 type Raw = Record<string, any>;
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'head', 'options'];
@@ -39,7 +39,6 @@ export interface ParseOptions {
 
 export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
   if (!doc || typeof doc !== 'object') throw new Error('The spec is not an object.');
-  // Swagger 2.0 is converted to OpenAPI 3 first, so everything below has one format to deal with.
   const root = (doc as Raw).swagger ? convertSwagger2(doc) : (doc as Raw);
   if (typeof root.openapi !== 'string' || !root.openapi.startsWith('3.')) {
     throw new Error('Not an OpenAPI document: expected "openapi: 3.x" or "swagger: 2.0".');
@@ -50,7 +49,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     if (!warnings.includes(message)) warnings.push(message);
   };
 
-  // Schema names are fixed up front so refs can be turned into names anywhere.
   const rawSchemas: Raw = root.components?.schemas ?? {};
   const nameOf = new Map<string, string>();
   const originalOf = new Map<string, string>();
@@ -211,7 +209,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       const mapping: Record<string, string[]> = {};
       for (const variant of variants) {
         if (variant.kind !== 'ref') continue;
-        // A tag is a property, so it can only apply to object variants. Real specs do tag arrays (GitHub does).
         const target = resolve(rawSchemas[originalOf.get(variant.name) ?? '']);
         const objectLike =
           target.type === undefined ? target.items === undefined && !('enum' in target) : target.type === 'object';
@@ -219,7 +216,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
         const tags = explicit
           .filter(([, target]) => (refName(String(target)) ?? nameOf.get(String(target))) === variant.name)
           .map(([tag]) => tag);
-        // With no explicit mapping the tag is the schema's own name, per the OpenAPI spec.
         mapping[variant.name] = tags.length ? tags : [originalOf.get(variant.name) ?? variant.name];
       }
       return { nullable, node: { kind: 'union', variants, discriminator: { property, mapping } } };
@@ -324,7 +320,7 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     }
 
     if (!types?.length) {
-      if (types) return done({ kind: 'null' }); // `type: 'null'` on its own
+      if (types) return done({ kind: 'null' });
       if (hasShape(raw) || raw.additionalProperties !== undefined) types = ['object'];
       else if (raw.items !== undefined) types = ['array'];
       else return done({ kind: 'unknown' });
@@ -422,13 +418,11 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
           else if (param.explode === false) entry.style = 'csv';
         }
       }
-      // Operation-level parameters come last and override path-level ones.
       params.set(`${param.in}:${param.name}`, entry);
     }
     return [...params.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, param]) => param);
   };
 
-  // Collect, then sort, so that reordering the spec never reshuffles the output.
   const found: Array<{ info: OperationInfo; item: Raw; raw: Raw }> = [];
   for (const [path, rawItem] of Object.entries<unknown>(root.paths ?? {})) {
     const item = resolve(rawItem);
@@ -500,7 +494,6 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
     if (raw.deprecated === true) operation.deprecated = true;
     const body = raw.requestBody ? toBody(raw.requestBody) : undefined;
     if (body) operation.body = body;
-    // An operation's own list replaces the spec-wide one, even when it is empty.
     const accepted = toSecurity(Array.isArray(raw.security) ? raw.security : root.security);
     if (accepted.length) operation.security = accepted;
     return operation;

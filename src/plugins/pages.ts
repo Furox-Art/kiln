@@ -19,7 +19,6 @@ function block(op: Operation, names: OperationNames, schemas: Schemas, taken: Se
       `export async function* ${pagesName}(${params}): AsyncGenerator<${page}, void, undefined> {\n` +
       `  let lastParam: ${pages.type} = args.query?${access(pages.param).replace(/^\[/, '.[')} ?? ${pages.initial};\n` +
       `  for (;;) {\n` +
-      // A page parameter that may be undefined is left out, which exactOptionalPropertyTypes requires.
       `    const lastPage = await unwrap($api.${op.id}({ ...args, query: { ...args.query, ${pages.type.includes('undefined') ? `...(lastParam === undefined ? {} : { ${param}: lastParam })` : `${param}: lastParam`} } }, init));\n` +
       `    yield lastPage;\n` +
       `    const next: ${pages.type.replace(' | undefined', '')} | undefined = ${pages.next};\n` +
@@ -59,7 +58,6 @@ export function pages(): Plugin {
       const blocks = model.operations
         .map((op) => block(op, names.get(op.id)!, schemas, taken))
         .filter((text) => text !== undefined);
-      // With nothing to page, the imports would be unused, which a strict project reports as an error.
       if (!blocks.length)
         return [{ path: 'pages.ts', content: '// No operation has a pagination style kiln recognises.\nexport {};\n' }];
       return [{ path: 'pages.ts', content: `${[head, ...blocks].join('\n\n')}\n` }];

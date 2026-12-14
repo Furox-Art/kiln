@@ -132,7 +132,6 @@ function pairVariants(
       continue;
     }
 
-    // Closest first. Equal distances keep the order the variants were written in.
     const candidates = olds
       .flatMap((variant, i) => news.map((candidate, j) => ({ i, j, cost: distance(variant, candidate) })))
       .sort((p, q) => p.cost - q.cost || p.i - q.i || p.j - q.j);
@@ -156,7 +155,6 @@ function pairVariants(
 function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path: string, ctx: Context): void {
   const where = path ? `${loc} → ${path}` : loc;
 
-  // Each pair of named schemas is checked once per operation and direction. This also ends recursion.
   if (a.kind === 'ref' && b.kind === 'ref') {
     const key = `${dir}:${a.name}:${b.name}`;
     if (ctx.seen.has(key)) return;
@@ -248,7 +246,6 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
       break;
     }
     case 'union': {
-      // How many changes comparing two variants would report, without reporting them.
       const distance = (before: SchemaNode, after: SchemaNode) => {
         let count = 0;
         compare(before, after, dir, loc, path, { ...ctx, seen: new Set(), add: () => void count++ });

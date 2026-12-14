@@ -69,7 +69,6 @@ function core(node: SchemaNode, scope: Scope, indent: string): string {
     case 'array':
       return `z.array(${zodOf(node.items, scope, indent)})`;
     case 'object': {
-      // As in the types: a response has no write-only properties, a request has no read-only ones.
       const visible = node.properties.filter((prop) => (scope.write ? !prop.readOnly : !prop.writeOnly));
       if (!visible.length) {
         return `z.record(z.string(), ${node.additional ? zodOf(node.additional, scope, indent) : 'z.never()'})`;
@@ -125,7 +124,6 @@ export function zod(options: ZodOptions = {}): Plugin {
         built.push([name, zodOf(schemas.get(name)!, scope, '')]);
         scope.ready.add(name);
       }
-      // Request forms come after every response form, so they can use any of them directly.
       const writable = writableNames(model);
       const order = built.map(([name]) => name);
       for (const name of order) {
@@ -138,7 +136,6 @@ export function zod(options: ZodOptions = {}): Plugin {
         const annotation = options.strict || scope.lazy.has(name) ? `: z.ZodType<$types.${name}>` : '';
         return `export const ${name}${annotation} = ${source};`;
       });
-      // Only what is used is imported: a strict project reports an unused import as an error.
       if (!blocks.length) return [{ path: 'zod.ts', content: '// The spec has no named schemas.\nexport {};\n' }];
       const typed = blocks.some((block) => block.includes('$types.'));
       const head = `import { z } from 'zod';${typed ? `\nimport type * as $types from '${importPath('types')}';` : ''}`;

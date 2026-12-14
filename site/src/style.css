@@ -1,13 +1,3 @@
-/*
-  kiln marketing site.
-
-  Laid out like a runtime's home page: a white hero with the kiln mascot, an install block, a grey band of features, a tabbed terminal of
-  generators, a dark live demo, measured results, and a closing panel with the
-  mascot. Inter for text, Geist Mono for code. Fire orange is the accent. No blue.
-
-  Spacing runs on a 4px step: 0.25 0.5 0.75 1 1.5 2 3 4 6 8 (rem).
-*/
-
 :root {
   --bg: #ffffff;
   --grey: #fafafa;
@@ -165,7 +155,6 @@ ul {
   display: block;
 }
 
-/* Pills, with a chevron after the label */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -212,7 +201,6 @@ ul {
   display: none;
 }
 
-/* Announcement bar */
 .announce {
   display: flex;
   align-items: center;
@@ -235,7 +223,6 @@ ul {
   font-weight: 500;
 }
 
-/* Header */
 .top {
   position: sticky;
   top: 0;
@@ -281,7 +268,6 @@ ul {
   color: var(--fire-deep);
 }
 
-/* Hero: words on the left, the smoking kiln on the right */
 .hero {
   position: relative;
   overflow: hidden;
@@ -364,7 +350,6 @@ ul {
   height: auto;
 }
 
-/* Install */
 .install {
   position: relative;
   overflow: hidden;
@@ -470,7 +455,6 @@ ul {
   font-size: 0.875rem;
 }
 
-/* Section heads */
 .center-head {
   max-width: 40rem;
   margin: 0 auto 4rem;
@@ -518,7 +502,6 @@ ul {
   background: #fff;
 }
 
-/* Features: windows on one side, words on the other */
 .feature {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
@@ -679,7 +662,6 @@ ul {
   translate: 0 -0.1rem;
 }
 
-/* Generators: bright tiles, one colour each */
 .gen-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -727,7 +709,6 @@ ul {
   overflow-wrap: anywhere;
 }
 
-/* The mascot sits on the demo window */
 .stage {
   position: relative;
   margin-top: 8rem;
@@ -746,7 +727,6 @@ ul {
   height: auto;
 }
 
-/* Dark live demo */
 .dark {
   background: #fff;
   color: var(--fg);
@@ -870,7 +850,6 @@ ul {
   text-align: center;
 }
 
-/* Tested */
 .statcards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -953,7 +932,6 @@ ul {
   color: var(--fg);
 }
 
-/* Closing panel */
 .closing {
   padding-block: 6rem;
 }
@@ -991,7 +969,6 @@ ul {
   height: auto;
 }
 
-/* Footer */
 .foot {
   padding-block: 4rem 2rem;
   background: #fff;
@@ -1052,7 +1029,6 @@ ul {
   border-radius: 50%;
 }
 
-/* The textarea sits on top of a coloured copy of its own text. */
 .editor {
   position: relative;
   flex: 1;
@@ -1247,7 +1223,6 @@ ul {
   }
 }
 
-/* Narrower screens */
 @media (max-width: 60rem) {
   .hero-inner,
   .feature,

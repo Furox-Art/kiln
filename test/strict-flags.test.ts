@@ -53,8 +53,6 @@ for (const fixture of ['petshop', 'root', 'auth', 'pages']) {
       importExtension: '.ts',
       plugins: [types(), client(), drift(), query(), pages(), zod(), mocks()],
     });
-    // A recursive Zod schema is annotated with its type, and Zod's optional() also admits undefined,
-    // which exactOptionalPropertyTypes refuses. Everything else in zod.ts is covered by the other fixtures.
     assert.deepEqual(errors(out, fixture === 'petshop' ? ['zod.ts'] : []), []);
   });
 }

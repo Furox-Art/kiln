@@ -16,7 +16,6 @@ test('a plugin run without the plugins it needs fails before anything is written
     [[types(), client(), mocks()], /Plugin "mocks" needs "drift"/],
     [[zod()], /Plugin "zod" needs "types"/],
     [[types(), drift()], /Plugin "drift" needs "client"/],
-    // Every missing plugin is named at once.
     [[mocks()], /Plugin "mocks" needs "client", "drift"/],
   ];
   for (const [plugins, message] of cases) await assert.rejects(run(plugins), message);
