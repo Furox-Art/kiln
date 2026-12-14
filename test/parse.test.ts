@@ -71,6 +71,18 @@ test('operations get stable ids, merged parameters and classified bodies', () =>
   assert.deepEqual(petshop.warnings, []);
 });
 
+test('operation ids that are reserved only in strict mode, as every ES module is, are escaped too', () => {
+  const words = ['implements', 'interface', 'package', 'private', 'protected', 'public'];
+  const paths = Object.fromEntries(
+    words.map((word) => [`/${word}`, { get: { operationId: word, responses: { 204: { description: 'ok' } } } }]),
+  );
+  const model = parseSpec({ openapi: '3.1.0', info: { title: 't', version: '1' }, paths });
+  assert.deepEqual(
+    model.operations.map((op) => op.id),
+    words.map((word) => `${word}_`),
+  );
+});
+
 test('OpenAPI 3.1: type arrays, null in anyOf, const and multi-type unions', () => {
   const model = minimal({
     A: { type: ['string', 'null'] },

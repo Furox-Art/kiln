@@ -42,6 +42,13 @@ const RESERVED_WORDS = new Set([
   'async',
   'arguments',
   'eval',
+  // Reserved in strict mode, and every ES module is strict.
+  'implements',
+  'interface',
+  'package',
+  'private',
+  'protected',
+  'public',
 ]);
 
 /** Global types the generated code itself relies on. A schema must not shadow them. */
@@ -59,6 +66,7 @@ export const RESERVED_TYPES = new Set([
 /** Names exported by the emitted runtime. Operations and helper types must not collide with them. */
 export const RUNTIME_EXPORTS = [
   'ApiError',
+  'addResultListener',
   'Auth',
   'AuthScheme',
   'AuthValue',

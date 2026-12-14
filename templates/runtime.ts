@@ -31,6 +31,8 @@ export interface OperationSpec {
   method: string;
   path: string;
   body?: BodyKind;
+  /** The body's content type, when the spec declares one other than what `body` implies (plain JSON, or what `fetch` picks). */
+  contentType?: string;
   /** Any one of these sets of schemes proves who the request is from. The first with every credential is sent. */
   auth?: AuthScheme[][];
   /** Query parameters and form fields that are not written the default way (`key=a&key=b`). */
@@ -60,7 +62,7 @@ export interface ClientConfig {
   headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>) | undefined;
   /** Credentials by security scheme name. Each operation sends the ones its spec asks for. */
   auth?: Record<string, AuthValue | undefined> | undefined;
-  /** Called after every response is read. */
+  /** Called after every response is read. Setting it again replaces it; for more than one, use `addResultListener`. */
   onResult?: ((event: ResultEvent) => void) | undefined;
 }
 
@@ -82,11 +84,11 @@ export function configure(next: Partial<ClientConfig>): void {
 const listeners = new Set<(event: ResultEvent) => void>();
 
 /**
- * Calls `listener` after every response from every client, alongside any `onResult`.
- * Drift detection plugs in here. Returns a function that removes the listener.
+ * Calls `listener` after every response from every client, as well as any `onResult`.
+ * Returns a function that removes it. Drift detection listens this way.
  */
 export function addResultListener(listener: (event: ResultEvent) => void): () => void {
-  // A wrapper, so the same function added twice is two listeners, each removed on its own.
+  // Wrapped, so the same function added twice is two listeners and each remover takes away its own.
   const entry = (event: ResultEvent) => listener(event);
   listeners.add(entry);
   return () => {
@@ -306,8 +308,12 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
 
   let body: RequestInit['body'];
   if (args.body !== undefined) {
+    // A content type the caller set wins. Multipart and form bodies are left to `fetch`, which adds the boundary.
+    if (!headers.has('content-type')) {
+      const type = op.contentType ?? (op.body === 'json' ? 'application/json' : undefined);
+      if (type) headers.set('content-type', type);
+    }
     if (op.body === 'json') {
-      if (!headers.has('content-type')) headers.set('content-type', 'application/json');
       body = JSON.stringify(args.body);
     } else if (op.body === 'multipart') {
       body = formData(args.body);
@@ -331,7 +337,7 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
   const kind = op.responses[status] ?? op.responses[`${status[0]}XX`] ?? op.responses['default'] ?? sniff(response);
   const payload = await read(response, kind);
   const event: ResultEvent = { op, status: response.status, kind, body: payload };
-  // A client without its own onResult still reports to the shared one.
+  // A client without its own onResult reports to the shared one. Listeners hear every client.
   (own.onResult ?? config.onResult)?.(event);
   for (const listener of listeners) listener(event);
 

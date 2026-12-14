@@ -92,6 +92,7 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
 export function drift(): Plugin {
   return {
     name: 'drift',
+    needs: ['client'],
     generate({ model, plugins, importPath, template }) {
       const forMocks = plugins.includes('mocks');
       const manifest = {
@@ -118,8 +119,9 @@ export function drift(): Plugin {
         `export { DriftError } from '${runtime}';\n` +
         `export type { DriftCoverage, DriftIssue, DriftRecording, DriftReport } from '${runtime}';\n\n` +
         `export const manifest: Manifest = JSON.parse(\n  ${JSON.stringify(JSON.stringify(manifest))},\n);\n\n` +
-        `/**\n * Development only. Reports every response that does not match the spec.\n` +
-        ` * Calling it again replaces the earlier watcher. Returns a function that stops it.\n */\n` +
+        `/**\n * Development only. Reports every response, from every client, that does not match the spec.\n` +
+        ` * Works alongside \`onResult\`. Calling it again replaces the earlier watcher.\n` +
+        ` * Returns a function that turns it off again.\n */\n` +
         `export function enableDriftDetection(onDrift?: (report: DriftReport) => void): () => void {\n` +
         `  return watchDrift(manifest, onDrift);\n}\n\n` +
         `/**\n * For tests and CI: records every response until stopped. \`assertNoDrift()\` fails if any\n` +

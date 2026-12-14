@@ -95,7 +95,7 @@ Call sites to check for listPets (2):
   src/page.ts:4  export const all = () => listPets({ query: { limit: 10 } });
 ```
 
-With TypeScript installed in your project, call sites are found by symbol, not by text: renamed imports, `import * as api`, re-exports and the generated query options are followed, and comments or unrelated functions with the same name are left out. Without it, or in `.vue`, `.svelte` and `.astro` files, it is a text search.
+With TypeScript installed in your project, call sites are found by symbol, not by text: renamed imports, `import * as api`, re-exports, the generated query options and the page iterators are followed, and comments or unrelated functions with the same name are left out. Without it, or in `.vue`, `.svelte` and `.astro` files, it is a text search.
 
 Changes are judged from the caller's side, so direction matters: a new enum value is safe in a request and a warning in a response; a property becoming optional is safe in a request and breaking in a response.
 
@@ -115,7 +115,7 @@ if (import.meta.env.DEV) enableDriftDetection();
 //   $.secret: returned by the API but not in the spec
 ```
 
-`enableDriftDetection` returns a function that stops it. It runs alongside any `onResult` you set and sees every client, including ones made with `createClient`.
+It checks responses from every client, `createClient` ones included, and it works alongside your own `onResult`. It returns a function that turns it off again. To hear every result yourself the same way, use `addResultListener(event => …)` from the generated client, which also returns a remover.
 
 #### Contract tests in CI
 
@@ -323,6 +323,8 @@ export const routes = (): Plugin => ({
   ],
 });
 ```
+
+A plugin that imports another's output says so with `needs: ['client']`. A run without them then fails with a clear error before anything is written. The built-in generators do this too: `client` and `zod` need `types`; `drift`, `query` and `pages` need `client`; `mocks` needs `client` and `drift`.
 
 ## Performance
 
