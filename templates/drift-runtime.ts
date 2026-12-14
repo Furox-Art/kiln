@@ -2,7 +2,7 @@
  * Drift detection: compares what the API really returns with what the spec says.
  * Import this only in development; production bundles never need to include it.
  */
-import { configure } from './runtime.ts';
+import { addResultListener } from './runtime.ts';
 
 export type DriftNode = { n?: 1 } & (
   | { t: 'any' | 'null' }
@@ -178,26 +178,132 @@ export function logDrift(report: DriftReport): void {
   console.warn(`[kiln] API drift in ${report.operation} (status ${report.status}):\n${lines.join('\n')}`);
 }
 
-/** Checks every JSON response against the spec and reports mismatches. */
-export function watchDrift(manifest: Manifest, onDrift: (report: DriftReport) => void = logDrift): void {
-  configure({
-    onResult(event) {
-      const responses = manifest.operations[event.op.id];
-      if (!responses) return;
-      const status = String(event.status);
-      const key = [status, `${status[0]}XX`, 'default'].find((candidate) => candidate in responses);
-      if (key === undefined) {
-        onDrift({
-          operation: event.op.id,
-          status: event.status,
-          issues: [{ path: '$', kind: 'status', message: `status ${status} is not in the spec for this operation` }],
-        });
-        return;
-      }
-      const node = responses[key];
-      if (!node || event.kind !== 'json') return;
-      const issues = check(event.body, node, manifest.schemas);
-      if (issues.length) onDrift({ operation: event.op.id, status: event.status, issues });
-    },
+/** Calls `onDrift` for every response that does not match the spec and `onCall` for every response it knows. */
+function listen(
+  manifest: Manifest,
+  onDrift: (report: DriftReport) => void,
+  onCall?: (operation: string, status: number) => void,
+): () => void {
+  return addResultListener((event) => {
+    const responses = manifest.operations[event.op.id];
+    if (!responses) return;
+    onCall?.(event.op.id, event.status);
+    const status = String(event.status);
+    const key = [status, `${status[0]}XX`, 'default'].find((candidate) => candidate in responses);
+    if (key === undefined) {
+      onDrift({
+        operation: event.op.id,
+        status: event.status,
+        issues: [{ path: '$', kind: 'status', message: `status ${status} is not in the spec for this operation` }],
+      });
+      return;
+    }
+    const node = responses[key];
+    if (!node || event.kind !== 'json') return;
+    const issues = check(event.body, node, manifest.schemas);
+    if (issues.length) onDrift({ operation: event.op.id, status: event.status, issues });
   });
+}
+
+let stopWatching: (() => void) | undefined;
+
+/**
+ * Checks every JSON response against the spec and reports mismatches.
+ * Calling it again replaces the earlier watcher. Returns a function that stops it.
+ */
+export function watchDrift(manifest: Manifest, onDrift: (report: DriftReport) => void = logDrift): () => void {
+  stopWatching?.();
+  const stop = listen(manifest, onDrift);
+  stopWatching = stop;
+  return () => {
+    stop();
+    if (stopWatching === stop) stopWatching = undefined;
+  };
+}
+
+export interface DriftCoverage {
+  /** How many operations the spec has. */
+  total: number;
+  /** The operations that answered at least once, sorted. */
+  called: string[];
+  /** The operations that never did, sorted. */
+  missing: string[];
+}
+
+export interface DriftRecording {
+  /** Every response so far that did not match the spec. */
+  readonly reports: DriftReport[];
+  /** Operation id to the statuses it answered with, sorted. */
+  readonly calls: Record<string, number[]>;
+  /** Which operations the run called, and which it never did. */
+  coverage(): DriftCoverage;
+  /** Throws a `DriftError` listing every issue once, if any response drifted. */
+  assertNoDrift(): void;
+  /** Stops recording. What was recorded stays readable. */
+  stop(): void;
+}
+
+/** Every drifted response, grouped by operation and status, each distinct issue once. */
+export function formatDrift(reports: DriftReport[]): string {
+  const groups = new Map<string, { count: number; issues: Set<string> }>();
+  for (const report of reports) {
+    const key = `${report.operation} (status ${report.status})`;
+    const group = groups.get(key) ?? { count: 0, issues: new Set<string>() };
+    group.count++;
+    for (const issue of report.issues) group.issues.add(`${issue.path}: ${issue.message}`);
+    groups.set(key, group);
+  }
+  const lines = [`The API drifted from the spec in ${reports.length} response${reports.length === 1 ? '' : 's'}:`];
+  for (const [key, group] of groups) {
+    lines.push(`  ${key}${group.count > 1 ? `, ${group.count} responses` : ''}:`);
+    for (const issue of group.issues) lines.push(`    ${issue}`);
+  }
+  return lines.join('\n');
+}
+
+export class DriftError extends Error {
+  readonly reports: DriftReport[];
+
+  constructor(reports: DriftReport[]) {
+    super(formatDrift(reports));
+    this.name = 'DriftError';
+    this.reports = reports;
+  }
+}
+
+/**
+ * For tests and CI: records every response, from every client, until stopped.
+ * Several recordings can run at once, and none of them replaces `watchDrift`.
+ */
+export function recordDrift(manifest: Manifest): DriftRecording {
+  const reports: DriftReport[] = [];
+  const calls: Record<string, number[]> = {};
+  const stop = listen(
+    manifest,
+    (report) => reports.push(report),
+    (operation, status) => {
+      const seen = calls[operation] ?? [];
+      calls[operation] = seen;
+      if (!seen.includes(status)) {
+        seen.push(status);
+        seen.sort((a, b) => a - b);
+      }
+    },
+  );
+  return {
+    reports,
+    calls,
+    coverage() {
+      const all = Object.keys(manifest.operations).sort();
+      return {
+        total: all.length,
+        called: all.filter((id) => id in calls),
+        missing: all.filter((id) => !(id in calls)),
+      };
+    },
+    assertNoDrift() {
+      if (reports.length) throw new DriftError([...reports]);
+    },
+    stop,
+  };
 }

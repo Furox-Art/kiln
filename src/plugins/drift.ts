@@ -112,13 +112,19 @@ export function drift(): Plugin {
         ),
       };
       // JSON.parse of one string is far cheaper for both tsc and the JS engine than a huge object literal.
+      const runtime = importPath('drift-runtime');
       const content =
-        `import { watchDrift, type DriftReport, type Manifest } from '${importPath('drift-runtime')}';\n\n` +
-        `export type { DriftIssue, DriftReport } from '${importPath('drift-runtime')}';\n\n` +
+        `import {\n  recordDrift as record,\n  watchDrift,\n  type DriftRecording,\n  type DriftReport,\n  type Manifest,\n} from '${runtime}';\n\n` +
+        `export { DriftError } from '${runtime}';\n` +
+        `export type { DriftCoverage, DriftIssue, DriftRecording, DriftReport } from '${runtime}';\n\n` +
         `export const manifest: Manifest = JSON.parse(\n  ${JSON.stringify(JSON.stringify(manifest))},\n);\n\n` +
-        `/** Development only. Reports every response that does not match the spec. */\n` +
-        `export function enableDriftDetection(onDrift?: (report: DriftReport) => void): void {\n` +
-        `  watchDrift(manifest, onDrift);\n}\n`;
+        `/**\n * Development only. Reports every response that does not match the spec.\n` +
+        ` * Calling it again replaces the earlier watcher. Returns a function that stops it.\n */\n` +
+        `export function enableDriftDetection(onDrift?: (report: DriftReport) => void): () => void {\n` +
+        `  return watchDrift(manifest, onDrift);\n}\n\n` +
+        `/**\n * For tests and CI: records every response until stopped. \`assertNoDrift()\` fails if any\n` +
+        ` * drifted from the spec; \`coverage()\` lists the operations that were never called.\n */\n` +
+        `export function recordDrift(): DriftRecording {\n  return record(manifest);\n}\n`;
       return [
         { path: 'drift-runtime.ts', content: template('drift-runtime.ts') },
         { path: 'drift.ts', content },

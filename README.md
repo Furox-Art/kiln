@@ -115,6 +115,40 @@ if (import.meta.env.DEV) enableDriftDetection();
 //   $.secret: returned by the API but not in the spec
 ```
 
+`enableDriftDetection` returns a function that stops it. It runs alongside any `onResult` you set and sees every client, including ones made with `createClient`.
+
+#### Contract tests in CI
+
+Run your integration tests against a real API (staging, or the backend started in CI) and fail the build when a response disagrees with the spec:
+
+```ts
+import { after, before } from 'node:test'; // or Vitest's beforeAll / afterAll
+import { recordDrift, type DriftRecording } from './api/drift';
+
+let drift: DriftRecording;
+before(() => {
+  drift = recordDrift();
+});
+after(() => {
+  drift.stop();
+  console.log(drift.coverage()); // { total, called, missing }: the operations no test called
+  drift.assertNoDrift();
+});
+```
+
+`assertNoDrift()` throws a `DriftError` that lists each issue once:
+
+```
+The API drifted from the spec in 3 responses:
+  getPet (status 200), 2 responses:
+    $.name: required by the spec but missing
+    $.id: expected number, got string
+  getPet (status 500):
+    $: status 500 is not in the spec for this operation
+```
+
+To require coverage too, add `assert.deepEqual(drift.coverage().missing, [])`. A recording sees the calls made in its own process, so with a runner that splits test files across workers, record in a setup file that every test file loads.
+
 ### query: TanStack Query v5
 
 Plain option objects with no import from TanStack, so one file serves the React, Vue, Svelte and Solid adapters.
