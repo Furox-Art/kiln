@@ -88,6 +88,7 @@ export function compact(node: SchemaNode, forMocks = false): Compact {
 export function drift(): Plugin {
   return {
     name: 'drift',
+    needs: ['client'],
     generate({ model, plugins, importPath, template }) {
       const forMocks = plugins.includes('mocks');
       const manifest = {

@@ -5,7 +5,7 @@ import type { Config } from './config.ts';
 import { type Change, diffModels } from './diff.ts';
 import type { ApiModel } from './ir.ts';
 import { parseSpec } from './parse.ts';
-import { createContext } from './plugin.ts';
+import { checkNeeds, createContext } from './plugin.ts';
 import { client } from './plugins/client.ts';
 import { drift } from './plugins/drift.ts';
 import { types } from './plugins/types.ts';
@@ -62,6 +62,7 @@ export async function generate(config: Config, options: GenerateOptions = {}): P
   const model = parseSpec(await loadSpec(config.input, cwd), config.transform);
 
   const plugins = config.plugins ?? [types(), client(), drift()];
+  checkNeeds(plugins);
   const context = createContext(
     model,
     config.importExtension ?? '',
