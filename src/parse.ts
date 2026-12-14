@@ -258,7 +258,16 @@ export function parseSpec(doc: unknown, options: ParseOptions = {}): ApiModel {
       case 'boolean':
         return { kind: 'boolean', ...exampleOf(raw, (value): value is boolean => typeof value === 'boolean') };
       case 'array': {
-        const items = raw.items ?? (Array.isArray(raw.prefixItems) ? { anyOf: raw.prefixItems } : true);
+        // A 3.1 tuple: `prefixItems` types the first items and `items` the rest. It is typed as an array of any
+        // of them. `items: false` (no more) and no `items` give the prefix alone; `items: true` gives unknown.
+        const prefix: unknown[] | undefined = Array.isArray(raw.prefixItems) ? raw.prefixItems : undefined;
+        const items = !prefix
+          ? (raw.items ?? true)
+          : raw.items === undefined || raw.items === false
+            ? { anyOf: prefix }
+            : raw.items === true
+              ? true
+              : { anyOf: [...prefix, raw.items] };
         return { kind: 'array', items: toSchema(items, stack) };
       }
       case 'object':

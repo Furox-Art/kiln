@@ -100,6 +100,22 @@ test('OpenAPI 3.1: type arrays, null in anyOf, const and multi-type unions', () 
   assert.equal(typeOf(model, 'F'), 'string | number');
 });
 
+test('3.1 tuples are typed as arrays of their items, closed or not', () => {
+  const pair = [{ type: 'string' }, { type: 'number' }];
+  const model = minimal({
+    Closed: { type: 'array', prefixItems: pair, items: false },
+    Open: { type: 'array', prefixItems: pair },
+    Rest: { type: 'array', prefixItems: pair, items: { type: 'boolean' } },
+    AnyRest: { type: 'array', prefixItems: pair, items: true },
+    Empty: { type: 'array', items: false },
+  });
+  assert.equal(typeOf(model, 'Closed'), 'Array<string | number>');
+  assert.equal(typeOf(model, 'Open'), 'Array<string | number>');
+  assert.equal(typeOf(model, 'Rest'), 'Array<string | number | boolean>');
+  assert.equal(typeOf(model, 'AnyRest'), 'Array<unknown>');
+  assert.equal(typeOf(model, 'Empty'), 'Array<never>', 'items: false with no prefix allows only an empty array');
+});
+
 test('a discriminator without a mapping uses the schema names as tags', () => {
   const model = minimal({
     Shape: {
