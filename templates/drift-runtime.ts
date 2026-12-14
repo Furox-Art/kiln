@@ -2,7 +2,7 @@
  * Drift detection: compares what the API really returns with what the spec says.
  * Import this only in development; production bundles never need to include it.
  */
-import { configure } from './runtime.ts';
+import { addResultListener } from './runtime.ts';
 
 export type DriftNode = { n?: 1 } & (
   | { t: 'any' | 'null' }
@@ -178,26 +178,24 @@ export function logDrift(report: DriftReport): void {
   console.warn(`[kiln] API drift in ${report.operation} (status ${report.status}):\n${lines.join('\n')}`);
 }
 
-/** Checks every JSON response against the spec and reports mismatches. */
-export function watchDrift(manifest: Manifest, onDrift: (report: DriftReport) => void = logDrift): void {
-  configure({
-    onResult(event) {
-      const responses = manifest.operations[event.op.id];
-      if (!responses) return;
-      const status = String(event.status);
-      const key = [status, `${status[0]}XX`, 'default'].find((candidate) => candidate in responses);
-      if (key === undefined) {
-        onDrift({
-          operation: event.op.id,
-          status: event.status,
-          issues: [{ path: '$', kind: 'status', message: `status ${status} is not in the spec for this operation` }],
-        });
-        return;
-      }
-      const node = responses[key];
-      if (!node || event.kind !== 'json') return;
-      const issues = check(event.body, node, manifest.schemas);
-      if (issues.length) onDrift({ operation: event.op.id, status: event.status, issues });
-    },
+/** Checks every JSON response against the spec and reports mismatches. Returns a function that stops it. */
+export function watchDrift(manifest: Manifest, onDrift: (report: DriftReport) => void = logDrift): () => void {
+  return addResultListener((event) => {
+    const responses = manifest.operations[event.op.id];
+    if (!responses) return;
+    const status = String(event.status);
+    const key = [status, `${status[0]}XX`, 'default'].find((candidate) => candidate in responses);
+    if (key === undefined) {
+      onDrift({
+        operation: event.op.id,
+        status: event.status,
+        issues: [{ path: '$', kind: 'status', message: `status ${status} is not in the spec for this operation` }],
+      });
+      return;
+    }
+    const node = responses[key];
+    if (!node || event.kind !== 'json') return;
+    const issues = check(event.body, node, manifest.schemas);
+    if (issues.length) onDrift({ operation: event.op.id, status: event.status, issues });
   });
 }

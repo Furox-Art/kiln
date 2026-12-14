@@ -473,7 +473,7 @@ test('zod schemas accept real responses and reject wrong ones', async () => {
 test('the mock fetch answers every operation with data that matches the spec', async () => {
   const mock: any = await import(pathToFileURL(join(out, 'mocks.ts')).href);
   const reports: any[] = [];
-  drift.enableDriftDetection((report: unknown) => reports.push(report));
+  const stopDrift = drift.enableDriftDetection((report: unknown) => reports.push(report));
   const options = { fetch: mock.mockFetch(), baseUrl: 'http://mock.test/api' };
 
   const pet = await api.getPet({ path: { petId: 7 } }, options);
@@ -485,7 +485,7 @@ test('the mock fetch answers every operation with data that matches the spec', a
   for await (const event of await api.unwrap(api.streamEvents(options))) assert.equal(event.type, 'created');
   assert.deepEqual((await api.listPets({}, options)).data, [mock.mockData('getPet')]);
   assert.equal(reports.length, 0, `mock data drifted from the spec: ${JSON.stringify(reports)}`);
-  api.configure({ onResult: undefined });
+  stopDrift();
 
   // Every operation's example passes the same check the drift detector applies to a live API.
   const { check } = await import(pathToFileURL(join(out, 'drift-runtime.ts')).href);
@@ -516,7 +516,7 @@ test('the mock fetch answers every operation with data that matches the spec', a
 
 test('drift detection reports where the live API disagrees with the spec', async () => {
   const reports: any[] = [];
-  drift.enableDriftDetection((report: unknown) => reports.push(report));
+  const stopDrift = drift.enableDriftDetection((report: unknown) => reports.push(report));
 
   await api.getPet({ path: { petId: 1 } });
   await api.listPets();
@@ -536,5 +536,5 @@ test('drift detection reports where the live API disagrees with the spec', async
   assert.deepEqual(reports[1].issues, [
     { path: '$', kind: 'status', message: 'status 500 is not in the spec for this operation' },
   ]);
-  api.configure({ onResult: undefined });
+  stopDrift();
 });

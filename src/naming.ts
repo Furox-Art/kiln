@@ -59,6 +59,7 @@ export const RESERVED_TYPES = new Set([
 /** Names exported by the emitted runtime. Operations and helper types must not collide with them. */
 export const RUNTIME_EXPORTS = [
   'ApiError',
+  'addResultListener',
   'Auth',
   'AuthScheme',
   'AuthValue',
