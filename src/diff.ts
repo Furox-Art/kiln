@@ -95,6 +95,8 @@ export function resolve(node: SchemaNode, schemas: Schemas, depth = 0): { node: 
   return { node: current, nullable };
 }
 
+const visible = (prop: Property, dir: Direction) => (dir === 'request' ? !prop.readOnly : !prop.writeOnly);
+
 const isPrimitive = (node: SchemaNode) => node.kind === 'string' || node.kind === 'number' || node.kind === 'boolean';
 
 function groupByLabel(variants: SchemaNode[]): Map<string, SchemaNode[]> {
@@ -268,8 +270,35 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
         const propPath = path ? `${path}.${prop.name}` : prop.name;
         const at = `${loc} → ${propPath}`;
         const now = next.get(prop.name);
+        const seen = visible(prop, dir);
         if (!now) {
-          ctx.add('breaking', at, 'property removed');
+          if (seen) {
+            ctx.add('breaking', at, 'property removed');
+          }
+          continue;
+        }
+        const seenNow = visible(now, dir);
+        if (!seen && !seenNow) {
+          continue;
+        }
+        if (seen && !seenNow) {
+          ctx.add(
+            'breaking',
+            at,
+            dir === 'request'
+              ? 'now read-only, so it can no longer be sent'
+              : 'now write-only, so it is no longer returned',
+          );
+          continue;
+        }
+        if (!seen) {
+          const flag = dir === 'request' ? 'read-only' : 'write-only';
+          if (dir === 'request' && now.required) {
+            ctx.add('breaking', at, `no longer ${flag}, and required`);
+          } else {
+            ctx.add('info', at, `no longer ${flag}`);
+          }
+          compare(prop.schema, now.schema, dir, loc, propPath, ctx);
           continue;
         }
         if (prop.required !== now.required) {
@@ -282,7 +311,7 @@ function compare(a: SchemaNode, b: SchemaNode, dir: Direction, loc: string, path
         compare(prop.schema, now.schema, dir, loc, propPath, ctx);
       }
       for (const prop of next.values()) {
-        if (previous.has(prop.name)) {
+        if (previous.has(prop.name) || !visible(prop, dir)) {
           continue;
         }
         const at = `${loc} → ${path ? `${path}.${prop.name}` : prop.name}`;
