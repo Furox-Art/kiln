@@ -31,6 +31,8 @@ export interface OperationSpec {
   method: string;
   path: string;
   body?: BodyKind;
+  /** The body's content type, when the spec declares one other than what `body` implies (plain JSON, or what `fetch` picks). */
+  contentType?: string;
   /** Any one of these sets of schemes proves who the request is from. The first with every credential is sent. */
   auth?: AuthScheme[][];
   /** Query parameters and form fields that are not written the default way (`key=a&key=b`). */
@@ -291,8 +293,12 @@ export async function request(op: OperationSpec, args: RequestArgs = {}, init: R
 
   let body: RequestInit['body'];
   if (args.body !== undefined) {
+    // A content type the caller set wins. Multipart and form bodies are left to `fetch`, which adds the boundary.
+    if (!headers.has('content-type')) {
+      const type = op.contentType ?? (op.body === 'json' ? 'application/json' : undefined);
+      if (type) headers.set('content-type', type);
+    }
     if (op.body === 'json') {
-      if (!headers.has('content-type')) headers.set('content-type', 'application/json');
       body = JSON.stringify(args.body);
     } else if (op.body === 'multipart') {
       body = formData(args.body);
