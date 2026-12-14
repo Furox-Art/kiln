@@ -350,7 +350,7 @@ Every model and every response type builds, and calls to the live GitHub API com
 
 ## Development
 
-Needs Node 22.18 or later.
+Needs Node 22.18 or later. To send a pull request, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 npm test
