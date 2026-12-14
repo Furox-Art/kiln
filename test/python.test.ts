@@ -26,7 +26,6 @@ const PYTHON = [process.env.KILN_PYTHON, 'python3', 'python'].find(
       'import sys, httpx, pydantic; sys.exit(sys.version_info < (3, 10) or pydantic.VERSION[0] != "2")',
     ]).status === 0,
 );
-// Naming a Python is asking for these tests, so one that cannot run them is an error, not a reason to skip.
 if (process.env.KILN_PYTHON && PYTHON !== process.env.KILN_PYTHON) {
   throw new Error(
     `KILN_PYTHON (${process.env.KILN_PYTHON}) must be Python 3.10 or later with pydantic 2 and httpx installed.`,
@@ -250,7 +249,7 @@ before(async () => {
       case 'GET /events':
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         res.write('data: {"type":"created","petId":1}\n\n');
-        res.write('data: {"type":"deleted",'); // an event split across two chunks
+        res.write('data: {"type":"deleted",');
         return res.end('"petId":2}\n\n');
       case 'POST /search':
         res.writeHead(204);
@@ -273,7 +272,6 @@ before(async () => {
 
   for (const name of PYTHON ? ['petshop', 'petshop_parts'] : []) {
     writeFileSync(join(work, `usage_${name}.py`), USAGE.replace('from petshop import', `from ${name} import`));
-    // Not spawnSync: the server in this process has to answer while Python runs.
     ran[name] = await new Promise<Run>((resolve) => {
       const child = spawn(
         PYTHON!,
@@ -314,12 +312,10 @@ test('python: models are Pydantic classes with Python names', () => {
   const models = read('models.py');
   assert.match(models, /^Status: TypeAlias = Literal\["available", "sold"\]$/m);
   assert.match(models, /^class Owner\(Model\):\n {4}name: str\n {4}email: str \| None = None$/m);
-  // allOf is flattened: a cat has the base's properties and its own.
   assert.match(
     models,
     /^class Cat\(Model\):\n {4}id: int\n {4}name: str\n[\s\S]*? {4}kind: Literal\["cat"\]\n {4}indoor: bool \| None = None$/m,
   );
-  // A member that only lists `required` makes the inherited property required.
   assert.match(models, /^class PetPatch\(Model\):\n[\s\S]*? {4}tag: str \| None\n/m);
   assert.match(
     models,
@@ -340,7 +336,6 @@ test('python: models are Pydantic classes with Python names', () => {
     /^class WeirdNameV2\(Model\):\n {4}content_type: str \| None = Field\(default=None, validation_alias="content-type"/m,
   );
   assert.match(models, /^ {4}meta: dict\[str, str\] \| None = None$/m);
-  // Inline objects become classes named after where they are.
   assert.match(
     models,
     /^class ListVisitsResponse\(Model\):\n {4}items: list\[ListVisitsResponseItemsItem\]\n {4}next_cursor: str \| None = None$/m,
@@ -411,7 +406,6 @@ test('python: names that are not valid in Python are fixed and stay unique', asy
             foo_bar: { type: 'string' },
           },
         },
-        // A recursive type with no object in the cycle cannot be written as a plain alias.
         Json: { oneOf: [{ type: 'string' }, { type: 'array', items: { $ref: '#/components/schemas/Json' } }] },
         MaybeOwner: { type: 'object', nullable: true, properties: { name: { type: 'string' } } },
         Holder: {
@@ -475,7 +469,6 @@ test('python: large models are split into parts that work the same', needsPython
   assert.match(facade, /^from \._models_1 import \(\n {4}Account as Account,$/m);
   assert.match(facade, /^Pet: TypeAlias = Annotated\[/m);
   assert.doesNotMatch(facade, /^class /m);
-  // A part names what it uses from the others, for type checkers only.
   assert.match(
     readFileSync(join(dir, '_models_1.py'), 'utf8'),
     /^if TYPE_CHECKING:\n {4}from \.models import \(\n( {8}\w+,\n)+ {4}\)$/m,
@@ -542,7 +535,6 @@ test('python: the generated code type-checks', {
       reportUnnecessaryTypeIgnoreComment: 'error',
     }),
   );
-  // pyright wants the interpreter itself, not a shim that finds it.
   const executable = spawnSync(PYTHON!, ['-c', 'import sys; print(sys.executable)'], {
     encoding: 'utf8',
   }).stdout.trim();

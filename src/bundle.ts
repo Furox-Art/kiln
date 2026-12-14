@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve as resolvePath } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
-// Raw OpenAPI is untyped input.
+/** Raw OpenAPI is untyped input. */
 type Raw = any;
 
 const isUrl = (value: string) => /^https?:\/\//i.test(value);
@@ -62,7 +62,6 @@ function join(base: string, relative: string): string {
   if (isUrl(relative)) return relative;
   if (isUrl(base)) {
     const url = new URL(relative, base);
-    // A spec fetched from the network must not be able to make kiln read local files.
     if (url.protocol !== 'http:' && url.protocol !== 'https:')
       throw new Error(`Refusing non-http $ref from a remote spec: ${relative}`);
     return url.href;
@@ -94,7 +93,6 @@ export async function bundle(
   if (!root || typeof root !== 'object') return root;
   const documents = new Map<string, Raw>([[location, root]]);
   const slots = new Map<string, string>();
-  // `definitions` is where Swagger 2.0 keeps its schemas.
   const usedNames = new Set<string>([
     ...Object.keys(root.components?.schemas ?? {}),
     ...Object.keys(root.definitions ?? {}),
@@ -129,7 +127,6 @@ export async function bundle(
       return;
     }
 
-    // A discriminator mapping points at schemas with plain strings, not $ref objects.
     if (
       !isNameMap &&
       node.discriminator &&
@@ -138,7 +135,6 @@ export async function bundle(
     ) {
       const mapping = node.discriminator.mapping;
       for (const [tag, target] of Object.entries(mapping)) {
-        // A bare word is a schema name, which the parser resolves. Anything else is a reference.
         if (typeof target === 'string' && /[#/]|\.(json|ya?ml)$/i.test(target))
           mapping[tag] = await relocate(target, base, true);
       }
@@ -158,7 +154,7 @@ export async function bundle(
     const hash = ref.indexOf('#');
     const file = hash === -1 ? ref : ref.slice(0, hash);
     const fragment = hash === -1 ? '' : ref.slice(hash + 1);
-    if (!file && base === location) return ref; // already internal to the root
+    if (!file && base === location) return ref;
     const uri = file ? join(base, file) : base;
     if (uri === location) return `#${fragment}`;
     const key = `${uri}#${fragment}`;
@@ -177,7 +173,6 @@ export async function bundle(
         root['x-kiln-external'][id] = target;
         slot = `#/x-kiln-external/${id}`;
       }
-      // Registered before descending, so files that reference each other terminate.
       slots.set(key, slot);
       await visit(target, uri, inSchema, false);
     }

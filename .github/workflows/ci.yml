@@ -43,6 +43,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx biome ci
+      - run: node scripts/check-comments.ts
 
   test:
     # GitHub-hosted on purpose: the repository is public, so a pull request from a fork must never

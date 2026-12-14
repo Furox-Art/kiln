@@ -21,9 +21,7 @@ test('write-only properties are neither expected in responses nor put in mock re
   ]);
   const response = manifest.operations.getUser[200];
 
-  // A live response that rightly leaves the password out is not drift.
   assert.deepEqual(check({ name: 'Jane' }, response, manifest.schemas), []);
-  // A response that leaks it is: the spec says it is never returned.
   assert.deepEqual(check({ name: 'Jane', password: 'secret' }, response, manifest.schemas), [
     { path: '$.password', kind: 'undocumented', message: 'returned by the API but not in the spec' },
   ]);

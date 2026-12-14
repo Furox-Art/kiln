@@ -9,10 +9,8 @@ const out = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'drift-record'
 const responses: Record<string, [number, unknown]> = {
   'GET /pets': [200, [{ id: 1, name: 'Tom' }]],
   'GET /pets/1': [200, { id: 1, name: 'Tom' }],
-  // Drifted: the id is a string and the name is missing.
   'GET /pets/2': [200, { id: 'two' }],
   'GET /pets/3': [404, { title: 'Gone' }],
-  // Not in the spec at all.
   'GET /pets/4': [500, { oops: true }],
 };
 

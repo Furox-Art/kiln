@@ -1,5 +1,4 @@
 #!/bin/sh
-# Generates from each real spec in test/.tmp/real/specs and compiles the output under strict TypeScript.
 cd "$(dirname "$0")/.." || exit 1
 for spec in test/.tmp/real/specs/*.json; do
   name=$(basename "$spec" .json)

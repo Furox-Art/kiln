@@ -35,7 +35,6 @@ function block(op: Operation, names: OperationNames, schemas: Schemas, taken: Se
   const pages = pagination(op, schemas);
   if (pages && names.hasArgs) {
     const name = unique(`${op.id}InfiniteQuery`, taken);
-    // A page parameter that may be undefined is left out, which exactOptionalPropertyTypes requires.
     const own = `{ ${propKey(pages.param)}: pageParam }`;
     const paged = `{ ...args, query: { ...args.query, ${pages.type.includes('undefined') ? `...(pageParam === undefined ? {} : ${own})` : own.slice(2, -2)} } }`;
     const usesParam = pages.next.includes('lastParam');
@@ -72,7 +71,6 @@ export function query(): Plugin {
         `import { unwrap } from '${importPath('runtime')}';\n\n` +
         `type $Context = { signal?: AbortSignal | undefined };`;
       const blocks = model.operations.map((op) => block(op, names.get(op.id)!, schemas, taken));
-      // Only declared when an infinite query uses it: a strict project reports an unused type as an error.
       const data = blocks.some((text) => text.includes('$Data<'))
         ? [`type $Data<R> = R extends { ok: true; data: infer D } ? D : never;`]
         : [];

@@ -8,7 +8,7 @@ const out = join(dirname(fileURLToPath(import.meta.url)), '.tmp', 'result-listen
 let api: any;
 let watch: any;
 
-// Every answer drifts from the spec: `id` should be an integer and `name` is missing.
+/** Every answer drifts from the spec: `id` should be an integer and `name` is missing. */
 const fetch = async () =>
   new Response(JSON.stringify({ id: 'x', kind: 'cat' }), { headers: { 'content-type': 'application/json' } });
 const call = (target = api) => target.getPet({ path: { petId: 1 } });
@@ -30,7 +30,6 @@ test('drift detection and a configured onResult both hear every result, whicheve
   api.configure({ onResult: (event: any) => seen.push(`own ${event.op.id}`) });
   const stop = watch.enableDriftDetection((report: any) => seen.push(`drift ${report.operation}`));
   await call();
-  // Setting onResult again replaces only the previous onResult, not drift detection.
   api.configure({ onResult: (event: any) => seen.push(`new ${event.op.id}`) });
   await call();
   stop();
@@ -43,7 +42,7 @@ test('enableDriftDetection returns a function that turns it off again', async ()
   const stop = watch.enableDriftDetection((report: unknown) => reports.push(report));
   await call();
   stop();
-  stop(); // a second call does nothing
+  stop();
   await call();
   assert.equal(reports.length, 1);
 });

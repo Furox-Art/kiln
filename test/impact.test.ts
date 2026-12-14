@@ -18,7 +18,6 @@ const FILES: Record<string, string> = {
     "import { getPetQuery } from './api/queries';\n\nexport const options = getPetQuery({ path: { petId: 1 } });\n",
   'shorthand.js': "import { getPet } from './api';\n\nexport const handlers = { getPet };\n",
   'tsconfig.json': '{ "compilerOptions": { "module": "ESNext", "moduleResolution": "Bundler", "strict": true } }',
-  // None of these is the generated function.
   'unrelated.ts':
     "// getPet is mentioned here only in a comment\nexport function getPet() {\n  return 'a different getPet';\n}\nexport const text = 'getPet';\n",
   'widget.vue':
@@ -59,7 +58,6 @@ test('usages are found by symbol: through renames, namespaces, re-exports and qu
   );
   assert.equal(sites.has('deletePetsByPetId'), false, 'an operation nobody calls has no sites');
 
-  // Where the project's settings cannot resolve the generated code, the answer is a text search, not silence.
   writeFileSync(
     join(app, 'tsconfig.json'),
     '{ "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext" } }',
@@ -68,7 +66,6 @@ test('usages are found by symbol: through renames, namespaces, re-exports and qu
   assert.equal(fallback.exact, false);
   assert.ok(fallback.sites.get('getPet')!.length > 0);
 
-  // The text search, for comparison: it reports the comment, the unrelated function and the string, and misses the renames.
   const text = await findCallSites(app, ['getPet'], [join(app, 'api')]);
   const textFiles = new Set(text.get('getPet')!.map((site) => relative(app, site.file)));
   assert.ok(textFiles.has('unrelated.ts'));

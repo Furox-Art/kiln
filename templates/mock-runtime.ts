@@ -115,7 +115,6 @@ export function example(node: DriftNode, schemas: Record<string, DriftNode>): un
       case 'ref': {
         const target = schemas[current.name];
         if (!target) return {};
-        // A schema that contains itself cannot be expanded forever: the caller leaves this value out.
         if (stack.includes(current.name)) return CUT;
         return build(target, [...stack, current.name], hint);
       }
@@ -143,8 +142,6 @@ export function example(node: DriftNode, schemas: Record<string, DriftNode>): un
           if (!required && spent > BUDGET) continue;
           const value = build(prop, stack, key);
           if (value !== CUT) out[key] = value;
-          // A required property cannot be left out, so the whole object is cut instead:
-          // the nearest optional property or array above it then goes without.
           else if (required) return CUT;
         }
         return out;
@@ -231,14 +228,10 @@ export function createMockFetch(
           return '([^/]+)';
         })
         .join('');
-      // An operation at "/" is requested as the base URL itself.
       const isRoot = route.path === '/';
       if (base !== undefined) return { route, names, isRoot, regex: new RegExp(`^${base}${isRoot ? '' : pattern}/?$`) };
-      // Without a base URL the mock does not know where the base path ends,
-      // so an operation at "/" matches any path and is tried last.
       return { route, names, isRoot, regex: isRoot ? /^/ : new RegExp(`${pattern}/?$`) };
     })
-    // Literal paths win over parameterised ones: /pets/mine before /pets/{id}.
     .sort(
       (a, b) =>
         Number(a.isRoot) - Number(b.isRoot) ||

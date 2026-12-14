@@ -152,7 +152,6 @@ const orNone = (type: string): string =>
   type === 'Any' || type === 'None' || type.endsWith(' | None') ? type : `${type} | None`;
 
 function literalType(values: Literal[]): string {
-  // Python's Literal takes strings, integers and booleans, but not floats.
   if (values.every((value) => typeof value !== 'number' || Number.isInteger(value))) {
     return `Literal[${values.map((value) => (typeof value === 'string' ? str(value) : value === true ? 'True' : value === false ? 'False' : String(value))).join(', ')}]`;
   }
@@ -233,7 +232,6 @@ class Models {
   }
 
   private addClass(name: string, shape: Shape, mode: Mode, description?: string): void {
-    // Added before its fields are written, so that it comes before the inline objects found in them.
     const entry: ClassDef = { name, text: '', refs: new Set(), cost: 1 };
     this.classes.push(entry);
     const outer = this.refs;
@@ -245,7 +243,6 @@ class Models {
       if (mode === 'write' ? prop.readOnly : prop.writeOnly) continue;
       const field = safeName(prop.name, FIELD_RESERVED, used);
       const type = this.type(prop.schema, { mode, prefix: '', hint: name + pascal(prop.name) });
-      // The aliases are given this way, not as `alias`, so type checkers see the Python name in the constructor.
       const options = [
         !prop.required && 'default=None',
         field !== prop.name && `validation_alias=${str(prop.name)}, serialization_alias=${str(prop.name)}`,
@@ -341,7 +338,6 @@ class Models {
         return this.objectType(node, context, node.description);
       case 'intersection': {
         const shape = this.shape(node);
-        // An allOf with a member that is not an object (a union, say) has no class to be.
         return shape ? this.objectType(shape, context, node.description) : 'Any';
       }
       case 'union': {
@@ -388,7 +384,6 @@ class Models {
       if (ready.length) {
         for (const alias of ready) emit(alias, alias.type);
       } else {
-        // What is left waits on itself. Python has no way to write that as a plain alias.
         const cyclic = waiting.find((alias) => reaches(alias, alias.name)) ?? waiting[0]!;
         ready.push(cyclic);
         emit(cyclic, 'Any', '  # A recursive type.');
@@ -426,7 +421,6 @@ class Models {
       const others = [...new Set(classes.flatMap((entry) => [...entry.refs]))].filter((name) => !own.has(name)).sort();
       const head =
         `${imports('TYPE_CHECKING, Annotated, Any, Literal')}from .runtime import Model, discriminator\n` +
-        // Only for type checkers. When the code runs, `models.py` puts these names here itself.
         (others.length
           ? `\nif TYPE_CHECKING:\n    from .models import ${list(others).replace(/\n/g, '\n    ')}\n`
           : '');
@@ -437,7 +431,6 @@ class Models {
       'import datetime as _dt\nimport uuid as _uuid\nfrom typing import Annotated, Any, Literal, TypeAlias\n\n' +
       'from pydantic import Tag\n\n' +
       `from . import ${modules.join(', ')}\n` +
-      // `X as X` is how a typed package says that a name it imports is part of what it offers.
       parts
         .map(
           (classes, index) =>
@@ -480,7 +473,6 @@ function method(op: Operation, name: string, models: Models): Method {
     return `${str(param.name)}: ${python}`;
   };
 
-  // Path parameters are positional, in the order the path has them.
   const path = inputParams(op, 'path').sort((a, b) => op.path.indexOf(`{${a.name}}`) - op.path.indexOf(`{${b.name}}`));
   if (path.length) groups.push(`path={${path.map(argument).join(', ')}}`);
   const positional = required.splice(0);
@@ -522,7 +514,6 @@ function method(op: Operation, name: string, models: Models): Method {
     returns.push(kind === 'empty' ? 'None' : kind === 'text' ? 'str' : kind === 'binary' ? 'bytes' : (type ?? 'Any'));
   }
   const distinct = [...new Set(returns)];
-  // The spec says nothing about success, so the types say nothing either.
   const result = !distinct.length || distinct.includes('Any') ? 'Any' : distinct.join(' | ');
 
   const styles: Record<string, string> = {};
@@ -554,7 +545,6 @@ function method(op: Operation, name: string, models: Models): Method {
     `    ${prefix}def ${name}(${signature}) -> ${returns}:\n${doc}        return ${body}\n`;
   return {
     constant: `_op_${name} = Operation(${spec.join(', ')})\n`,
-    // A stream is a generator either way: the async one is iterated with `async for`, not awaited.
     sync: events ? define('', `Iterator[${events}]`, call('_stream')) : define('', result, call('_request')),
     async: events
       ? define('', `AsyncIterator[${events}]`, call('_stream'))
@@ -609,7 +599,6 @@ export function python(options: PythonOptions = {}): Plugin {
         { path: 'client.py', content: client },
         ...models.files(options.partSize ?? 15_000),
         { path: 'runtime.py', content: template('runtime.py') },
-        // Tells type checkers that the package has types.
         { path: 'py.typed', content: '' },
       ];
     },

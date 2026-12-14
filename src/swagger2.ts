@@ -1,4 +1,4 @@
-// Raw Swagger is untyped input.
+/** Raw Swagger is untyped input. */
 type Raw = any;
 
 const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch'];
@@ -54,7 +54,6 @@ function schemaOf(node: Raw): Raw {
     } else if (key === 'example' || key === 'examples' || key === 'enum' || key === 'default' || key === 'required') {
       out[key] = value;
     } else if (key === 'properties' || key === 'definitions') {
-      // A map from names to schemas: the keys are names, not keywords.
       out[key] = isObject(value)
         ? Object.fromEntries(Object.entries(value).map(([name, child]) => [name, schemaOf(child)]))
         : value;
@@ -134,7 +133,6 @@ export function convertSwagger2(doc: Raw): Raw {
     if (required.length) schema.required = required;
     const hasFile = fields.some((field) => field.type === 'file');
     const declared = consumes.filter((type) => FORM_TYPES.includes(type));
-    // A file can only travel as multipart, whatever the spec says it consumes.
     const types = hasFile
       ? ['multipart/form-data']
       : declared.length
@@ -176,7 +174,6 @@ export function convertSwagger2(doc: Raw): Raw {
       if (key.startsWith('x-')) outItem[key] = value;
       if (!METHODS.includes(key) || !isObject(value)) continue;
       const own: Raw[] = (value.parameters ?? []).map((param: Raw) => resolve(param));
-      // An operation's parameter replaces a path-level one with the same name and place.
       const all = [
         ...shared.filter((param) => !own.some((other) => other.name === param.name && other.in === param.in)),
         ...own,
@@ -213,7 +210,6 @@ export function convertSwagger2(doc: Raw): Raw {
   }
   if (doc.tags) out.tags = doc.tags;
   out.paths = paths;
-  // `components.schemas` may already hold schemas that were pulled in from other files.
   const named = { ...(doc.definitions ?? {}), ...(doc.components?.schemas ?? {}) };
   out.components = {
     schemas: Object.fromEntries(Object.entries(named).map(([name, schema]) => [name, schemaOf(schema)])),
@@ -227,7 +223,6 @@ export function convertSwagger2(doc: Raw): Raw {
         if (definition?.type === 'basic') return [name, { type: 'http', scheme: 'basic', ...described }];
         if (definition?.type === 'apiKey')
           return [name, { type: 'apiKey', in: definition.in, name: definition.name, ...described }];
-        // Only the kind matters to a client: every OAuth 2 flow ends with a bearer token.
         return [name, { type: definition?.type, ...described }];
       }),
     );

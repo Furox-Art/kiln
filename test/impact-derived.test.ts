@@ -17,7 +17,6 @@ const FILES: Record<string, string> = {
     '}\n',
   'infinite.ts':
     "import { listPetsInfiniteQuery } from './api/queries';\n\nexport const options = listPetsInfiniteQuery({});\n",
-  // The operation listPetsItems, not listPets's item iterator.
   'other.ts': "import { listPetsItems } from './api';\n\nexport const load = () => listPetsItems();\n",
   'tsconfig.json': '{ "compilerOptions": { "module": "ESNext", "moduleResolution": "Bundler", "strict": true } }',
 };
@@ -38,11 +37,9 @@ test("uses of the pages and query plugins' functions count as uses of their oper
   assert.equal(exact, true);
   assert.deepEqual(lines(sites, 'listPets'), ['infinite.ts:1', 'infinite.ts:3', 'walk.ts:1', 'walk.ts:4', 'walk.ts:5']);
 
-  // By symbol, the operation that shares a derived name is told apart from it.
   const other = await findUsages(app, ['listPetsItems'], api);
   assert.deepEqual(lines(other.sites, 'listPetsItems'), ['other.ts:1', 'other.ts:3']);
 
-  // The text search cannot tell them apart, but it does find the derived names.
   const text = await findCallSites(app, ['listPets'], [api]);
   assert.ok(lines(text, 'listPets').includes('walk.ts:4'));
   assert.ok(lines(text, 'listPets').includes('walk.ts:5'));

@@ -22,7 +22,6 @@ AsyncHeaders = Union[Mapping[str, str], Callable[[], Union[Mapping[str, str], Aw
 class Model(BaseModel):
     """The base of every generated model. A field can be set by its Python name or by its name in the API."""
 
-    # Validators are built when a model is first used, not on import: on a large API that is seconds saved.
     model_config = ConfigDict(populate_by_name=True, defer_build=True)
 
 
@@ -52,11 +51,8 @@ class Operation:
     id: str
     method: str
     path: str
-    # Status ("200", "4XX" or "default") to how the body is read and the type it is validated as.
     responses: Mapping[str, tuple[str, Any]]
-    # How the request body is written, and its content type.
     body: tuple[str, str] | None = None
-    # Query parameters and form fields that are not written the default way (`key=a&key=b`).
     styles: Mapping[str, str] = field(default_factory=dict)
 
 
@@ -65,7 +61,6 @@ _adapters: dict[int, tuple[Any, TypeAdapter[Any]]] = {}
 
 
 def _adapter(tp: Any) -> TypeAdapter[Any]:
-    # Built on first use and kept: building one for every response up front would slow the import down.
     found = _adapters.get(id(tp))
     if found is None:
         found = _adapters[id(tp)] = (tp, TypeAdapter(tp))
@@ -139,7 +134,6 @@ def _parts(body: Any) -> list[tuple[str, Any]]:
             if isinstance(item, (bytes, bytearray, tuple)) or hasattr(item, "read"):
                 parts.append((key, item))
             else:
-                # No filename, so it is written as a plain field.
                 parts.append((key, (None, _text(item))))
     return parts
 
@@ -156,8 +150,6 @@ def _build(
     """The arguments for `httpx.Client.request`."""
     filled = re.sub(r"\{([^}]+)\}", lambda match: quote(_text((path or {}).get(match.group(1))), safe=""), op.path)
     base = base_url.rstrip("/")
-    # An operation at "/" is the base URL itself. Adding the slash would ask for
-    # ".../v1/", which many servers redirect to ".../v1" at the cost of a round trip.
     url = base + ("" if filled == "/" and base else filled)
     search = urlencode(_pairs(query, op.styles))
     if search:
@@ -173,7 +165,6 @@ def _build(
         return request
     kind, content_type = op.body
     if kind == "multipart":
-        # httpx writes the content type itself, because it holds the boundary.
         request["files"] = _parts(body)
         return request
     if kind == "json":
@@ -229,7 +220,6 @@ def _parse(op: Operation, response: httpx.Response) -> Any:
     try:
         error = _read(kind, tp, response)
     except ValidationError:
-        # The error is not what the spec says it is: hand over what was sent.
         error = _read(kind, None, response)
     raise ApiError(response.status_code, error, response)
 
@@ -297,7 +287,6 @@ class BaseClient:
     def _stream(
         self, op: Operation, *, path: Any = None, query: Any = None, headers: Any = None, body: Any = None
     ) -> Iterator[Any]:
-        # The request is sent when the first event is asked for.
         with self._http.stream(**self._args(op, path, query, headers, body)) as response:
             if not response.is_success:
                 response.read()
@@ -348,7 +337,6 @@ class AsyncBaseClient:
     async def _stream(
         self, op: Operation, *, path: Any = None, query: Any = None, headers: Any = None, body: Any = None
     ) -> AsyncIterator[Any]:
-        # The request is sent when the first event is asked for.
         async with self._http.stream(**await self._args(op, path, query, headers, body)) as response:
             if not response.is_success:
                 await response.aread()

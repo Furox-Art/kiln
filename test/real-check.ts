@@ -28,7 +28,6 @@ for (const file of readdirSync(specs)
     },
     { cwd: root },
   );
-  // The generated code is plain TypeScript that Node imports directly.
   const load = (module: string): Promise<any> => import(pathToFileURL(join(out, module)).href);
   const [{ manifest }, { check }, mock, { example }, schemas] = await Promise.all([
     load('drift.ts'),

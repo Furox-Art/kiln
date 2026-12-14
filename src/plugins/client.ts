@@ -84,7 +84,6 @@ function operation(
     if (ok) hasOk = true;
     else hasErr = true;
   }
-  // The spec says nothing about these, so the types say nothing either.
   if (!hasOk) variants.unshift('$rt.Ok<number, unknown>');
   if (!hasErr) variants.push('$rt.Err<number, unknown>');
 
@@ -166,7 +165,6 @@ export function client(): Plugin {
       const options: PrintOptions = { ref: (name) => `$types.${name}` };
       const input: PrintOptions = { mode: 'write', ref: (name) => `$types.${writable.get(name) ?? name}` };
       const names = operationNames(model);
-      // Only the schemes an operation asks for are written out, each once, for every operation to point at.
       const asked = new Set(model.operations.flatMap((op) => op.security ?? []).flat());
       const security = (model.security ?? []).filter((entry) => asked.has(entry.name));
       const schemes = new Map(security.map((entry, i) => [entry.name, `$auth${i}`]));
@@ -200,7 +198,6 @@ export function client(): Plugin {
         `export function createClient(config: ${security.length ? `Omit<Partial<$rt.ClientConfig>, 'auth'> & { auth?: Auth }` : 'Partial<$rt.ClientConfig>'}) {\n` +
         `  return $rt.bind(config, {\n${lines.join('\n')}\n  });\n}`;
       const blocks = [...auth, ...operations, factory];
-      // Only imported when a type is used: a strict project reports an unused import as an error.
       const head =
         `import * as $rt from '${importPath('runtime')}';\n` +
         (blocks.some((block) => block.includes('$types.'))

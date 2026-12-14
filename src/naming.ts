@@ -42,7 +42,6 @@ const RESERVED_WORDS = new Set([
   'async',
   'arguments',
   'eval',
-  // Reserved in strict mode, and every ES module is strict.
   'implements',
   'interface',
   'package',

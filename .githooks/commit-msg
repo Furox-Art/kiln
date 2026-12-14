@@ -1,4 +1,2 @@
 #!/bin/sh
-# Rejects a commit whose message does not follow Conventional Commits.
-# Turned on by `npm install`, which points core.hooksPath at this directory.
 exec node scripts/check-commits.ts "$1"

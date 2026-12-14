@@ -26,7 +26,6 @@ test('mock values come from the spec example, then the format, then the property
     email: 'user@example.com',
     nickname: 'Dan',
     age: 34,
-    // 1.5 is not an integer, so the example is ignored.
     score: 1,
     active: false,
     created_at: '2024-01-01T00:00:00Z',

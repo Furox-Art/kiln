@@ -1,7 +1,3 @@
-// The hero demo. It runs kiln's own parser and diff (imported from ../../src) on the spec in
-// the editor, compares it with the spec the page started with, and searches the sample file
-// for the operations that broke, the same way the CLI's text search does.
-
 import { parse as parseYaml } from 'yaml';
 import { type Change, diffModels, type Level } from '../../src/diff.ts';
 import type { ApiModel } from '../../src/ir.ts';
@@ -92,7 +88,6 @@ function lineDiff(previous: string[], next: string[]): { changed: Set<number>; r
       i++;
     }
   }
-  // A removal next to an added line is an edit of that line; one mark is enough.
   for (const index of [...removedBefore]) if (changed.has(index) || changed.has(index - 1)) removedBefore.delete(index);
   return { changed, removedBefore };
 }
@@ -135,7 +130,6 @@ export function mountDemo(root: HTMLElement): void {
   const baseLines = baseSpec.split('\n');
   const codeLines = sampleCode.replace(/\n$/, '').split('\n');
 
-  // The sample file is fixed, so its lines are built once and only their marks change.
   const codeRows = codeLines.map((line, index) => {
     const row = el('div', 'code-row');
     row.append(el('span', 'code-no', String(index + 1)));
@@ -161,8 +155,6 @@ export function mountDemo(root: HTMLElement): void {
     return box;
   });
 
-  // A preset counts as applied when its replacement is in the text and its original is not.
-  // "Remove" presets have an empty replacement, so only the second half applies to them.
   function isApplied(preset: Preset, text: string): boolean {
     if (preset.replace)
       return text.includes(preset.replace) && (preset.replace.includes(preset.find) || !text.includes(preset.find));
@@ -283,7 +275,6 @@ export function mountDemo(root: HTMLElement): void {
     if (!row) return;
     row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     row.classList.remove('is-shown');
-    // Restart the animation when the same line is asked for twice.
     void row.offsetWidth;
     row.classList.add('is-shown');
   }

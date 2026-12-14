@@ -156,7 +156,7 @@ const cat = { id: 1, name: 'Tom', kind: 'cat', status: 'available', tag: null, i
 const seen: Seen[] = [];
 let server: Server;
 let first: GenerateResult;
-// The generated client is plain TypeScript that Node can import directly.
+/** The generated client is plain TypeScript that Node can import directly. */
 let api: any;
 let drift: any;
 
@@ -183,7 +183,6 @@ before(async () => {
       case 'GET /pets/404':
         return json(404, { title: 'No such pet', status: 404 });
       case 'GET /pets/99':
-        // Drifted from the spec: wrong id type, no name, unknown status, extra field.
         return json(200, { id: 'ninety-nine', kind: 'cat', status: 'lost', secret: true });
       case 'GET /pets/500':
         return json(500, { oops: true });
@@ -198,7 +197,7 @@ before(async () => {
       case 'GET /events':
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         res.write('data: {"type":"created","petId":1}\n\n');
-        res.write('data: {"type":"deleted",'); // an event split across two chunks
+        res.write('data: {"type":"deleted",');
         return res.end('"petId":2}\n\n');
       case 'GET /owners': {
         const page = Number(new URL(req.url!, 'http://x').searchParams.get('page'));
@@ -278,7 +277,6 @@ test('generated code compiles under strict TypeScript and narrows correctly', ()
   writeFileSync(join(out, 'usage-query.ts'), USAGE_QUERY);
   writeFileSync(join(out, 'usage-zod.ts'), USAGE_ZOD);
   writeFileSync(join(out, 'tsconfig.json'), JSON.stringify(TSCONFIG));
-  // Strict with every usage file, then non-strict without them: the output must compile in both kinds of project.
   const loose = {
     compilerOptions: { ...TSCONFIG.compilerOptions, strict: false },
     include: ['*.ts'],
@@ -456,7 +454,6 @@ test('zod schemas accept real responses and reject wrong ones', async () => {
     true,
     'write-only password is not expected back',
   );
-  // Request forms: read-only properties are not part of them, write-only ones are, through references too.
   assert.equal(schemas.AccountWritable.safeParse({ email: 'a@b.test', password: 'secret' }).success, true);
   assert.equal(
     schemas.AccountWritable.safeParse({ email: 'a@b.test' }).success,
@@ -487,7 +484,6 @@ test('the mock fetch answers every operation with data that matches the spec', a
   assert.equal(reports.length, 0, `mock data drifted from the spec: ${JSON.stringify(reports)}`);
   stopDrift();
 
-  // Every operation's example passes the same check the drift detector applies to a live API.
   const { check } = await import(pathToFileURL(join(out, 'drift-runtime.ts')).href);
   let checked = 0;
   for (const route of mock.routes) {
